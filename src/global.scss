@@ -1,0 +1,24 @@
+// global.scss
+@import 'styles/variables';
+@import 'styles/mixins';
+@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap');
+
+:root {
+	
+	--font-family: #{$font-family};
+	--line-height: #{$line-height};
+	--font-weight: #{$font-weight};
+	--border-radius-button: #{$border-radius-button};
+	--border-radius-btn: #{$border-radius-btn};
+	--padding-button: #{$padding-button};
+	--padding-btn: #{$padding-btn};
+	--padding-card: #{$padding-card};
+}
+
+body {
+	font-family: $font-family;
+	line-height: $line-height;
+	font-weight: $font-weight;
+	background-color: var($dark-bg);
+	color: var($white);
+}

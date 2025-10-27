@@ -1,0 +1,170 @@
+// styles/_mixins.scss
+@import 'variables';
+
+// Миксины для кнопок
+@mixin button-black {
+	border-radius: $border-radius-button;
+	padding: $padding-button;
+	font-size: 20px;
+	text-align: center;
+	color: $white;
+	background: $black;
+	border: none;
+	cursor: pointer;
+	font-family: $font-family;
+	
+	&:disabled {
+		background: $darkgrey;
+	}
+}
+
+@mixin button-white {
+	border-radius: $border-radius-button;
+	padding: $padding-button;
+	background: $white;
+	font-size: 20px;
+	text-align: center;
+	color: $black;
+	border: 1px solid #ededed;
+	cursor: pointer;
+	font-family: $font-family;
+}
+
+@mixin button-transparent {
+	border-radius: $border-radius-button;
+	padding: $padding-button;
+	font-size: 20px;
+	text-align: center;
+	color: $black;
+	background: transparent;
+	border: none;
+	cursor: pointer;
+	font-family: $font-family;
+	
+	&:disabled {
+		border: 1px solid #1f1f1f;
+		color: $white;
+	}
+}
+
+@mixin button-transparent-icon {
+	border-radius: $border-radius-button;
+	padding: $padding-button;
+	border: 1px solid #f2f2f2;
+	background: transparent;
+	cursor: pointer;
+	font-family: $font-family;
+}
+
+@mixin btn-gradient {
+	border: 1px solid #ebdfee;
+	border-radius: $border-radius-btn;
+	padding: $padding-btn;
+	box-shadow: 0 4px 60px 0 rgba(134, 36, 208, 0.05), 0 4px 15px 0 rgba(255, 79, 36, 0.05);
+	background: #fff linear-gradient(153deg, rgba(134, 36, 208, 0.1) 0%, rgba(213, 132, 103, 0.1) 51.92%, rgba(246, 222, 33, 0.1) 100%);
+	font-size: 18px;
+	color: #5c0f42;
+	cursor: pointer;
+	font-family: $font-family;
+	
+	&:hover {
+		background: #fff linear-gradient(153deg, rgba(134, 36, 208, 0.2) 0%, rgba(213, 132, 103, 0.2) 51.92%, rgba(246, 222, 33, 0.2) 100%);
+	}
+}
+
+@mixin btn-black {
+	border: 1px solid #2d2d2f;
+	border-radius: $border-radius-btn;
+	padding: $padding-btn;
+	background: $darkgrey;
+	font-size: 18px;
+	color: $white;
+	cursor: pointer;
+	font-family: $font-family;
+	
+	&:hover {
+		background: #2c2c2d;
+	}
+}
+
+@mixin btn-green {
+	border: 1px solid #f2f2f2;
+	border-radius: $border-radius-btn;
+	padding: $padding-btn;
+	font-size: 18px;
+	color: $green;
+	background: #f4ffee;
+	cursor: pointer;
+	font-family: $font-family;
+	
+	&:hover {
+		background: #edffe4;
+	}
+}
+
+@mixin btn-text-transparent {
+	border: 1px solid #f2f2f2;
+	border-radius: $border-radius-btn;
+	padding: $padding-btn;
+	background: $white;
+	font-size: 18px;
+	color: $gray;
+	cursor: pointer;
+	font-family: $font-family;
+	
+	&:hover {
+		background: $black;
+		color: $white;
+	}
+}
+
+// Миксины для карточек
+@mixin card-default {
+	border: 1px solid $white;
+	border-radius: $border-radius-button;
+	padding: $padding-card;
+	min-width: 190px;
+	min-height: 275px;
+}
+
+@mixin card-gradient {
+	border: 1px solid #ebdfee;
+	border-radius: $border-radius-button;
+	padding: $padding-card;
+	min-width: 190px;
+	min-height: 275px;
+	background: #fff linear-gradient(153deg, rgba(134, 36, 208, 0.1) 0%, rgba(213, 132, 103, 0.1) 51.92%, rgba(246, 222, 33, 0.1) 100%);
+}
+
+@mixin card-photo {
+	border: 1px solid $white;
+	border-radius: $border-radius-button;
+	padding: $padding-card;
+	min-width: 190px;
+	min-height: 200px;
+}
+
+// Миксины для инпутов
+@mixin input-placeholder {
+	font-size: 40px;
+	text-decoration: underline;
+	text-decoration-skip-ink: none;
+	color: #e6e6e6;
+	font-family: $font-family;
+}
+
+@mixin input-text {
+	font-size: 40px;
+	text-decoration: underline;
+	text-decoration-skip-ink: none;
+	color: $black;
+	font-family: $font-family;
+}
+
+@mixin input-autoComplete {
+	font-size: 40px;
+	text-decoration: underline;
+	text-decoration-skip-ink: none;
+	color: $white;
+	font-family: $font-family;
+}

@@ -1,0 +1,26 @@
+// styles/_variables.scss
+$green: #46c700;
+$red: #ef4000;
+$blue: #0093ef;
+$yellow: #efaf00;
+$orange: #ef7000;
+$purple: #b00ef0;
+$black: #1c1c1c;
+$darkgrey: #191919;
+$white: #fafafa;
+$gray: #acacac;
+$dark-bg: #0f0f10;
+
+$font-family: "Oswald", sans-serif;
+$font-weight: 400;
+$line-height: 1.5;
+$border-radius-button: 20px;
+$border-radius-btn: 60px;
+$padding-button: 20px;
+$padding-btn: 10px 20px;
+$padding-card: 30px 25px 25px;
+
+// ПЕРЕИМЕНОВАЛ ФУНКЦИЮ!
+@function get-color($name) {
+	@return map-get($colors, $name);
+}
