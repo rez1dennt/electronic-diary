@@ -168,3 +168,8 @@
 	color: $white;
 	font-family: $font-family;
 }
+
+@mixin header-button-bg {
+	backdrop-filter: blur(25px);
+	background: rgba(161, 161, 161, 0.1);
+}

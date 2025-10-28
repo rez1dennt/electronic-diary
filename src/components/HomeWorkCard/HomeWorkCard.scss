@@ -1,0 +1,27 @@
+@import "/src/styles/variables";
+
+.HomeWorkCard {
+	margin-bottom: 160px;
+	border: 1px solid var(--white);
+	border-radius: 20px;
+	padding: 30px 25px 25px;
+	
+	max-width: 380px;
+	background: $gray;
+	
+	&__title {
+		padding-bottom: 90px;
+		font-weight: 400;
+		font-size: 25px;
+		line-height: 120%;
+		color: $black;
+	}
+	
+	&__sub__title {
+		mix-blend-mode: multiply;
+		font-weight: 400;
+		font-size: 20px;
+		line-height: 125%;
+		color: $black;
+	}
+}

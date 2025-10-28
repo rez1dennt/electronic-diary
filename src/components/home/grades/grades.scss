@@ -1,0 +1,33 @@
+
+.grades {
+	margin-bottom: 150px;
+	&__text {
+		display:flex;
+		align-items: center;
+		gap: 9px;
+		margin-bottom: 30px;
+	}
+	&__title {
+	cursor: pointer;
+		font-weight: 400;
+		font-size: 30px;
+		line-height: 133%;
+		color: #e2e2e2;
+	}
+	
+	&__sub__title {
+		cursor: pointer;
+		font-weight: 400;
+		font-size: 30px;
+		line-height: 133%;
+		text-decoration: underline;
+		text-decoration-skip-ink: none;
+		color: var(--black);
+	}
+	
+	&__box {
+		display: flex;
+		align-items: center;
+		gap: 15px;
+	}
+}
