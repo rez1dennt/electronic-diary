@@ -1,5 +1,5 @@
 import "./HomeWork.scss"
-import HomeWorkCard from "/src/components/HomeWorkCard/HomeWorkCard.jsx"
+import HomeWorkCard from "/src/components/home/HomeWorkCard/HomeWorkCard.jsx"
 
 const HomeWork = () => {
 	return (

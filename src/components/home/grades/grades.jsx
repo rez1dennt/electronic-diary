@@ -1,5 +1,5 @@
 import "./grades.scss"
-import CardGrade from "/src/components/cardGrade/cardGrade.jsx";
+import CardGrade from "/src/components/home/cardGrade/cardGrade.jsx";
 
 const grades = () => {
 	return (

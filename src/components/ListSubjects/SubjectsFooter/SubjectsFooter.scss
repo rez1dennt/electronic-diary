@@ -1,0 +1,43 @@
+@import "/src/styles/mixins";
+@import "/src/styles/variables";
+
+
+.SubjectsFooter {
+	&__content {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+	
+	&__left {
+		display: flex;
+		align-items: center;
+		gap:20px;
+	}
+	&__left__title {
+		font-weight: 400;
+		font-size: 24px;
+		color: $black;
+	}
+	
+	&__left__sub__title {
+		font-weight: 400;
+		font-size: 24px;
+		color: $black;
+	}
+	
+	&__right {
+		display: flex;
+		align-items: center;
+		gap:10px;
+	}
+	
+	&__right__title {
+	
+		font-weight: 500;
+		font-size: 24px;
+		text-align: center;
+		color: $black;
+	}
+
+}

@@ -1,31 +1,31 @@
 import "./App.scss";
-import {BrowserRouter as Router, Routes, Route} from "react-router-dom";
-import Hero from "./components/home/hero/hero.jsx"
-import Grades from "./components/home/grades/grades.jsx"
-import HomeFooter from "./components/home/HomeFooter/HomeFooter.jsx";
-import HomeWork from "./components/home/HomeWork/HomeWork.jsx";
-import Notifications from "./components/home/notifications/notifications.jsx";
+import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
+import Header from "/src/components/home/header/header.jsx"
+import Home from "./pages/Home.jsx";
+import ListOfSubjects from "./pages/listOfSubjects.jsx";
 
-
-const App = () => {
+const AppContent = () => {
+  const location = useLocation();
+  
+  // Определяем тему по маршруту
+  const isLightTheme = location.pathname === "/listOfSubjects";
+  
   return (
-  <>
-  <div className="App">
-    <Router>
-      <Hero/>
-      <Grades/>
-      <HomeWork/>
-      <Notifications/>
-      <HomeFooter/>
-	    <Routes>
-        <Route/>
-        <Route/>
-	      <Route/>
+    <>
+      <Header theme={isLightTheme ? "light" : "dark"} />
+      
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/listOfSubjects" element={<ListOfSubjects />} />
       </Routes>
-    </Router>
-  </div>
-  </>
-  )
-}
+    </>
+  );
+};
 
-export default App
+const App = () => (
+  <Router>
+    <AppContent />
+  </Router>
+);
+
+export default App;

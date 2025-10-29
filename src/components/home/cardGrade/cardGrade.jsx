@@ -1,4 +1,4 @@
-import "../cardGrade/cardGrade.scss"
+import "./cardGrade.scss"
 
 
 const cardGrade = () => {

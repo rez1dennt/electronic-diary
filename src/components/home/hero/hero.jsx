@@ -6,7 +6,6 @@ return(
 		
 		<div className="hero">
 			<div className="container">
-				<Header/>
 				<div className="hero__content">
 				<h1 className="hero__title">
 					Забота о вас

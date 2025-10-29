@@ -2,7 +2,7 @@
 @import "/src/styles/mixins";
 
 .hero {
-	
+	padding-top: 108px;
 	background: $darkgrey linear-gradient(180deg, rgba(0, 0, 0, 0.15) 0%, rgba(21, 214, 248, 0.15) 100%);
 	margin-bottom: 50px;
 	&__title {

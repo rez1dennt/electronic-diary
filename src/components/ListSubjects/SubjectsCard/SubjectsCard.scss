@@ -1,0 +1,19 @@
+@import "/src/styles/variables";
+
+
+.subjectsCard {
+	border: 1px solid $gray;
+	border-radius: 20px;
+	padding: 30px;
+	max-width: 250px;
+	height: 330px;
+	background-color: $white;
+	
+	&__title {
+		font-weight: 500;
+		font-size: 25px;
+		line-height: 133%;
+		color: $black;
+	}
+}
+
