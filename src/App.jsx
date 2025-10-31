@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, useLocation } from "react-route
 import Header from "/src/components/home/header/header.jsx"
 import Home from "./pages/Home.jsx";
 import ListOfSubjects from "./pages/listOfSubjects.jsx";
+import PersonalAccount from "./pages/PersonalAccount.jsx";
 
 const AppContent = () => {
   const location = useLocation();
@@ -17,6 +18,7 @@ const AppContent = () => {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/listOfSubjects" element={<ListOfSubjects />} />
+        <Route path="PersonalAccount" element={<PersonalAccount/>} />
       </Routes>
     </>
   );

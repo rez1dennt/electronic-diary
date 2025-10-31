@@ -32,7 +32,7 @@ const Header = ({ theme }) => {
 							Настройки
 						</NavLink>
 						
-						<button className="header__journal">
+						<NavLink to="/PersonalAccount" className="header__journal">
 							<svg width="25" height="29" viewBox="0 0 25 29" fill="none" xmlns="http://www.w3.org/2000/svg">
 								<path d="M17.5 20.0522L3.5 23.8032V5.05451L17.5 1.30322V20.0522Z" stroke="currentColor"
 								      strokeWidth="2"/>
@@ -41,17 +41,7 @@ const Header = ({ theme }) => {
 								<path d="M6.5 13.8032L14.5 11.8032" stroke="currentColor" strokeWidth="2"/>
 								<path d="M6.5 17.8032L14.5 15.8032" stroke="currentColor" strokeWidth="2"/>
 							</svg>
-						</button>
-					</div>
-					
-					<div className="header__right">
-						<button className="header__search">
-							<svg width="21" height="21" viewBox="0 0 21 21" fill="none" xmlns="http://www.w3.org/2000/svg">
-								<circle cx="8.5" cy="8.5" r="7.5" stroke="currentColor" strokeWidth="2"/>
-								<path d="M20 20L14 14" stroke="currentColor" strokeWidth="2"/>
-							</svg>
-							Найти оценки
-						</button>
+						</NavLink>
 					</div>
 				</div>
 			</div>
