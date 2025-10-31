@@ -1,0 +1,74 @@
+@import "/src/styles/variables";
+
+.IntegrationsList {
+	padding: 20px 0;
+	
+
+	
+	&__title {
+		margin-bottom: 30px;
+		font-weight: 400;
+		font-size: 30px;
+		color: $gray;
+	}
+	
+	&__content {
+		display: flex;
+		flex-direction: column; // Колонка вместо строки
+		gap: 20px;
+		max-width: 400px; // Ограничиваем ширину колонки
+	}
+}
+
+.IntegrationCard {
+	border: 1px solid $white;
+	border-radius: 20px;
+	padding: 35px;
+	cursor: pointer;
+	transition: all 0.3s ease;
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	
+	&__title {
+	
+		font-weight: 400;
+		font-size: 30px;
+		line-height: 100%;
+		color: $black;
+		margin-bottom: 80px;
+	}
+	
+	&__service {
+		font-weight: 400;
+		font-size: 25px;
+		line-height: 100%;
+		color: $black;
+	}
+	&__block{
+		display: flex;
+		align-items: flex-end;
+		justify-content: space-between;
+		
+	}
+	
+	&__button {
+
+		font-weight: 400;
+		font-size: 22px;
+		line-height: 136%;
+		text-align: center;
+		color: $red;
+		cursor: pointer;
+		transition: all 0.3s ease;
+		align-self: flex-start;
+		background: none;
+		
+		
+	}
+	
+	&:hover {
+		transform: translateY(-2px);
+		
+	}
+}
