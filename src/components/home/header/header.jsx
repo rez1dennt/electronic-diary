@@ -6,7 +6,7 @@ const Header = ({ theme }) => {
 		<header className={`header header__${theme}`}>
 			<div className="container">
 				<div className="header__content">
-					<div className="header__left">
+					<div className="header__left">``
 						<NavLink to="/" className="header__home">
 							<svg width="27" height="23" viewBox="0 0 27 23" fill="none" xmlns="http://www.w3.org/2000/svg">
 								<path d="M0.643555 11.8057L13.1436 1.30566L25.6436 11.8057" stroke="currentColor" strokeWidth="2"/>

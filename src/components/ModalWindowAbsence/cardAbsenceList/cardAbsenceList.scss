@@ -1,0 +1,7 @@
+@import "/src/styles/mixins";
+
+.cardAbsenceList {
+    display: flex;
+    flex-direction: row;
+    gap: $gap-card-absence-list;
+}

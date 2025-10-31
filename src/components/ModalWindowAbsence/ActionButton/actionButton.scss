@@ -1,0 +1,10 @@
+@import "/src/styles/mixins";
+
+.actionButton {
+@include button-white();
+display: flex;
+flex-direction: row;
+gap: $gapButtonIcon;
+align-items: center;
+
+}

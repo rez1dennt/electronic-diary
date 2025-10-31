@@ -5,7 +5,7 @@ import Hero from "../components/home/hero/hero.jsx";
 import HomeFooter from "../components/home/HomeFooter/HomeFooter.jsx";
 import HomeWork from "../components/home/HomeWork/HomeWork.jsx";
 import Notifications from "../components/home/notifications/notifications.jsx";
-
+import ModalWindowAdsence from "../components/ModalWindowAbsence/mainWindow/mainWindow.jsx";
 
 const Home = () => {
 	return (
@@ -15,6 +15,7 @@ const Home = () => {
 			<HomeWork/>
 			<Notifications/>
 			<HomeFooter/>
+			<ModalWindowAdsence isActive={true}/>
 		</>
 	)
 }
