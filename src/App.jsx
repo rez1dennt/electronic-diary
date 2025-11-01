@@ -4,6 +4,7 @@ import Header from "/src/components/home/header/header.jsx"
 import Home from "./pages/Home.jsx";
 import ListOfSubjects from "./pages/listOfSubjects.jsx";
 import PersonalAccount from "./pages/PersonalAccount.jsx";
+import { ThemeProvider } from "./components/ui/themeContext/themeContext.jsx";
 
 const AppContent = () => {
   const location = useLocation();
@@ -12,7 +13,7 @@ const AppContent = () => {
   const isLightTheme = location.pathname === "/listOfSubjects";
   
   return (
-    <>
+    <ThemeProvider>
       <Header theme={isLightTheme ? "light" : "dark"} />
       
       <Routes>
@@ -20,7 +21,7 @@ const AppContent = () => {
         <Route path="/listOfSubjects" element={<ListOfSubjects />} />
         <Route path="PersonalAccount" element={<PersonalAccount/>} />
       </Routes>
-    </>
+    </ThemeProvider>
   );
 };
 

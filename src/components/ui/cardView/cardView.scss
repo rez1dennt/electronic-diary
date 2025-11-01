@@ -1,0 +1,20 @@
+@import "/src/styles/variables";
+
+// styles
+
+.cardView {
+    display: flex;
+    position: relative;
+    
+    
+    &__horizontal {
+        flex-direction: row;
+        overflow-x: auto;
+        gap: 10px;
+    }
+    
+    &__vertical {
+        flex-direction: column;
+        gap: 15px;
+    }
+}

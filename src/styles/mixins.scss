@@ -1,5 +1,7 @@
 // styles/_mixins.scss
-@import 'variables';
+@import "variables";
+
+// BUTTON
 
 @mixin button-base {
 	display: flex;
@@ -14,17 +16,15 @@
 
 	gap: $gap-button;
 
-	transition: background 0.05s ease-in-out,
-	color 0.05s ease-in-out,
-	border 0.05s ease-in-out;
+	transition: background 0.05s ease-in-out, color 0.05s ease-in-out,
+		border 0.05s ease-in-out;
 
 	&:disabled {
 		cursor: default;
 	}
 }
 
-@mixin button-lightTheme-primary {
-	
+@mixin button-light-primary {
 	color: $white;
 	background: $black;
 
@@ -42,8 +42,7 @@
 	}
 }
 
-@mixin button-darkTheme-primary {
-	
+@mixin button-dark-primary {
 	color: $black;
 	background: $white;
 	border: $lightGray 1px solid;
@@ -63,8 +62,7 @@
 	}
 }
 
-@mixin button-lightTheme-transparent {
-	
+@mixin button-light-transparent {
 	color: $black;
 	background: transparent;
 
@@ -73,8 +71,7 @@
 	}
 }
 
-@mixin button-darkTheme-transparent {
-	
+@mixin button-dark-transparent {
 	color: $white;
 	background: transparent;
 
@@ -83,46 +80,140 @@
 	}
 }
 
-@mixin button-lightTheme-glass {
-	
+@mixin button-light-glass {
 	color: $black;
-	background: $background-button-lightTheme-glass;
-	border: $border-button-lightTheme-glass 1px solid;
+	background: $background-button-light-glass;
+	border: $border-button-light-glass 1px solid;
 	mix-blend-mode: multiply;
 
 	&:hover {
-		background: darken($background-button-lightTheme-glass, $amount-hover-button);
+		background: darken($background-button-light-glass, $amount-hover-button);
 	}
 
 	&:active {
-		@include button-lightTheme-primary();
+		@include button-light-primary();
 	}
 
-	&:disabled, &:disabled:hover {
+	&:disabled,
+	&:disabled:hover {
 		color: rgba($black, $opacity-disabled);
-		background: $background-button-lightTheme-glass;
+		background: $background-button-light-glass;
 	}
 }
 
-@mixin button-darkTheme-glass {
-	
+@mixin button-dark-glass {
 	color: $white;
-	background: $background-button-darkTheme-glass;
-	border: $border-button-darkTheme-glass 1px solid;
+	background: $background-button-dark-glass;
+	border: $border-button-dark-glass 1px solid;
 	mix-blend-mode: screen;
 
 	&:hover {
-		background: lighten($background-button-darkTheme-glass, $amount-hover-button);
+		background: lighten($background-button-dark-glass, $amount-hover-button);
 	}
 
 	&:active {
-		@include button-darkTheme-primary();
-		
+		@include button-dark-primary();
 	}
 
-	&:disabled, &:disabled:hover {
+	&:disabled,
+	&:disabled:hover {
 		color: rgba($white, $opacity-disabled);
-		background: $background-button-darkTheme-glass;
+		background: $background-button-dark-glass;
+	}
+}
+
+// CARD
+
+@mixin card-base {
+	border-radius: $border-radius-card;
+	padding: $padding-card;
+	position: relative;
+	display: flex;
+	justify-content: space-between;
+	overflow: hidden;
+
+	.card__title {
+		font-size: 30px;
+		line-height: $line-height;
+	}
+
+	.card__horizontal .card__additionalBlock {
+		width: 100%;
+	}
+
+	.card__additionalBlock {
+
+		* {
+			margin-top: auto;
+		}
+	}
+}
+
+@mixin card-size-compact {
+	min-width: 240px;
+	min-height: 330px;
+}
+
+@mixin card-size-wide {
+	min-width: 280px;
+	min-height: 330px;
+}
+
+@mixin card-fill($colorBackground, $colorText) {
+	color: $colorText;
+	background: $colorBackground;
+
+	.card__title,
+	.card__additionalBlock {
+		color: $colorText;
+
+		* {
+			color: inherit;
+		}
+	}
+}
+
+@mixin card-gradient($colorBackground, $colorText) {
+
+	// Фон зависит от темы приложения
+	[data-theme="light"] & {
+		background: $white;
+
+		.card__title {
+			color: $black;
+		}
+	}
+
+	[data-theme="dark"] & {
+		background: $darkgrey;
+
+		.card__title {
+			color: $white;
+		}
+	}
+
+	// AdditionalBlock - акцентный цвет
+	.card__additionalBlock {
+		color: $colorText;
+		position: relative;
+		z-index: 2;
+
+		* {
+			color: inherit;
+		}
+	}
+
+	// Градиент
+	&::before {
+		content: "";
+		position: absolute;
+		bottom: 0;
+		left: 0;
+		right: 0;
+		height: 70%;
+		background: linear-gradient(to top, $colorBackground 0%, transparent 100%);
+		z-index: 1;
+		opacity: 50%;
 	}
 }
 
@@ -137,7 +228,7 @@
 	border: none;
 	cursor: pointer;
 	font-family: $font-family;
-	
+
 	&:disabled {
 		background: $darkgrey;
 	}
@@ -165,7 +256,7 @@
 	border: none;
 	cursor: pointer;
 	font-family: $font-family;
-	
+
 	&:disabled {
 		border: 1px solid #1f1f1f;
 		color: $white;
@@ -185,15 +276,22 @@
 	border: 1px solid #ebdfee;
 	border-radius: $border-radius-btn;
 	padding: $padding-btn;
-	box-shadow: 0 4px 60px 0 rgba(134, 36, 208, 0.05), 0 4px 15px 0 rgba(255, 79, 36, 0.05);
-	background: #fff linear-gradient(153deg, rgba(134, 36, 208, 0.1) 0%, rgba(213, 132, 103, 0.1) 51.92%, rgba(246, 222, 33, 0.1) 100%);
+	box-shadow: 0 4px 60px 0 rgba(134, 36, 208, 0.05),
+		0 4px 15px 0 rgba(255, 79, 36, 0.05);
+	background: #fff linear-gradient(153deg,
+			rgba(134, 36, 208, 0.1) 0%,
+			rgba(213, 132, 103, 0.1) 51.92%,
+			rgba(246, 222, 33, 0.1) 100%);
 	font-size: 18px;
 	color: #5c0f42;
 	cursor: pointer;
 	font-family: $font-family;
-	
+
 	&:hover {
-		background: #fff linear-gradient(153deg, rgba(134, 36, 208, 0.2) 0%, rgba(213, 132, 103, 0.2) 51.92%, rgba(246, 222, 33, 0.2) 100%);
+		background: #fff linear-gradient(153deg,
+				rgba(134, 36, 208, 0.2) 0%,
+				rgba(213, 132, 103, 0.2) 51.92%,
+				rgba(246, 222, 33, 0.2) 100%);
 	}
 }
 
@@ -206,7 +304,7 @@
 	color: $white;
 	cursor: pointer;
 	font-family: $font-family;
-	
+
 	&:hover {
 		background: #2c2c2d;
 	}
@@ -221,7 +319,7 @@
 	background: #f4ffee;
 	cursor: pointer;
 	font-family: $font-family;
-	
+
 	&:hover {
 		background: #edffe4;
 	}
@@ -236,7 +334,7 @@
 	color: $gray;
 	cursor: pointer;
 	font-family: $font-family;
-	
+
 	&:hover {
 		background: $black;
 		color: $white;
@@ -252,14 +350,17 @@
 	min-height: 275px;
 }
 
-@mixin card-gradient {
-	border: 1px solid #ebdfee;
-	border-radius: $border-radius-button;
-	padding: $padding-card;
-	min-width: 190px;
-	min-height: 275px;
-	background: #fff linear-gradient(153deg, rgba(134, 36, 208, 0.1) 0%, rgba(213, 132, 103, 0.1) 51.92%, rgba(246, 222, 33, 0.1) 100%);
-}
+// @mixin card-gradient {
+// 	border: 1px solid #ebdfee;
+// 	border-radius: $border-radius-button;
+// 	padding: $padding-card;
+// 	min-width: 190px;
+// 	min-height: 275px;
+// 	background: #fff linear-gradient(153deg,
+// 			rgba(134, 36, 208, 0.1) 0%,
+// 			rgba(213, 132, 103, 0.1) 51.92%,
+// 			rgba(246, 222, 33, 0.1) 100%);
+// }
 
 @mixin card-photo {
 	border: 1px solid $white;

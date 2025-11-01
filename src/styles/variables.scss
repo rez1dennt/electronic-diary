@@ -15,10 +15,18 @@ $gray: #acacac;
 $lightGray: #EDEDED;
 $dark-bg: #0f0f10;
 
-$background-button-lightTheme-glass: #F2F2F2;
-$border-button-lightTheme-glass: #DADADA;
-$background-button-darkTheme-glass: #101010;
-$border-button-darkTheme-glass: #1F1F1F;
+
+$mutedGreen: #F4FFEE;
+$mutedRed: #FFF3EE;
+$mutedBlue: #EEF8FF;
+$mutedYellow: #FFFAEE;
+$mutedOrange: #FFF6EE;
+$mutedPurple: #FAEEFF;
+
+$background-button-light-glass: #F2F2F2;
+$border-button-light-glass: #DADADA;
+$background-button-dark-glass: #101010;
+$border-button-dark-glass: #1F1F1F;
 
 $amount-hover-button: 3%;
 $amount-active-button: 6%;
@@ -32,11 +40,12 @@ $font-weight: 400;
 $line-height: 1.5;
 
 $border-radius-button: 20px;
+$border-radius-card: 20px;
 $gap-button: 10px;
 $border-radius-btn: 60px;
 $padding-button: 20px;
 $padding-btn: 10px 20px;
-$padding-card: 30px 25px 25px;
+$padding-card: 35px;
 
 $container: 1120px;
 $container-padding: 46px 0px;
