@@ -8,7 +8,7 @@ import SettingsList from "../components/PersonalAccount/SettingsList/SettingsLis
 const PersonalAccount = () => {
 return (
 	<>
-		<Header/>
+		
 		<PersonalCardList/>
 		<IntegrationsList />
 		<SettingsList/>

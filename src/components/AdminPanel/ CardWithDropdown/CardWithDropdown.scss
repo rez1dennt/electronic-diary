@@ -1,0 +1,97 @@
+.card-with-dropdown {
+	position: relative;
+	
+	&--expanded {
+		z-index: 100;
+	}
+	
+	&__main {
+		cursor: pointer;
+		transition: all 0.2s ease;
+		position: relative;
+		
+		&:hover {
+			transform: translateY(-1px);
+			box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+		}
+	}
+	
+	&__overlay {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		background: transparent;
+		z-index: 98;
+	}
+	
+	&__menu-wrapper {
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		bottom: 0;
+		z-index: 99;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+	
+	&__menu {
+		width: 90%; // Чуть уже карточки
+		background: white;
+		border-radius: 12px;
+		box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+		border: 1px solid #e0e0e0;
+		animation: dropdownScaleAppear 0.2s ease;
+		overflow: hidden;
+	}
+	
+	&__item {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		width: 100%;
+		padding: 16px 20px;
+		background: none;
+		border: none;
+		cursor: pointer;
+		text-align: left;
+		font-size: 14px;
+		color: #333;
+		transition: background-color 0.2s ease;
+		
+		&:hover {
+			background: #f5f5f5;
+		}
+		
+		&:not(:last-child) {
+			border-bottom: 1px solid #f0f0f0;
+		}
+	}
+	
+	&__item-icon {
+		display: flex;
+		align-items: center;
+		opacity: 0.7;
+		width: 16px;
+		justify-content: center;
+	}
+}
+
+@keyframes dropdownScaleAppear {
+	from {
+		opacity: 0;
+		transform: scale(0.8);
+	}
+	to {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+// Стиль для затемнения основной карточки когда открыт dropdown
+.card-with-dropdown--expanded .card-with-dropdown__main {
+	opacity: 0.3;
+}

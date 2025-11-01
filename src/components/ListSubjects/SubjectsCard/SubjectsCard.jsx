@@ -1,13 +1,10 @@
 import "./SubjectsCard.scss"
+import {CardStandart} from "../../ui/card/card.jsx";
 
 
 const SubjectsCard = () => {
 	return(
-	<div className="subjectsCard">
-		<div className="subjectsCard__content">
-			<h1 className="subjectsCard__title">Айсин Рамиль</h1>
-		</div>
-	</div>
+	<CardStandart title="Айсин Рамиль"/>
 	)
 }
 
