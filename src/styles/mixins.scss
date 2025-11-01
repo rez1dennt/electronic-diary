@@ -1,6 +1,131 @@
 // styles/_mixins.scss
 @import 'variables';
 
+@mixin button-base {
+	display: flex;
+	flex-direction: row;
+	border-radius: $border-radius-button;
+	padding: $padding-button;
+	text-align: center;
+	cursor: pointer;
+	font-family: $font-family;
+	font-size: 20px;
+	font-weight: 400;
+
+	gap: $gap-button;
+
+	transition: background 0.05s ease-in-out,
+	color 0.05s ease-in-out,
+	border 0.05s ease-in-out;
+
+	&:disabled {
+		cursor: default;
+	}
+}
+
+@mixin button-lightTheme-primary {
+	
+	color: $white;
+	background: $black;
+
+	&:hover {
+		background: darken($black, $amount-hover-button);
+	}
+
+	&:active {
+		background: lighten($black, $amount-hover-button);
+	}
+
+	&:disabled {
+		background: $white;
+		color: rgba($black, $opacity-disabled) !important;
+	}
+}
+
+@mixin button-darkTheme-primary {
+	
+	color: $black;
+	background: $white;
+	border: $lightGray 1px solid;
+
+	&:hover {
+		background: darken($white, $amount-hover-button);
+	}
+
+	&:active {
+		background: darken($white, $amount-active-button);
+	}
+
+	&:disabled {
+		background: $dark-bg;
+		border: $darkgrey 1px solid;
+		color: rgba($white, $opacity-disabled);
+	}
+}
+
+@mixin button-lightTheme-transparent {
+	
+	color: $black;
+	background: transparent;
+
+	&:disabled {
+		color: rgba($black, $opacity-disabled);
+	}
+}
+
+@mixin button-darkTheme-transparent {
+	
+	color: $white;
+	background: transparent;
+
+	&:disabled {
+		color: rgba($white, $opacity-disabled);
+	}
+}
+
+@mixin button-lightTheme-glass {
+	
+	color: $black;
+	background: $background-button-lightTheme-glass;
+	border: $border-button-lightTheme-glass 1px solid;
+	mix-blend-mode: multiply;
+
+	&:hover {
+		background: darken($background-button-lightTheme-glass, $amount-hover-button);
+	}
+
+	&:active {
+		@include button-lightTheme-primary();
+	}
+
+	&:disabled, &:disabled:hover {
+		color: rgba($black, $opacity-disabled);
+		background: $background-button-lightTheme-glass;
+	}
+}
+
+@mixin button-darkTheme-glass {
+	
+	color: $white;
+	background: $background-button-darkTheme-glass;
+	border: $border-button-darkTheme-glass 1px solid;
+	mix-blend-mode: screen;
+
+	&:hover {
+		background: lighten($background-button-darkTheme-glass, $amount-hover-button);
+	}
+
+	&:active {
+		@include button-darkTheme-primary();
+		
+	}
+
+	&:disabled, &:disabled:hover {
+		color: rgba($white, $opacity-disabled);
+		background: $background-button-darkTheme-glass;
+	}
+}
+
 // Миксины для кнопок
 @mixin button-black {
 	border-radius: $border-radius-button;

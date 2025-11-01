@@ -1,0 +1,41 @@
+@import "/src/styles/variables";
+@import "/src/styles/mixins";
+
+// styles
+
+.button {
+@include button-base();
+
+&__icon { // наследование цвета для иконки от текста кнопки
+    color: inherit;
+
+    .icon {
+        color: inherit;
+    }
+}
+
+&__lightTheme__primary {
+    @include button-lightTheme-primary();
+}
+
+&__darkTheme__primary {
+    @include button-darkTheme-primary();
+}
+
+&__lightTheme__transparent {
+    @include button-lightTheme-transparent();
+}
+
+&__darkTheme__transparent {
+    @include button-darkTheme-transparent();
+}
+
+&__lightTheme__glass {
+    @include button-lightTheme-glass();
+}
+
+&__darkTheme__glass {
+    @include button-darkTheme-glass();
+}
+
+}
