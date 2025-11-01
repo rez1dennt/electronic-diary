@@ -10,7 +10,7 @@ export const ThemeProvider = ({ children }) => {
     useEffect(() => {
         const detectSystemTheme = () => {
             if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                return 'dark';
+                return 'light';
             }
             return 'light';
         };
@@ -21,7 +21,7 @@ export const ThemeProvider = ({ children }) => {
         // Слушаем изменения темы системы
         const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
         const handleChange = (e) => {
-            setTheme(e.matches ? 'dark' : 'light');
+            setTheme(e.matches ? 'light' : 'light');
         };
 
         mediaQuery.addEventListener('change', handleChange);
@@ -37,7 +37,7 @@ export const ThemeProvider = ({ children }) => {
     }, [theme]);
 
     const toggleTheme = () => {
-        setTheme(prev => prev === 'light' ? 'dark' : 'light');
+        setTheme(prev => prev === 'light' ? 'light' : 'light');
     };
 
     return (
