@@ -1,5 +1,6 @@
 import "./hero.scss"
 import Header from "/src/components/home/header/header.jsx"
+import { Button } from "../../ui/button/button"
 
 const hero = () => {
 return(
@@ -14,12 +15,8 @@ return(
 						Нам кажется, <br/> Вы приболели
 					</p>
 					<div className="hero__buttons">
-						<button className="hero__button-white">
-							Да, открыть больничный
-						</button>
-						<button className="hero__button-gray">
-							Нет, просто отсуствую
-						</button>
+						<Button variant="glass" theme="dark">Открыть больничный</Button>
+						<Button variant="glass" theme="dark">Просто отсуствую</Button>
 					</div>
 		
 				</div>

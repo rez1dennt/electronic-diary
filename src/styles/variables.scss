@@ -1,4 +1,7 @@
 // styles/_variables.scss
+
+// Colors
+
 $green: #46c700;
 $red: #ef4000;
 $blue: #0093ef;
@@ -7,16 +10,29 @@ $orange: #ef7000;
 $purple: #b00ef0;
 $black: #1c1c1c;
 $darkgrey: #191919;
-$white: #fafafa;
+$white: #FAFAFA;
 $gray: #acacac;
+$lightGray: #EDEDED;
 $dark-bg: #0f0f10;
 
+$background-button-lightTheme-glass: #F2F2F2;
+$border-button-lightTheme-glass: #DADADA;
+$background-button-darkTheme-glass: #101010;
+$border-button-darkTheme-glass: #1F1F1F;
 
+$amount-hover-button: 3%;
+$amount-active-button: 6%;
+
+// Default
+
+$opacity-disabled:0.1;
 
 $font-family: "Oswald", sans-serif;
 $font-weight: 400;
 $line-height: 1.5;
+
 $border-radius-button: 20px;
+$gap-button: 10px;
 $border-radius-btn: 60px;
 $padding-button: 20px;
 $padding-btn: 10px 20px;
