@@ -1,5 +1,7 @@
+import { CardGrade } from "../../ui/card/card";
+
+import { CardView } from "../../ui/cardView/cardView";
 import "./grades.scss"
-import CardGrade from "/src/components/home/cardGrade/cardGrade.jsx";
 
 const grades = () => {
 	return (
@@ -10,14 +12,13 @@ const grades = () => {
 						<h1 className="grades__title"> Оценки за</h1>
 						<h2 className="grades__sub__title">Сегодня</h2>
 					</div>
-					<div className="grades__box">
-						<CardGrade/>
-						<CardGrade/>
+					<CardView className="grades__box" orientation="horizontal">
+
+						<CardGrade grade="4" subject="Математика" tip="Лекция"></CardGrade>
+						<CardGrade grade="" subject="Математика" tip="Лекция"></CardGrade>
+						<CardGrade grade="б" subject="История" tip="Лекция"></CardGrade>
 						
-					
-					</div>
-				
-					
+					</CardView>
 				</div>
 			</div>
 		</div>

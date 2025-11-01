@@ -1,3 +1,4 @@
+import { useTheme } from "../themeContext/themeContext";
 import "./button.scss";
 
 /*
@@ -11,7 +12,7 @@ export const Button = ({
     children,
     icon, // здесь будет твоя иконка из icons.jsx
     variant = 'primary',
-    theme = 'light', // dark or light
+    theme, // dark or light
     disabled = false,
     onClick,
     textColor,
@@ -19,10 +20,15 @@ export const Button = ({
     className = '',
     ...props
 }) => {
+    const themeContext = useTheme();
+    const contextTheme = themeContext?.theme; // ← исправь на theme
+    
+    const currentTheme = theme || contextTheme || 'light';
+
     return (
         <button
             type={type}
-            className={`button button__${theme}Theme__${variant} ${className}`}
+            className={`button button__${currentTheme}__${variant} ${className}`}
             disabled={disabled}
             onClick={onClick}
             style={{

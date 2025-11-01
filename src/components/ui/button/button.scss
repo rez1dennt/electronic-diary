@@ -14,28 +14,28 @@
     }
 }
 
-&__lightTheme__primary {
-    @include button-lightTheme-primary();
+&__light__primary {
+    @include button-light-primary();
 }
 
-&__darkTheme__primary {
-    @include button-darkTheme-primary();
+&__dark__primary {
+    @include button-dark-primary();
 }
 
-&__lightTheme__transparent {
-    @include button-lightTheme-transparent();
+&__light__transparent {
+    @include button-light-transparent();
 }
 
-&__darkTheme__transparent {
-    @include button-darkTheme-transparent();
+&__dark__transparent {
+    @include button-dark-transparent();
 }
 
-&__lightTheme__glass {
-    @include button-lightTheme-glass();
+&__light__glass {
+    @include button-light-glass();
 }
 
-&__darkTheme__glass {
-    @include button-darkTheme-glass();
+&__dark__glass {
+    @include button-dark-glass();
 }
 
 }

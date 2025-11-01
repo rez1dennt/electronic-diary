@@ -1,0 +1,27 @@
+.layout {
+    display: flex;
+    
+    &__horizontal {
+        flex-direction: row;
+    }
+    
+    &__vertical {
+        flex-direction: column;
+    }
+    
+    // Space between модификатор
+    &__space-between {
+        justify-content: space-between;
+
+        &.layout__horizontal {
+            justify-content: space-between;
+            width: 100%; // нужно для работы space-between
+        }
+        
+        // Для вертикальной ориентации выравниваем по высоте
+        &.layout__vertical {
+            justify-content: space-between;
+            height: 100%; // нужно для работы space-between
+        }
+    }
+}
