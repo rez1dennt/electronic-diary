@@ -6,12 +6,8 @@
 .button {
 @include button-base();
 
-&__icon { // наследование цвета для иконки от текста кнопки
+& .icon { // наследование цвета для иконки от текста кнопки
     color: inherit;
-
-    .icon {
-        color: inherit;
-    }
 }
 
 &__light__primary {
@@ -36,6 +32,19 @@
 
 &__dark__glass {
     @include button-dark-glass();
+}
+
+&__border__default {
+    border-radius: $border-radius-button;
+}
+
+&__border__capsule {
+    border-radius: 9999px;
+}
+
+&__light__border,
+&__dark__border {
+    @include button-border();
 }
 
 }

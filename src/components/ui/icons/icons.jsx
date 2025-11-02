@@ -1,4 +1,5 @@
 import "./icons.scss";
+import UIComponent from "../UIComponent/UIComponent";
 
 // Base Object for Icon
 /*
@@ -25,16 +26,26 @@ size =>
 
 */
 
-export const IconBase = ({ children, viewBox = "0 0 24 24", color = "black", size = "medium" }) => {
+export const IconBase = ({ 
+    children, 
+    viewBox = "0 0 24 24", 
+    color = "black", 
+    size = "medium",
+    className = "",
+    ...props
+}) => {
     return (
-        <svg
+        <UIComponent
+            as="svg"
             viewBox={viewBox}
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
-            className={`icon icon__${color} icon__${size}`}
+            className={`icon icon__${color} icon__${size} ${className}`}
+            {...props}
         >
             {children}
-        </svg>
+            
+        </UIComponent>
     );
 };
 

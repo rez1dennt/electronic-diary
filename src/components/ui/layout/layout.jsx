@@ -1,17 +1,20 @@
 import "./layout.scss";
+import UIComponent from "../UIComponent/UIComponent";
 
 export const Layout = ({
     orientation = "horizontal",
-    gap,
     children,
-    space_between = false
+    space_between = false,
+
+    className = "",
+    ...props
 }) => {
     return (
-        <div 
-            className={`layout layout__${orientation} ${space_between ? 'layout__space-between' : ''}`}
-            style={{ gap: gap }}
+        <UIComponent 
+            className={`layout layout__${orientation} ${space_between ? 'layout__space-between' : ''} ${className}`}
+            {...props}
         >
             {children}
-        </div>
+        </UIComponent>
     )
 }

@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {CardBase} from "../../ui/card/card.jsx";
+import {CardBase, CardStandart} from "../../ui/card/card.jsx";
 import "./cardWithDropdown.scss";
 
 export const CardWithDropdown = ({
@@ -18,9 +18,9 @@ export const CardWithDropdown = ({
 				className="card-with-dropdown__main"
 				onClick={() => setIsOpen(!isOpen)}
 			>
-				<CardBase
+				<CardStandart
 					title={title}
-					children={children}
+					additionalText={children}
 					icon={icon}
 					{...props}
 				/>

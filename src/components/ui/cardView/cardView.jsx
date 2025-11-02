@@ -1,5 +1,6 @@
 import "./cardView.scss";
 import { createContext, useContext } from 'react';
+import { Layout } from "../layout/layout";
 
 // Создаем контекст для ориентации
 export const CardViewContext = createContext();
@@ -13,13 +14,15 @@ export const useCardView = () => {
 // code
 export const CardView = ({
     orientation = "horizontal",
-    children
+    children,
+    className = "",
+    ...props
 }) => {
     return (
         <CardViewContext.Provider value={{orientation}}>
-            <div className={`cardView cardView__${orientation}`}>
+            <Layout className={`cardView cardView__${orientation} ${className}`} {...props}>
                 {children}
-            </div>
+            </Layout>
         </CardViewContext.Provider>
     )
 }

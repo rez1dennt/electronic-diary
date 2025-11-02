@@ -14,8 +14,6 @@
 	font-size: 20px;
 	font-weight: 400;
 
-	gap: $gap-button;
-
 	transition: background 0.05s ease-in-out, color 0.05s ease-in-out,
 		border 0.05s ease-in-out;
 
@@ -122,6 +120,36 @@
 	}
 }
 
+@mixin button-border {
+	[data-theme="light"] & {
+		border: $border-light 1px solid;
+
+		@include button-light-transparent();
+
+		&:hover {
+			background-color: $white;
+		}
+
+		&:active {
+			@include button-light-primary()
+		}
+	}
+
+	[data-theme="dark"] & {
+		border: $border-dark 1px solid;
+
+		@include button-dark-transparent();
+
+		&:hover {
+			background-color: $darkgrey;
+		}
+
+		&:active {
+			@include button-dark-primary()
+		}
+	}
+}
+
 // CARD
 
 @mixin card-base {
@@ -214,6 +242,28 @@
 		background: linear-gradient(to top, $colorBackground 0%, transparent 100%);
 		z-index: 1;
 		opacity: 50%;
+	}
+}
+
+// NAVIGATION
+
+@mixin navigationItem-base {
+	min-width: 60px;
+    min-height: 60px;
+}
+
+@mixin navigationItem-enabled {
+	display: flex;
+	padding: 10px 30px;
+}
+
+@mixin navigationItem-disabled {
+	display: flex;
+	padding: 10px;
+
+	.text {
+		visibility: hidden;
+		width: 0 !important;
 	}
 }
 

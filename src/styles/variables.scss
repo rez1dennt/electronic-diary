@@ -1,7 +1,4 @@
-// styles/_variables.scss
-
 // Colors
-
 $green: #46c700;
 $red: #ef4000;
 $blue: #0093ef;
@@ -14,7 +11,8 @@ $white: #FAFAFA;
 $gray: #acacac;
 $lightGray: #EDEDED;
 $dark-bg: #0f0f10;
-
+$border-light: #F2F2F2;
+$border-dark: #222222;
 
 $mutedGreen: #F4FFEE;
 $mutedRed: #FFF3EE;
@@ -32,8 +30,7 @@ $amount-hover-button: 3%;
 $amount-active-button: 6%;
 
 // Default
-
-$opacity-disabled:0.1;
+$opacity-disabled: 0.1;
 
 $font-family: "Oswald", sans-serif;
 $font-weight: 400;
@@ -41,14 +38,52 @@ $line-height: 1.5;
 
 $border-radius-button: 20px;
 $border-radius-card: 20px;
-$gap-button: 10px;
 $border-radius-btn: 60px;
 $padding-button: 20px;
 $padding-btn: 10px 20px;
 $padding-card: 35px;
+$gap-button-default: 15px;
 
 $container: 1120px;
 $container-padding: 46px 0px;
 
+// CSS Custom Properties для глобального использования
+:root {
+    // Colors
+    --color-green: #{$green};
+    --color-red: #{$red};
+    --color-blue: #{$blue};
+    --color-yellow: #{$yellow};
+    --color-orange: #{$orange};
+    --color-purple: #{$purple};
+    --color-black: #{$black};
+    --color-darkgrey: #{$darkgrey};
+    --color-white: #{$white};
+    --color-gray: #{$gray};
+    --color-lightGray: #{$lightGray};
+    --color-dark-bg: #{$dark-bg};
+
+    --color-mutedGreen: #{$mutedGreen};
+    --color-mutedRed: #{$mutedRed};
+    --color-mutedBlue: #{$mutedBlue};
+    --color-mutedYellow: #{$mutedYellow};
+    --color-mutedOrange: #{$mutedOrange};
+    --color-mutedPurple: #{$mutedPurple};
+
+    --color-border-light: #{$border-light};
+    --color-border-dark: #{$border-dark};
 
 
+    // Spacing
+    --border-radius-button: #{$border-radius-button};
+    --border-radius-card: #{$border-radius-card};
+    --border-radius-btn: #{$border-radius-btn};
+    --padding-button: #{$padding-button};
+    --padding-card: #{$padding-card};
+    --gap-button-default: #{$gap-button-default};
+
+    // Typography
+    --font-family: #{$font-family};
+    --font-weight: #{$font-weight};
+    --line-height: #{$line-height};
+}

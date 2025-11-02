@@ -1,0 +1,26 @@
+@import "/src/styles/variables";
+
+// styles
+.text {
+    font-weight: 400;
+
+    &__caption {
+        font-size: 14px;
+    }
+
+    &__body {
+        font-size: 16px;
+    }
+
+    &__title {
+        font-size: 20px;
+    }
+
+    &__header {
+        font-size: 25px;
+    }
+
+    &__display {
+        font-size: 30px;
+    }
+}
