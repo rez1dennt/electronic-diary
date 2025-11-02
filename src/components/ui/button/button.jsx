@@ -1,4 +1,6 @@
 import { useTheme } from "../themeContext/themeContext";
+import { Text } from "../text/text";
+import UIComponent from "../UIComponent/UIComponent";
 import "./button.scss";
 
 /*
@@ -6,39 +8,55 @@ variant =>
     primary
     glass
     transparent
+    border
+
+borderRadiusVariant => 
+    default
+    capsule
 */
 
 export const Button = ({
     children,
-    icon, // здесь будет твоя иконка из icons.jsx
-    variant = 'primary',
-    theme, // dark or light
+    icon,
+    variant = "primary",
+    theme,
     disabled = false,
     onClick,
     textColor,
-    type = 'button',
-    className = '',
+    type = "button",
+    variantText = "title",
+    gap = "var(--gap-button-default)",
+
+    borderRadiusVariant = "default",
+    
+    className = "",
     ...props
 }) => {
     const themeContext = useTheme();
-    const contextTheme = themeContext?.theme; // ← исправь на theme
-    
-    const currentTheme = theme || contextTheme || 'light';
+    const contextTheme = themeContext?.theme;
+    const currentTheme = theme || contextTheme || "light";
 
     return (
-        <button
+        <UIComponent
+            as="button"               // ← вот здесь вместо обычного <button>
             type={type}
-            className={`button button__${currentTheme}__${variant} ${className}`}
             disabled={disabled}
             onClick={onClick}
+            className={`button button__${currentTheme}__${variant} button__border__${borderRadiusVariant} ${className}`}
             style={{
-                ...(textColor && !disabled && { color: textColor }), 
-                ...props.style
+                ...props.style,
             }}
+            color = {textColor ? `var(--color-${textColor})` : ""}
+            gap = {gap}
+            direction="row"
+            align="center"
+            justify="center"
             {...props}
         >
             {icon && <span className="button__icon">{icon}</span>}
-            <span className="button__text">{children}</span>
-        </button>
+            <Text as="span" className="button__text" variant={variantText}>
+                {children}
+            </Text>
+        </UIComponent>
     );
 };

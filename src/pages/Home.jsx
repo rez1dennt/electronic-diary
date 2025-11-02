@@ -7,14 +7,20 @@ import HomeWork from "../components/home/HomeWork/HomeWork.jsx";
 import Notifications from "../components/home/notifications/notifications.jsx";
 import { useTheme } from "../components/ui/themeContext/themeContext.jsx";
 import { Button } from "../components/ui/button/button.jsx";
+import { PriorityBase } from "../components/ui/PriorityView/PriorityView.jsx";
+import { Layout } from "../components/ui/layout/layout.jsx";
+import { Text } from "../components/ui/text/text.jsx";
+
 
 const Home = () => {
-	const { theme } = useTheme();
+	const { theme, toggleTheme } = useTheme();
 
 	return (
 		<>
-			<p>Текущая тема: {theme}</p>
+
 			<Hero />
+			<Text variant="display" >Текущая тема: {theme}</Text>
+			<Button onClick={toggleTheme}>Сменить тему</Button>
 			<Grades />
 			<HomeWork />
 			<Notifications />

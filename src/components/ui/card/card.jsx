@@ -1,7 +1,9 @@
 import { useTheme } from "../themeContext/themeContext";
 import { useCardView } from "../cardView/cardView";
 import { Layout } from "../layout/layout";
+import { Text } from "../text/text";
 import "./card.scss";
+import UIComponent from "../UIComponent/UIComponent";
 
 // BASE
 
@@ -37,38 +39,40 @@ size =>
 
 */
 
-export const CardBase = ({ 
-    title, 
-    children, 
+export const CardBase = ({
+    title,
+    children,
     theme,
-    variant = "fill", 
+    variant = "fill",
     ai = false,
-    colorScheme = "default", 
+    colorScheme = "default",
     orientation,
     size = "compact",
-    props
-    }) => {
+    className = "",
+    ...props
+}) => {
     const { globalTheme } = useTheme();
     const currentTheme = theme || globalTheme;
     const { orientation: parentOrientation } = useCardView();
     const finalOrientation = orientation || parentOrientation || "horizontal";
 
     return (
-        <div 
-        className={`card card__${variant} card__${variant}__${colorScheme} card__${finalOrientation} card__${size}`} 
-        {...props}
-        data-theme={currentTheme}
+        <UIComponent
+            as="button"
+            className={`card card__${variant} card__${variant}__${colorScheme} card__${finalOrientation} card__${size} ${className}`}
+            {...props}
+            data-theme={currentTheme}
         >
-            <span className="card__title">{title}</span>
+            <Text variant="display" className="card__title">{title}</Text>
             <div className="card__additionalBlock">{children}</div>
-        </div>
+        </UIComponent>
     )
 }
 
 // VARIANTS
 
 export const CardStandart = ({
-    title, 
+    title,
     additionalText,
     tip,
     element,
@@ -82,8 +86,8 @@ export const CardStandart = ({
         <CardBase title={title} {...props} className="cardGrade">
             <Layout space_between={true}>
                 <Layout orientation="vertical" gap="5px">
-                    <span className="cardGrade_Tip" style={{ opacity: dimmedTip ? 0.5 : 1 }}>{tip}</span>
-                    <span className="cardGrade_AdditionalText" style={{ opacity: dimmedAdditionalText ? 0.5 : 1 }}>{additionalText}</span>
+                    <Text variant="caption" style={{ opacity: dimmedTip ? 0.5 : 1 }}>{tip}</Text>
+                    <Text variant="title" style={{ opacity: dimmedAdditionalText ? 0.5 : 1 }}>{additionalText}</Text>
                 </Layout>
                 {element}
             </Layout>
@@ -110,6 +114,6 @@ export const CardGrade = ({ grade = '', subject, tip, ...props }) => {
 
     return (
 
-        <CardStandart title={gradeInfo.title} additionalText={subject} tip={tip} colorScheme={gradeInfo.color} { ...props }></CardStandart>
+        <CardStandart title={gradeInfo.title} additionalText={subject} tip={tip} colorScheme={gradeInfo.color} {...props}></CardStandart>
     )
 }

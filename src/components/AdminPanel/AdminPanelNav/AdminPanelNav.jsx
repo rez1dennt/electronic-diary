@@ -2,7 +2,7 @@ import "./AdminPanelNav.scss"
 import {Button} from "../../ui/button/button.jsx";
 import {CardWithDropdown} from "../ CardWithDropdown/CardWithDropdown.jsx"; // Только CardWithDropdown
 import {CardView} from "../../ui/cardView/cardView.jsx";
-import {ArrowLeftIcon, SettingsIcon, TrashIcon, UserIcon, CheckIcon, CrownIcon} from "../../ui/icons/icons.jsx";
+import {ArrowLeftIcon, SettingsIcon, TrashIcon, UserIcon, CheckIcon, CrownIcon, SelectIcon} from "../../ui/icons/icons.jsx";
 import {Layout} from "../../ui/layout/layout.jsx";
 
 export const AdminPanelNav = () => {
@@ -60,10 +60,10 @@ export const AdminPanelNav = () => {
 				<div className="AdminPanel__content">
 					<Layout space_between={true}>
 						<Layout gap="10px">
-							<Button variant="glass">Добавить студента</Button>
-							<Button variant="glass">Файл имен</Button>
+							<Button variant="border" borderRadiusVariant="capsule">Добавить студента</Button>
+							<Button variant="border" borderRadiusVariant="capsule">Файл имен</Button>
 						</Layout>
-						<Button variant="glass">Приглашения</Button>
+						<Button variant="border" borderRadiusVariant="capsule">Приглашения</Button>
 					</Layout>
 					
 					<CardView className="AdminPanel__card-view">
@@ -106,7 +106,7 @@ export const AdminPanelNav = () => {
 					</CardView>
 					
 					<div className="AdminPanel__bottom">
-						<Button variant="transparent">Выбрать</Button>
+						<Button variant="transparent" icon={<SelectIcon></SelectIcon>}>Выбрать</Button>
 					</div>
 					
 					<Layout className="AdminPanel__back">

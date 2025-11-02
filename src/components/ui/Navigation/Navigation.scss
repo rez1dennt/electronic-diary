@@ -1,0 +1,78 @@
+@import "/src/styles/variables";
+@import "/src/styles/mixins";
+
+.navigation {
+    position: fixed;
+    top: 40px;
+    z-index: 999;
+}
+
+.navigationContainer {
+    backdrop-filter: blur(20px);
+    background: rgba(161, 161, 161, 0.1);
+    padding: 4px;
+    border-radius: 999px;
+    position: relative;
+    width: fit-content;
+    min-width: 60px;
+    min-height: 60px;
+    overflow: hidden;
+
+    &__background {
+        
+        border-radius: 999px;
+        position: absolute;
+        top: 0;
+        left: 0;
+        z-index: -1 !important;
+        transition: opacity 0.3s ease;
+
+        [data-theme="light"] & {
+            background-color: $white;
+        }
+
+        [data-theme="dark"] & {
+            background-color: $darkgrey;
+        }
+    }
+
+    .navigationItem {
+        z-index: 1 !important;
+    }
+    
+    &.active {
+        .navigationItem {
+            @include navigationItem-enabled();
+        }
+    }
+
+    &:not(.active) {
+        // Скрываем все элементы кроме последнего активного
+        .navigationItem:not(.last-active) {
+            visibility: hidden;
+            width: 0 !important;
+            padding: 0;
+            min-width: 0;
+        }
+
+        // Стили для последнего активного элемента
+        .navigationItem.last-active {
+            gap: 0 !important;
+            align-items: center !important;
+            @include navigationItem-disabled();
+
+            .icon {
+                width: 24px;
+                height: 24px;
+            }
+        }
+
+        .navigationContainer__background {
+            opacity: 0;
+        }
+    }
+}
+
+.navigationItem {
+    @include navigationItem-base();
+}
