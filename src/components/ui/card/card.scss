@@ -25,6 +25,11 @@
         @include card-size-wide;
     }
 
+    &__bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
     // Fill варианты
     &__fill {
 

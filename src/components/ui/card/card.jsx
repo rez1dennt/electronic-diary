@@ -37,16 +37,17 @@ size =>
 
 */
 
-export const CardBase = ({ 
-    title, 
-    children, 
+export const CardBase = ({
+    title,
+    children,
+    icon,
     theme,
-    variant = "fill", 
+    variant = "fill",
     ai = false,
-    colorScheme = "default", 
+    colorScheme = "default",
     orientation,
     size = "compact",
-    props
+    ...props
     }) => {
     const { globalTheme } = useTheme();
     const currentTheme = theme || globalTheme;
@@ -54,27 +55,34 @@ export const CardBase = ({
     const finalOrientation = orientation || parentOrientation || "horizontal";
 
     return (
-        <div 
-        className={`card card__${variant} card__${variant}__${colorScheme} card__${finalOrientation} card__${size}`} 
+      <div
+        className={`card card__${variant} card__${variant}__${colorScheme} card__${finalOrientation} card__${size}`}
         {...props}
         data-theme={currentTheme}
-        >
-            <span className="card__title">{title}</span>
-            <div className="card__additionalBlock">{children}</div>
-        </div>
+      >
+          
+          <span className="card__title">{title}</span>
+          
+          <div className="card__bottom">
+              <div className="card__additionalBlock">{children}</div>
+              {icon && <div className="card__icon">{icon}</div>}
+          </div>
+      
+      
+      </div>
     )
 }
 
 // VARIANTS
 
 export const CardStandart = ({
-    title, 
-    additionalText,
-    tip,
-    element,
-
-    dimmedTip = true,           // ← true = opacity: 0.5
-    dimmedAdditionalText = false,
+                                 title,
+                                 additionalText,
+                                 tip,
+                                 element,
+                                 
+                                 dimmedTip = true,           // ← true = opacity: 0.5
+                                 dimmedAdditionalText = false,
     ...props
 }) => {
 

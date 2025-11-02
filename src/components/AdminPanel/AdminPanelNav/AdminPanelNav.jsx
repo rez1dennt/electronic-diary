@@ -1,119 +1,159 @@
-import "./AdminPanelNav.scss"
-import {Button} from "../../ui/button/button.jsx";
-import {CardWithDropdown} from "../ CardWithDropdown/CardWithDropdown.jsx"; // Только CardWithDropdown
-import {CardView} from "../../ui/cardView/cardView.jsx";
-import {ArrowLeftIcon, SettingsIcon, TrashIcon, UserIcon, CheckIcon, CrownIcon} from "../../ui/icons/icons.jsx";
-import {Layout} from "../../ui/layout/layout.jsx";
+import "./AdminPanelNav.scss";
+import { Button } from "../../ui/button/button.jsx";
+import { StudentCard } from "../StudentCard/StudentCard.jsx";
+import { AddStudentCard } from "../AddStudentCard/AddStudentCard.jsx";
+import { CardView } from "../../ui/cardView/cardView.jsx";
+import { ArrowLeftIcon } from "../../ui/icons/icons.jsx";
+import { Layout } from "../../ui/layout/layout.jsx";
+import { useState, useCallback } from "react";
 
 export const AdminPanelNav = () => {
-	
-	// Общие элементы dropdown меню
-	const commonDropdownItems = [
+	const [students, setStudents] = useState([
 		{
-			label: "Настройка",
-			icon: <SettingsIcon size="small" />,
-			onClick: () => console.log("Настройка")
+			id: 1,
+			name: "Айсин Рамиль",
+			group: "1 п/г",
+			isAdmin: false
 		},
 		{
-			label: "Администратор",
-			icon: <UserIcon size="small" />,
-			onClick: () => console.log("Администратор")
+			id: 2,
+			name: "Айсин Рамиль",
+			group: "1 п/г",
+			isAdmin: false
 		},
 		{
-			label: "Отсутствие",
-			icon: <TrashIcon size="small" />,
-			onClick: () => console.log("Отсутствие")
-		}
-	];
-	
-	// Специфичные dropdown для разных карточек
-	const archipovaDropdownItems = [
-		...commonDropdownItems,
+			id: 3,
+			name: "Архипова Полина",
+			group: "1 п/г",
+			isAdmin: false
+		},
 		{
-			label: "Особые права",
-			icon: <CrownIcon size="small" />,
-			onClick: () => console.log("Особые права для Архиповой")
+			id: 4,
+			name: "Айсин Рамиль",
+			group: "1 п/г",
+			isAdmin: false
 		}
-	];
+	]);
 	
-	const aisinDropdownItems = [
-		...commonDropdownItems,
-		{
-			label: "Статистика",
-			icon: <CheckIcon size="small" />,
-			onClick: () => console.log("Статистика Айсина")
-		}
-	];
+	// Состояние режима добавления
+	const [isAddingStudent, setIsAddingStudent] = useState(false);
+	const [newStudentLastName, setNewStudentLastName] = useState("");
+	const [newStudentFirstName, setNewStudentFirstName] = useState("");
+	const [newStudentGroup, setNewStudentGroup] = useState("");
 	
-	const ordinaryStudentDropdownItems = [
-		...commonDropdownItems,
-		{
-			label: "Перевести",
-			icon: <CheckIcon size="small" />,
-			onClick: () => console.log("Перевести студента")
+	const toggleAdmin = useCallback((studentId) => {
+		setStudents(prev => prev.map(student =>
+			student.id === studentId
+				? { ...student, isAdmin: !student.isAdmin }
+				: student
+		));
+	}, []);
+	
+	const deleteStudent = useCallback((studentId) => {
+		setStudents(prev => prev.filter(student => student.id !== studentId));
+	}, []);
+	
+	// Функции для добавления студента
+	const startAddingStudent = useCallback(() => {
+		setIsAddingStudent(true);
+		setNewStudentLastName("");
+		setNewStudentFirstName("");
+		setNewStudentGroup("");
+	}, []);
+	
+	const cancelAddingStudent = useCallback(() => {
+		setIsAddingStudent(false);
+		setNewStudentLastName("");
+		setNewStudentFirstName("");
+	}, []);
+	
+	const saveNewStudent = useCallback(() => {
+		if (newStudentLastName.trim() && newStudentFirstName.trim()) {
+			const newStudent = {
+				id: Date.now(),
+				name: `${newStudentLastName.trim()} ${newStudentFirstName.trim()}`,
+				group: newStudentGroup,
+				isAdmin: false
+			};
+			setStudents(prev => [newStudent, ...prev]);
+			setIsAddingStudent(false);
+			setNewStudentLastName("");
+			setNewStudentFirstName("");
 		}
-	];
+	}, [newStudentLastName, newStudentFirstName, newStudentGroup]);
 	
 	return (
 		<div className="AdminPanel">
 			<div className="container">
 				<div className="AdminPanel__content">
+					{/* Верхняя панель с кнопками */}
 					<Layout space_between={true}>
 						<Layout gap="10px">
-							<Button variant="glass">Добавить студента</Button>
-							<Button variant="glass">Файл имен</Button>
+							<Button
+								variant="glass"
+								onClick={startAddingStudent}
+								disabled={isAddingStudent}
+							>
+								Добавить студента
+							</Button>
+							<Button
+								variant="glass"
+								className={isAddingStudent ? 'dimmed' : ''}
+								disabled={isAddingStudent}
+							>
+								Файл имен
+							</Button>
 						</Layout>
-						<Button variant="glass">Приглашения</Button>
+						<Button
+							variant="glass"
+							className={isAddingStudent ? 'dimmed' : ''}
+							disabled={isAddingStudent}
+						>
+							Приглашения
+						</Button>
 					</Layout>
 					
-					<CardView className="AdminPanel__card-view">
-						{/* Все карточки теперь с dropdown */}
+					{/* Список карточек студентов */}
+					<CardView className={`AdminPanel__card-view ${isAddingStudent ? 'AdminPanel__card-view--adding' : ''}`}>
+						{/* Карточка для добавления нового студента */}
+						{isAddingStudent && (
+							<AddStudentCard
+								lastName={newStudentLastName}
+								firstName={newStudentFirstName}
+								group={newStudentGroup}
+								onLastNameChange={setNewStudentLastName}
+								onFirstNameChange={setNewStudentFirstName}
+								onGroupChange={setNewStudentGroup}
+								onSave={saveNewStudent}
+								onCancel={cancelAddingStudent}
+							/>
+						)}
 						
-						{/* Карточка 1 */}
-						<CardWithDropdown
-							title="Айсин Рамиль"
-							children="1 п/г"
-							dropdownItems={aisinDropdownItems}
-							icon={<CheckIcon color="blue" size="small" />}
-						/>
-						
-						{/* Карточка 2 */}
-						<CardWithDropdown
-							title="Айсин Рамиль"
-							children="1 п/г"
-							dropdownItems={aisinDropdownItems}
-							icon={<CheckIcon color="blue" size="small" />}
-						/>
-						
-						{/* Карточка 3 (Архипова Полина) */}
-						<CardWithDropdown
-							title="Архипова Полина"
-							children="1 п/г"
-							dropdownItems={archipovaDropdownItems}
-							icon={<CheckIcon color="green" size="small" />}
-						/>
-						
-						{/* Карточка 4 */}
-						<CardWithDropdown
-							title="Айсин Рамиль"
-							children="1 п/г"
-							dropdownItems={aisinDropdownItems}
-							icon={<CheckIcon color="blue" size="small" />}
-						/>
-						
-					
-						
+						{/* Существующие студенты */}
+						{students.map((student) => (
+							<StudentCard
+								key={student.id}
+								student={student}
+								onToggleAdmin={toggleAdmin}
+								onDelete={deleteStudent}
+								dimmed={isAddingStudent}
+							/>
+						))}
 					</CardView>
 					
+					{/* Нижняя панель */}
 					<div className="AdminPanel__bottom">
 						<Button variant="transparent">Выбрать</Button>
 					</div>
 					
+					{/* Кнопка назад */}
 					<Layout className="AdminPanel__back">
-						<Button variant="transparent" icon={<ArrowLeftIcon/>}>Назад</Button>
+						<Button variant="transparent" icon={<ArrowLeftIcon/>}>
+							Назад
+						</Button>
 					</Layout>
 				</div>
 			</div>
 		</div>
-	)
-}
+	);
+};

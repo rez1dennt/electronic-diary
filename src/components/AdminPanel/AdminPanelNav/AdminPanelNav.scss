@@ -7,8 +7,18 @@
 		flex-direction: column;
 		align-items: flex-end;
 	}
-
 	
+	
+	
+	&__card-view {
+		
+		&--adding {
+			.card-with-dropdown:not(.add-student-card) {
+				opacity: 0.3;
+				pointer-events: none;
+			}
+		}
+	}
 	
 	}
 
