@@ -47,8 +47,7 @@ export const NavigationContainer = ({
         }
         setInternalLastActiveIndex(newIndex);
     };
-
-    // Обновляем позицию фона
+    
     useEffect(() => {
         if (itemRefs.current[activeIndex] && containerRef.current) {
             const activeItem = itemRefs.current[activeIndex];
@@ -185,7 +184,7 @@ export const Navigation = () => {
 
     // Определяем активные индексы для каждого контейнера
     const container1ActiveIndex = useMemo(() => {
-        const paths = ['/', '/listOfSubjects'];
+        const paths = ['/', '/subjectsPage'];
         const index = paths.findIndex(path => location.pathname === path);
         return index >= 0 ? index : 0;
     }, [location.pathname]);
@@ -198,7 +197,7 @@ export const Navigation = () => {
 
     // Обновляем lastActiveIndices отдельным эффектом
     useEffect(() => {
-        const paths1 = ['/', '/listOfSubjects'];
+        const paths1 = ['/', '/subjectsPage'];
         const index1 = paths1.findIndex(path => location.pathname === path);
         if (index1 >= 0) {
             updateLastIndex(0, index1);
@@ -213,7 +212,7 @@ export const Navigation = () => {
 
     // Обработчики для навигации
     const handleContainer1IndexChange = (index) => {
-        const paths = ['/', '/listOfSubjects'];
+        const paths = ['/', '/subjectsPage'];
         if (paths[index] && paths[index] !== location.pathname) {
             updateLastIndex(0, index);
             navigate(paths[index]);
@@ -228,12 +227,7 @@ export const Navigation = () => {
         }
     };
 
-    console.log('Navigation render:', {
-        location: location.pathname,
-        container1ActiveIndex,
-        container2ActiveIndex,
-        lastActiveIndices
-    });
+
 
     return (
         <Layout space_between={false} gap="100px" className="navigation">

@@ -19,6 +19,7 @@
 		display: flex;
 		align-items: center;
 		gap: 10px;
+		
 	}
 	&__title {
 
@@ -29,6 +30,7 @@
 		text-decoration-skip-ink: none;
 		color: #e2e2e2;
 		margin-bottom: 16px;
+		
 		
 	}
 	&__sub__title {
@@ -47,6 +49,12 @@
 		text-align: center;
 		color: $black;
 		cursor: pointer;
+		
+		[data-theme="dark"] & {
+	
+			color: $white;
+		
+		}
 	}
 	
 }
