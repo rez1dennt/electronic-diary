@@ -126,6 +126,7 @@ export const AdminPanelNav = () => {
 								onGroupChange={setNewStudentGroup}
 								onSave={saveNewStudent}
 								onCancel={cancelAddingStudent}
+								
 							/>
 						)}
 						

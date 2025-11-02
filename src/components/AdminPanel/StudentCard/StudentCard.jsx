@@ -6,13 +6,15 @@ export const StudentCard = memo(({
 	                                 student,
 	                                 onToggleAdmin,
 	                                 onDelete,
-	                                 dimmed = false // ← новый пропс для затемнения
+	                                 dimmed = false
                                  }) => {
 	const { id, name, group, isAdmin } = student;
 	
+	
 	const getStudentIcon = () => {
+
 		if (isAdmin) {
-			return <CrownIcon color="yellow" size="small" />;
+			return <CrownIcon  size="small" />;
 		}
 		return null;
 	};
@@ -42,13 +44,14 @@ export const StudentCard = memo(({
 	
 	return (
 		<CardWithDropdown
+			key={`${student.id}-${student.isAdmin}`}
 			title={name}
 			children={group}
 			dropdownItems={dropdownItems}
 			icon={getStudentIcon()}
 			studentData={student}
-			dimmed={dimmed} // ← передаем пропс затемнения
-			disabled={dimmed} // ← отключаем клики в режиме добавления
+			dimmed={dimmed}
+			disabled={dimmed}
 		/>
 	);
 });

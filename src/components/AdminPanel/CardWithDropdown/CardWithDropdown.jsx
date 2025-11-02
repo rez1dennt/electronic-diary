@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CardBase } from "../../ui/card/card.jsx";
+import { CardStandart } from "../../ui/card/card.jsx";
 import "./cardWithDropdown.scss";
 
 export const CardWithDropdown = ({
@@ -8,14 +8,14 @@ export const CardWithDropdown = ({
 	                                 dropdownItems = [],
 	                                 icon,
 	                                 studentData = {},
-	                                 dimmed = false, // ← новый пропс для затемнения
-	                                 disabled = false, // ← новый пропс для отключения кликов
+	                                 dimmed = false,
+	                                 disabled = false,
 	                                 ...props
                                  }) => {
 	const [isOpen, setIsOpen] = useState(false);
 	
 	const handleCardClick = () => {
-		if (!disabled) { // ← проверяем не отключена ли карточка
+		if (!disabled) {
 			setIsOpen(!isOpen);
 		}
 	};
@@ -26,7 +26,7 @@ export const CardWithDropdown = ({
 	
 	const handleMenuItemClick = (item, e) => {
 		e.stopPropagation();
-		if (!disabled) { // ← проверяем не отключена ли карточка
+		if (!disabled) {
 			item.onClick(studentData);
 			setIsOpen(false);
 		}
@@ -34,20 +34,19 @@ export const CardWithDropdown = ({
 	
 	return (
 		<div className={`card-with-dropdown ${isOpen ? 'card-with-dropdown--expanded' : ''} ${dimmed ? 'card-with-dropdown--dimmed' : ''}`}>
-			{/* Основная карточка */}
 			<div
 				className="card-with-dropdown__main"
 				onClick={handleCardClick}
 			>
-				<CardBase
+				<CardStandart
 					title={title}
-					children={children}
-					icon={icon}
+					additionalText={children}
+					element={icon}
+					dimmed={dimmed}
 					{...props}
 				/>
 			</div>
 			
-			{/* Dropdown меню - показываем только если не отключено */}
 			{isOpen && !disabled && (
 				<>
 					<div
