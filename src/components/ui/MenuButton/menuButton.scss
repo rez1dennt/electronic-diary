@@ -1,2 +1,55 @@
 @import "/src/styles/variables";
 @import "/src/styles/mixins";
+
+.menuContainer--level-0 {
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+.menuContainer:not(.menuContainer--level-0) {
+    display: flex;
+    gap: 0px;
+    align-items: center;
+    flex-shrink: 0;
+    margin-left: 10px;
+}
+
+.menuItem {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    
+    &__button {
+        white-space: nowrap;
+        flex-shrink: 0;
+        
+        // УРОВЕНЬ 0: Всегда капсульные (999px)
+        .menuItem--level-0 & {
+            border-radius: 999px !important;
+        }
+        
+        // УРОВЕНЬ 0 ОТКРЫТЫЙ: Слева капсула, справа 10px
+        .menuItem--level-0.menuItem--open & {
+            border-radius: 999px 10px 10px 999px !important;
+        }
+        
+        // УРОВЕНЬ 1+: Зависит от позиции
+        .menuItem--level-1.menuItem--first & {
+            border-radius: 10px 0 0 10px !important;
+        }
+        
+        .menuItem--level-1.menuItem--middle & {
+            border-radius: 0 !important;
+        }
+        
+        .menuItem--level-1.menuItem--last & {
+            border-radius: 0 10px 10px 0 !important;
+        }
+        
+        .menuItem--level-1.menuItem--single & {
+            border-radius: 10px !important;
+        }
+    }
+}

@@ -1,0 +1,31 @@
+@import "/src/styles/variables";
+@import "/src/styles/mixins.scss";
+
+.contentView {
+    width: 100vw;
+
+    [class*="horizontal"][data-scroll="true"] {
+        
+        & >:first-child {
+            margin-left: $padding-left-right-content-default;
+        }
+
+        & >:last-child {
+            margin-right: $padding-left-right-content-default;
+        }
+    }
+
+    [class*="vertical"][data-scroll="true"] {
+        padding-left: $padding-left-right-content-default;
+        padding-right: $padding-left-right-content-default;
+    }
+
+    > [data-scroll="false"] {
+        padding-left: $padding-left-right-content-default;
+        padding-right: $padding-left-right-content-default;
+    }
+
+    > [data-scroll="false"] > *:not([noContentView]) {
+        width: 100%;
+    }
+}

@@ -21,6 +21,8 @@ body {
 	line-height: $line-height;
 	font-weight: $font-weight;
 	font-size: 25px; // default minimal
+
+	overflow-x: hidden;
 }
 
 body[data-theme="light"] {
@@ -28,7 +30,15 @@ body[data-theme="light"] {
 	color: $black;
 }
 
+[data-theme="light"] {
+	color: $black;
+}
+
 body[data-theme="dark"] {
 	background-color: $black;
+	color: $white;
+}
+
+[data-theme="dark"] {
 	color: $white;
 }

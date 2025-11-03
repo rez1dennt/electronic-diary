@@ -38,14 +38,39 @@ export const Text = ({
 
     const Component = as || tagMap[variant];
 
+    // Функция для обработки текста с переносами строк
+    const renderContent = () => {
+        if (variant === 'display' || variant === 'header') {
+            // Для заголовков используем блоки вместо <br>
+            if (typeof children === 'string' && children.includes('\n')) {
+                return children.split('\n').map((line, index) => (
+                    <div key={index} className="heading-line">
+                        {line}
+                    </div>
+                ));
+            }
+        } else {
+            // Для обычного текста используем <br>
+            if (typeof children === 'string' && children.includes('\n')) {
+                return children.split('\n').map((line, index, array) => (
+                    <span key={index}>
+                        {line}
+                        {index < array.length - 1 && <br />}
+                    </span>
+                ));
+            }
+        }
+        return children;
+    };
+
     return (
         <UIComponent
-            as = {Component}
+            as={Component}
             className={`text text__${variant} ${className}`}
             style={{ color, opacity }}
             {...props}
         >
-            {children}
+            {renderContent()}
         </UIComponent>
     );
 };

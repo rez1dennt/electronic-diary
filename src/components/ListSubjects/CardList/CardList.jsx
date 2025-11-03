@@ -1,22 +1,20 @@
 import "./CardList.scss"
-import {CardView} from "../../ui/cardView/cardView.jsx";
+import { CardView } from "../../ui/cardView/cardView.jsx";
 import SubjectsCard from "../SubjectsCard/SubjectsCard.jsx";
+
+import { ContentView } from "../../ui/ContentView/ContentView.jsx";
 
 
 const CardList = () => {
-	return(
-		<div className="cardList">
-			<div className="container">
-				<CardView>
-					<SubjectsCard/>
-					<SubjectsCard/>
-					<SubjectsCard/>
-					<SubjectsCard/>
-					
-				</CardView>
-			</div>
-		
-		</div>
+	return (
+		<ContentView>
+			<CardView scroll={true}>
+				<SubjectsCard />
+				<SubjectsCard />
+				<SubjectsCard />
+				<SubjectsCard />
+			</CardView>
+		</ContentView>
 	)
 }
 

@@ -1,3 +1,40 @@
 @import "/src/styles/variables";
+@import "/src/styles/mixins";
 
 // styles
+
+.priorityView {
+
+    @include priorityView-base();
+
+    &__red {
+        @include priorityView-default();
+        @include priorityView-gradient($neonRed);
+    }
+
+    &__green {
+        @include priorityView-default();
+        @include priorityView-gradient($neonGreen);
+    }
+
+    &__blue {
+        @include priorityView-default();
+        @include priorityView-gradient($neonBlue);
+    }
+
+    &__yellow {
+        @include priorityView-default();
+        @include priorityView-gradient($neonYellow);
+    }
+
+    &__orange {
+        @include priorityView-default();
+        @include priorityView-gradient($neonOrange);
+    }
+
+    &__purple {
+        @include priorityView-default();
+        @include priorityView-gradient($neonPurple);
+    }
+    
+}

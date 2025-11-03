@@ -1,44 +1,54 @@
-// contexts/ThemeContext.jsx
-import { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect } from "react";
 
-const ThemeContext = createContext();
+const ThemeContext = createContext(undefined);
 
-export const ThemeProvider = ({ children }) => {
-    const [theme, setTheme] = useState('light');
+export const ThemeProvider = ({ children, theme: propTheme }) => {
+    const parentContext = useContext(ThemeContext);
+    const isRoot = parentContext === undefined; // ← проверка: это root?
 
-    // Определяем тему системы при загрузке
+    // если это вложенный провайдер — наследуем от родителя
+    const [theme, setTheme] = useState(
+        propTheme || parentContext?.theme || "light"
+    );
+
+    // если родительская тема меняется — наследуем
     useEffect(() => {
-        const detectSystemTheme = () => {
-            if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
-                return 'dark';
+        if (!propTheme && parentContext?.theme) {
+            setTheme(parentContext.theme);
+        }
+    }, [parentContext?.theme, propTheme]);
+
+    // если проп изменился — обновляем
+    useEffect(() => {
+        if (propTheme && propTheme !== theme) {
+            setTheme(propTheme);
+        }
+    }, [propTheme]);
+
+    // 🟢 только root управляет системной темой и body
+    useEffect(() => {
+        if (!isRoot) return;
+
+        const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
+        const updateSystemTheme = () => {
+            if (!propTheme) {
+                setTheme(systemDark.matches ? "dark" : "light");
             }
-            return 'light';
         };
+        updateSystemTheme();
+        systemDark.addEventListener("change", updateSystemTheme);
+        return () => systemDark.removeEventListener("change", updateSystemTheme);
+    }, [isRoot, propTheme]);
 
-        // Устанавливаем тему системы по умолчанию
-        setTheme(detectSystemTheme());
-
-        // Слушаем изменения темы системы
-        const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-        const handleChange = (e) => {
-            setTheme(e.matches ? 'dark' : 'light');
-        };
-
-        mediaQuery.addEventListener('change', handleChange);
-
-        return () => {
-            mediaQuery.removeEventListener('change', handleChange);
-        };
-    }, []);
-
-    // Применяем тему к body
+    // 🟢 только root выставляет data-theme на body
     useEffect(() => {
-        document.body.setAttribute('data-theme', theme);
-    }, [theme]);
+        if (isRoot) {
+            document.body.setAttribute("data-theme", theme);
+        }
+    }, [theme, isRoot]);
 
-    const toggleTheme = () => {
-        setTheme(prev => prev === 'light' ? 'dark' : 'light');
-    };
+    const toggleTheme = () =>
+        setTheme((t) => (t === "light" ? "dark" : "light"));
 
     return (
         <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
