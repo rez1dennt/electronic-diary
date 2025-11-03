@@ -10,6 +10,7 @@
 		font-weight: 400;
 		font-size: 30px;
 		color: $gray;
+		
 	}
 	
 	&__content {
@@ -33,17 +34,27 @@
 	&__title {
 	
 		font-weight: 400;
-		font-size: 30px;
+		font-size: 28px;
 		line-height: 100%;
 		color: $black;
 		margin-bottom: 80px;
+		[data-theme="dark"] & {
+	
+			color: $white;
+	
+		}
 	}
 	
 	&__service {
 		font-weight: 400;
-		font-size: 25px;
+		font-size: 22px;
 		line-height: 100%;
 		color: $black;
+		[data-theme="dark"] & {
+
+			color: $white;
+			
+		}
 	}
 	&__block{
 		display: flex;
@@ -55,7 +66,7 @@
 	&__button {
 
 		font-weight: 400;
-		font-size: 22px;
+		font-size: 20px;
 		line-height: 136%;
 		text-align: center;
 		color: $red;

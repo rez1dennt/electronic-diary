@@ -16,11 +16,16 @@
 	font-size: 30px;
 	line-height: 133%;
 	color: $black;
+	
+	[data-theme="dark"] & {
+		color: $white;
+	
+	}
 
 }
 	&.active {
-		background-color: #000;
-		color: #fff;
+		background-color: $gray;
+		color: $white;
 		.PersonalCard__title {
 			color: #fff; // меняем цвет текста на белый
 		}

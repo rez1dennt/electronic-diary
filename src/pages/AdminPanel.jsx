@@ -5,7 +5,6 @@ import {AdminPanelNav} from "../components/AdminPanel/AdminPanelNav/AdminPanelNa
 export const AdminPanel = () => {
   return(
 		<>
-			
 			<AdminPanelNav/>
 		</>
   )
