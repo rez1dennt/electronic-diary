@@ -5,6 +5,7 @@ export const Layout = ({
     orientation = "horizontal",
     children,
     space_between = false,
+    scroll = false,
 
     className = "",
     ...props
@@ -12,6 +13,7 @@ export const Layout = ({
     return (
         <UIComponent 
             className={`layout layout__${orientation} ${space_between ? 'layout__space-between' : ''} ${className}`}
+            data-scroll = {scroll}
             {...props}
         >
             {children}

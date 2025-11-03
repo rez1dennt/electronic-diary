@@ -15,6 +15,7 @@ borderRadiusVariant =>
     capsule
 */
 
+
 export const Button = ({
     children,
     icon,
@@ -26,6 +27,7 @@ export const Button = ({
     type = "button",
     variantText = "title",
     gap = "var(--gap-button-default)",
+    active = false,
 
     borderRadiusVariant = "default",
     
@@ -42,7 +44,8 @@ export const Button = ({
             type={type}
             disabled={disabled}
             onClick={onClick}
-            className={`button button__${currentTheme}__${variant} button__border__${borderRadiusVariant} ${className}`}
+            className={`button button__${currentTheme}__${variant} button__border__${borderRadiusVariant} 
+            ${active ? "button__active" : ""} ${className}`}
             style={{
                 ...props.style,
             }}

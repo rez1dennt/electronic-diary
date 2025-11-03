@@ -1,0 +1,47 @@
+@import "/src/styles/variables";
+
+// styles
+
+.toggle {
+    position: relative;
+    min-width: 90px;
+    min-height: 40px;
+    border-radius: 999px;
+    overflow: hidden;
+    border: $border-light 1px solid;
+
+    &__track {
+        position: relative;
+        background-color: $white;
+        padding: 3px;
+        height: 40px;
+        width: 100%;
+        box-sizing: border-box;
+        transition: background-color 0.1s ease-in-out;
+
+        
+    }
+
+    &__thumb {
+        position: absolute;
+        background-color: #fff;
+        height: calc(100% - 6px); // 100% - (padding-top + padding-bottom)
+        width: 60%; // ← фиксированная ширина вместо 70%
+        border-radius: 999px; // ← делаем круглым
+        top: 3px; // ← соответствует padding-top
+        left: 3px; // ← соответствует padding-left
+        transition: left 0.2s ease;
+    }
+
+    &__checked &__track {
+        background-color: $green;
+
+        .toggle__thumb {
+            left: calc(40% - 3px);
+
+            box-shadow: 0 0 15px 0 rgba(0, 0, 0, 0.2);
+        }
+    }
+
+
+}

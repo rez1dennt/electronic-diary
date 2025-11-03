@@ -20,7 +20,7 @@ export const CardView = ({
 }) => {
     return (
         <CardViewContext.Provider value={{orientation}}>
-            <Layout className={`cardView cardView__${orientation} ${className}`} {...props}>
+            <Layout className={`cardView cardView__${orientation} ${className}`} orientation={orientation} {...props}>
                 {children}
             </Layout>
         </CardViewContext.Provider>

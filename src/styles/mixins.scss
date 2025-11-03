@@ -1,5 +1,5 @@
 // styles/_mixins.scss
-@import "variables";
+@forward "variables";
 
 // BUTTON
 
@@ -29,7 +29,7 @@
 	&:hover {
 		background: darken($black, $amount-hover-button);
 	}
-
+	&.button__active,
 	&:active {
 		background: lighten($black, $amount-hover-button);
 	}
@@ -48,7 +48,7 @@
 	&:hover {
 		background: darken($white, $amount-hover-button);
 	}
-
+	&.button__active,
 	&:active {
 		background: darken($white, $amount-active-button);
 	}
@@ -88,6 +88,7 @@
 		background: darken($background-button-light-glass, $amount-hover-button);
 	}
 
+	&.button__active,
 	&:active {
 		@include button-light-primary();
 	}
@@ -108,7 +109,7 @@
 	&:hover {
 		background: lighten($background-button-dark-glass, $amount-hover-button);
 	}
-
+	&.button__active,
 	&:active {
 		@include button-dark-primary();
 	}
@@ -129,7 +130,7 @@
 		&:hover {
 			background-color: $white;
 		}
-
+		&.button__active,
 		&:active {
 			@include button-light-primary()
 		}
@@ -144,6 +145,7 @@
 			background-color: $darkgrey;
 		}
 
+		&.button__active,
 		&:active {
 			@include button-dark-primary()
 		}
@@ -266,6 +268,75 @@
 		width: 0 !important;
 	}
 }
+
+// PRIORITY_VIEW
+
+@mixin priorityView-base {
+	width: 100vw;
+	height: auto;
+	min-height: 530px;
+	padding-top: $padding-top-content-default;
+	padding-bottom: $padding-bottom-content-default;
+	justify-content: flex-end;
+	align-items: center;
+
+	.paged-view__pages, 
+	.paged-view__dots {
+		align-items: start;
+		width: fit-content;
+	}
+
+	&[data-theme="dark"] {
+        color: $white;
+    }
+}
+
+@mixin priorityView-default {
+	background: $darkgrey;
+}
+
+@mixin priorityView-gradient($colorBackground) {
+	position: relative;
+
+	// Градиент
+	&::before {
+		content: "";
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		left: 0;
+		right: 0;
+		height: 100%;
+		background: linear-gradient(to top, $colorBackground 0%, transparent 100%);
+		z-index: 0;
+		opacity: 15%;
+		pointer-events: none;
+	}
+}
+
+
+// TEXT
+
+@mixin text-caption {
+	font-size: 14px;
+}
+
+@mixin text-body {
+	font-size: 16px;
+}
+
+@mixin text-title {
+	font-size: 20px;
+}
+
+@mixin text-header {
+	font-size: 25px;
+}
+
+@mixin text-display {
+	font-size: 30px;
+}
+
 
 // Миксины для кнопок
 @mixin button-black {

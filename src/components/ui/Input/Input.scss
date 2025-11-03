@@ -1,0 +1,93 @@
+@import "/src/styles/variables";
+@import "/src/styles/mixins.scss";
+
+.input {
+
+    &__field-wrapper {
+        position: relative;
+        // border-bottom: 1px solid #ccc;
+        // transition: border-color 0.2s ease;
+
+        // &--focused {
+        //     border-bottom-color: #007bff;
+        // }
+
+        // &--error {
+        //     border-bottom-color: #dc3545;
+        // }
+
+        &--disabled {
+            opacity: 0.6;
+        }
+    }
+
+    &__field {
+        width: 100%;
+        border: none;
+        outline: none;
+        background: transparent;
+        font: inherit;
+        color: inherit;
+        position: relative;
+        z-index: 2;
+
+        &:disabled {
+            opacity: 0.6;
+        }
+
+        &::placeholder {
+            opacity: 0.1;
+            color: inherit;
+        }
+
+        &__caption {
+            @include text-caption();
+        }
+
+        &__body {
+            @include text-body();
+        }
+
+        &__title {
+            @include text-title();
+        }
+
+        &__header {
+            @include text-header();
+            display: flex;
+            flex-direction: column;
+        }
+
+        &__display {
+            @include text-display();
+
+            display: flex;
+            flex-direction: column;
+        }
+    }
+
+    &__autocomplete {
+        position: absolute;
+        left: 0;
+        pointer-events: none;
+        z-index: 1;
+        width: 100%;
+        font: inherit; // Тот же шрифт что и у input
+        line-height: $line-height; // Такая же высота строки
+        opacity: 0.1 !important;
+
+
+    }
+
+    &__toggle-visibility {
+        position: absolute;
+        right: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        cursor: pointer;
+        z-index: 3;
+        color: #666;
+    }
+}

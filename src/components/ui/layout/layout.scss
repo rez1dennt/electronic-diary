@@ -1,8 +1,26 @@
+@import "/src/styles/variables";
+
 .layout {
     display: flex;
+
+    
     
     &__horizontal {
         flex-direction: row;
+
+        &[data-scroll="true"] {
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+            scroll-snap-type: x mandatory;
+            scrollbar-width: none; // Firefox
+            -ms-overflow-style: none; // IE/Edge
+
+            // скрываем полосу прокрутки
+            &::-webkit-scrollbar {
+                display: none;
+            }
+        }
     }
     
     &__vertical {

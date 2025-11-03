@@ -1,34 +1,19 @@
 import React, { useMemo } from "react";
 import { useBreakpoint } from "./useBreackpoint.jsx";
-
-/**
- * View — базовый визуальный компонент.
- * Не использует TypeScript, подходит для обычного JSX.
- *
- * Поддерживает адаптивные пропсы в виде:
- *  - value (строка/число) или
- *  - { mobile: value, md: value, lg: value }
- *
- * Примеры: <View direction={{ mobile: "column", md: "row" }} p={{ mobile: 8, md: 16 }} />
- */
+import { useTheme, ThemeProvider } from "../themeContext/themeContext.jsx"; // ⚠️ путь подправь под свой
 
 function resolveResponsive(value, { isMobile, isTablet, isDesktop }) {
     if (value == null) return undefined;
     if (typeof value !== "object") return value;
-    
-    // Нормализуем ключи к нижнему регистру для надежности
-    const normalizedValue = {};
-    Object.keys(value).forEach(key => {
-        normalizedValue[key.toLowerCase()] = value[key];
-    });
-    
-    // логика выбора: mobile -> md -> lg
-    if (isMobile && normalizedValue.mobile != null) return normalizedValue.mobile;
-    if (isTablet && normalizedValue.md != null) return normalizedValue.md;
-    if (isDesktop && normalizedValue.lg != null) return normalizedValue.lg;
-    
-    // fallback: prefer md, then lg, then mobile
-    return normalizedValue.md ?? normalizedValue.lg ?? normalizedValue.mobile;
+
+    const normalized = {};
+    Object.keys(value).forEach(key => normalized[key.toLowerCase()] = value[key]);
+
+    if (isMobile && normalized.mobile != null) return normalized.mobile;
+    if (isTablet && normalized.md != null) return normalized.md;
+    if (isDesktop && normalized.lg != null) return normalized.lg;
+
+    return normalized.md ?? normalized.lg ?? normalized.mobile;
 }
 
 function toCssSize(v) {
@@ -61,7 +46,7 @@ const UIComponent = (props) => {
         children,
         className = "",
         style: styleProp,
-        // layout props
+        // layout
         display = "flex",
         direction,
         align,
@@ -78,15 +63,19 @@ const UIComponent = (props) => {
         background, backgroundColor, color,
         radius, borderRadius, border,
         cursor,
-        onClick,
-        // position
+        // positioning
         position, top, right, bottom, left, zIndex,
-        // other
         opacity,
+        theme, // 👈 локальная тема
+        onClick,
         ...rest
     } = props;
 
     const bp = useBreakpoint();
+    const themeContext = useTheme();
+
+    // 👇 итоговая тема
+    const currentTheme = theme || themeContext?.theme || "light";
 
     const computedStyle = useMemo(() => {
         const paddingStyles = resolveSpacing({
@@ -109,52 +98,52 @@ const UIComponent = (props) => {
             my: marginY
         });
 
-        // Применяем responsive ко всем значениям
         const resolved = {
             display: resolveResponsive(display, bp) ?? "flex",
-            flexDirection: resolveResponsive(direction, bp) ?? undefined,
-            alignItems: resolveResponsive(align, bp) ?? undefined,
-            textAlign: resolveResponsive(textAlign, bp) ?? undefined,
-            justifyContent: resolveResponsive(justify, bp) ?? undefined,
-            flexWrap: resolveResponsive(wrap, bp) ?? undefined,
+            flexDirection: resolveResponsive(direction, bp),
+            alignItems: resolveResponsive(align, bp),
+            textAlign: resolveResponsive(textAlign, bp),
+            justifyContent: resolveResponsive(justify, bp),
+            flexWrap: resolveResponsive(wrap, bp),
             gap: toCssSize(resolveResponsive(gap, bp)),
+
             width: toCssSize(resolveResponsive(width, bp)),
             height: toCssSize(resolveResponsive(height, bp)),
             minWidth: toCssSize(resolveResponsive(minWidth, bp)),
             maxWidth: toCssSize(resolveResponsive(maxWidth, bp)),
             minHeight: toCssSize(resolveResponsive(minHeight, bp)),
             maxHeight: toCssSize(resolveResponsive(maxHeight, bp)),
-            background: resolveResponsive(background, bp) ?? undefined,
-            backgroundColor: resolveResponsive(backgroundColor, bp) ?? undefined,
-            color: resolveResponsive(color, bp) ?? undefined,
-            border: resolveResponsive(border, bp) ?? undefined,
+
+            background: resolveResponsive(background, bp),
+            backgroundColor: resolveResponsive(backgroundColor, bp),
+            color: resolveResponsive(color, bp),
+            border: resolveResponsive(border, bp),
             borderRadius: toCssSize(resolveResponsive(radius ?? borderRadius, bp)),
-            cursor: resolveResponsive(cursor, bp) ?? undefined,
-            position: resolveResponsive(position, bp) ?? undefined,
+            cursor: resolveResponsive(cursor, bp),
+
+            position: resolveResponsive(position, bp),
             top: toCssSize(resolveResponsive(top, bp)),
             right: toCssSize(resolveResponsive(right, bp)),
             bottom: toCssSize(resolveResponsive(bottom, bp)),
             left: toCssSize(resolveResponsive(left, bp)),
-            zIndex: resolveResponsive(zIndex, bp) ?? undefined,
-            opacity: resolveResponsive(opacity, bp) ?? undefined,
+            zIndex: resolveResponsive(zIndex, bp),
+            opacity: resolveResponsive(opacity, bp),
+
             boxSizing: "border-box",
-            
-            // Применяем responsive ко всем margin/padding значениям
             paddingTop: toCssSize(resolveResponsive(paddingStyles.paddingTop, bp)),
             paddingRight: toCssSize(resolveResponsive(paddingStyles.paddingRight, bp)),
             paddingBottom: toCssSize(resolveResponsive(paddingStyles.paddingBottom, bp)),
             paddingLeft: toCssSize(resolveResponsive(paddingStyles.paddingLeft, bp)),
-            
+
             marginTop: toCssSize(resolveResponsive(marginStyles.marginTop, bp)),
             marginRight: toCssSize(resolveResponsive(marginStyles.marginRight, bp)),
             marginBottom: toCssSize(resolveResponsive(marginStyles.marginBottom, bp)),
             marginLeft: toCssSize(resolveResponsive(marginStyles.marginLeft, bp)),
-            
+
             ...styleProp,
         };
 
-        // удаляем undefined поля — чтобы не засорять inline-style
-        Object.keys(resolved).forEach((k) => {
+        Object.keys(resolved).forEach(k => {
             if (resolved[k] === undefined) delete resolved[k];
         });
 
@@ -166,15 +155,28 @@ const UIComponent = (props) => {
         width, height, minWidth, maxWidth, minHeight, maxHeight,
         background, backgroundColor, color, radius, borderRadius, border, cursor,
         position, top, right, bottom, left, zIndex, opacity,
-        styleProp,
-        bp.width, bp.isMobile, bp.isTablet, bp.isDesktop
+        styleProp, bp.width, bp.isMobile, bp.isTablet, bp.isDesktop
     ]);
 
-    return (
-        <Tag className={`${className}`} style={computedStyle} onClick={onClick} {...rest}>
+    // 👇 общий контент
+    const content = (
+        <Tag
+            className={`ui-component ${className}`}
+            style={computedStyle}
+            onClick={onClick}
+            data-theme={currentTheme}
+            {...rest}
+        >
             {children}
         </Tag>
     );
+
+    // 👇 если есть локальная тема, создаём отдельный контекст
+    if (theme) {
+        return <ThemeProvider theme={theme}>{content}</ThemeProvider>;
+    }
+
+    return content;
 };
 
 export default React.memo(UIComponent);
