@@ -3,6 +3,8 @@ import Subjects from "/src/components/ListSubjects/Subjects/Subjects.jsx"
 import SubjectsCard from "/src/components/ListSubjects/SubjectsCard/SubjectsCard.jsx"
 import SubjectsFooter from "/src/components/ListSubjects/SubjectsFooter/SubjectsFooter.jsx"
 import {Layout} from "../components/ui/layout/layout.jsx";
+import { CardView } from "../components/ui/cardView/cardView.jsx";
+import { ContentView } from "../components/ui/ContentView/ContentView.jsx";
 
 
 const SubjectsPage = () => {
@@ -14,8 +16,10 @@ const SubjectsPage = () => {
 		{id: 2, title: "Иванов Иван"},
 		{id: 3, title: "Петрова Анна"},
 		{id: 4, title: "Сидоров Петр"},
-	
-	
+		{id: 5, title: "Сидоров Петр"},
+		{id: 6, title: "Сидоров Петр"},
+		{id: 7, title: "Сидоров Петр"},
+		{id: 8, title: "Сидоров Петр"}
 	]
 	
 	const handleCardSelect = (cardId) => {
@@ -46,8 +50,8 @@ const SubjectsPage = () => {
 				onViewChange={handleViewChange}
 			/>
 			
-			<div className="container">
-				<Layout gap="15px">
+			<ContentView marginTop = "60px">
+				<CardView scroll={true}>
 					{cardsData.map(card => (
 						<SubjectsCard
 							key={card.id}
@@ -57,10 +61,10 @@ const SubjectsPage = () => {
 							onSelect={handleCardSelect}
 						/>
 					))}
-				</Layout>
+				</CardView>
 			
 			
-			</div>
+			</ContentView>
 			
 			<SubjectsFooter
 				selectedCount={selectedCards.length}

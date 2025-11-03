@@ -30,7 +30,7 @@ const Home = () => {
 					title: "Приоритет 2", 
 					tip: "Совет 2",
 					content: <div>Контент для второго приоритета</div>,
-					color: "blue"
+					color: "red"
 				}
 			];
 

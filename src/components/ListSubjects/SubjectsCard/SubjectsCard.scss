@@ -1,6 +1,7 @@
 @import "/src/styles/variables";
 
 
+
 .subjectsCard {
 	border: 1px solid $gray;
 	border-radius: 20px;
@@ -30,18 +31,15 @@
 	}
 	
 	&--selected {
-		.card {
-			background: $black !important;
+		background: $black !important;
+		[data-theme="dark"] & {
+			background-color: $gray !important;
+		}
+		
+		.card__title {
+			color: $white !important;
 			[data-theme="dark"] & {
-				background-color: $gray !important;
-				
-			}
-			
-			.card__title {
-				color: $white !important;
-				[data-theme="dark"] & {
-					color: $black !important;
-				}
+				color: $black !important;
 			}
 		}
 	}

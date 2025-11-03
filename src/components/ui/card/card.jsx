@@ -77,13 +77,14 @@ export const CardStandart = ({
     tip,
     element,
 
+    className="",
     dimmedTip = true,           // ← true = opacity: 0.5
     dimmedAdditionalText = false,
     ...props
 }) => {
 
     return (
-        <CardBase title={title} {...props} className="cardGrade">
+        <CardBase title={title} {...props} className={`cardGrade ${className}`}>
             <Layout space_between={true}>
                 <Layout orientation="vertical" gap="5px">
                     <Text variant="caption" style={{ opacity: dimmedTip ? 0.5 : 1 }}>{tip}</Text>

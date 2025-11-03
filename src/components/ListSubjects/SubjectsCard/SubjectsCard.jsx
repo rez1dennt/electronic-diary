@@ -12,16 +12,11 @@ const SubjectsCard = ({
 	}
 	
 	return (
-		<div
-			className={`SubjectsCard ${isSelected ? 'SubjectsCard--selected' : ''}`}
-			onClick={handleClick}
-		>
 			<CardStandart
 				title={title}
-				className={isSelected ? 'card--selected' : ''}
+				className={`SubjectsCard ${isSelected ? 'SubjectsCard--selected' : ''} ${isSelected ? 'card--selected' : ''}`}
+				onClick={handleClick}
 			/>
-		
-		</div>
 	)
 }
 

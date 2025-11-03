@@ -13,6 +13,11 @@ const CardList = () => {
 				<SubjectsCard />
 				<SubjectsCard />
 				<SubjectsCard />
+				<SubjectsCard />
+				<SubjectsCard />
+				<SubjectsCard />
+				<SubjectsCard />
+
 			</CardView>
 		</ContentView>
 	)

@@ -33,19 +33,10 @@ const grades = () => {
 				<Input variant="display" noContentView="">Сегодня</Input>
 			</Layout>
 
-			<CardView scroll={true}>
+			<CardView scroll={true} orientation="horizontal">
 
 				<CardGrade grade="4" subject="Математика" tip="Лекция"></CardGrade>
 				<CardGrade grade="" subject="Математика" tip="Лекция"></CardGrade>
-				<CardGrade grade="б" subject="История" tip="Лекция"></CardGrade>
-				<CardGrade grade="б" subject="История" tip="Лекция"></CardGrade>
-				<CardGrade grade="б" subject="История" tip="Лекция"></CardGrade>
-				<CardGrade grade="б" subject="История" tip="Лекция"></CardGrade>
-				<CardGrade grade="б" subject="История" tip="Лекция"></CardGrade>
-				<CardGrade grade="б" subject="История" tip="Лекция"></CardGrade>
-				<CardGrade grade="б" subject="История" tip="Лекция"></CardGrade>
-				<CardGrade grade="5" subject="История" tip="Лекция"></CardGrade>
-
 			</CardView>
 		</ContentView>
 
