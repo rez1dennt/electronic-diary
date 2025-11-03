@@ -87,12 +87,13 @@ export const AdminPanelNav = () => {
 			<div className="container">
 				<div className="AdminPanel__content">
 					{/* Верхняя панель с кнопками */}
-					<Layout space_between={true}>
+					<Layout space_between={true} marginBottom = "60px"  >
 						<Layout gap="10px">
 							<Button
 								variant="glass"
 								onClick={startAddingStudent}
 								disabled={isAddingStudent}
+								
 							>
 								Добавить студента
 							</Button>

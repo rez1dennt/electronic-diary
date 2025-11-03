@@ -3,6 +3,9 @@
 
 
 .SubjectsFooter {
+	
+	
+	
 	&__content {
 		display: flex;
 		align-items: center;
@@ -19,6 +22,12 @@
 		font-size: 24px;
 		color: $black;
 		cursor: pointer;
+		
+		[data-theme="dark"] & {
+			background-color: $background-button-dark-glass;
+			color: $white;
+			border-color: $border-dark;
+		}
 	}
 	
 	&__left__sub__title {
@@ -26,6 +35,11 @@
 		font-size: 24px;
 		color: $black;
 		cursor: pointer;
+		[data-theme="dark"] & {
+			background-color: $background-button-dark-glass;
+			color: $white;
+			border-color: $border-dark;
+		}
 	}
 	
 	&__right {
@@ -38,8 +52,18 @@
 		font-weight: 500;
 		font-size: 24px;
 		text-align: center;
-		color: $black;
+		color: $white;
 		cursor: pointer;
+		display: flex !important;
+		align-items: center !important;
+		gap:10px !important;
+		
+		
+		[data-theme="dark"] & {
+			background-color: $background-button-light-glass;
+			color: $black;
+			border-color: $border-dark;
+		}
 	}
 
 }

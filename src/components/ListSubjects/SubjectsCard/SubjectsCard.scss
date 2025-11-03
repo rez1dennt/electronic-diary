@@ -17,3 +17,37 @@
 	}
 }
 
+.SubjectsCard {
+	cursor: pointer;
+	transition: all 0.3s ease;
+	border-radius: 12px;
+	overflow: hidden;
+	position: relative;
+	
+	&:hover {
+		transform: translateY(-2px);
+		box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+	}
+	
+	&--selected {
+		.card {
+			background: $black !important;
+			[data-theme="dark"] & {
+				background-color: $gray !important;
+				
+			}
+			
+			.card__title {
+				color: $white !important;
+				[data-theme="dark"] & {
+					color: $black !important;
+				}
+			}
+		}
+	}
+	
+	
+}
+
+
+

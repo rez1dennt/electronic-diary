@@ -15,7 +15,7 @@ const Header = ({ theme = "light" }) => {
 							Главная
 						</NavLink>
 						
-						<NavLink to="/listOfSubjects" className="header__settings">
+						<NavLink to="/subjectsPage" className="header__settings">
 							<SettingsIcon size="xlarge" />
 							Настройки
 						</NavLink>
