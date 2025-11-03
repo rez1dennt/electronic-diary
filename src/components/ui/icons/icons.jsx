@@ -54,19 +54,19 @@ export const IconBase = ({
 export const LockIcon = (props) => (
     <IconBase viewBox="0 0 14 19" {...props}>
         <rect y="7.86035" width="14" height="11" fill="#1C1C1C" />
-        <rect x="3.45801" y="1" width="7" height="8" stroke="#1C1C1C" stroke-width="2" />
+        <rect x="3.45801" y="1" width="7" height="8" stroke="#1C1C1C" strokeWidth="2" />
     </IconBase>
 );
 
 export const CheckIcon = (props) => (
     <IconBase viewBox="0 0 18 15" {...props}>
-        <path d="M0.737305 7.16016L6.2373 13.1602L17.2373 0.660156" stroke="#1C1C1C" stroke-width="2" />
+        <path d="M0.737305 7.16016L6.2373 13.1602L17.2373 0.660156" stroke="#1C1C1C" strokeWidth="2" />
     </IconBase>
 );
 
 export const InfoIcon = (props) => (
     <IconBase viewBox="0 0 7 13" {...props}>
-        <path d="M3.5 12.5V4" stroke="#1C1C1C" stroke-width="2" />
+        <path d="M3.5 12.5V4" stroke="#1C1C1C" strokeWidth="2" />
         <path d="M3 4V5.5H0V4H3Z" fill="#1C1C1C" />
         <path d="M3 11V12.5H0V11H3Z" fill="#1C1C1C" />
         <path d="M7 11V12.5H4V11H7Z" fill="#1C1C1C" />
@@ -77,7 +77,7 @@ export const InfoIcon = (props) => (
 export const SelectIcon = (props) => (
     <IconBase viewBox="0 0 17 16" {...props}>
         <rect width="6" height="6" rx="3" fill="#1C1C1C" />
-        <rect x="1" y="11" width="4" height="4" rx="2" stroke="#1C1C1C" stroke-width="2" />
+        <rect x="1" y="11" width="4" height="4" rx="2" stroke="#1C1C1C" strokeWidth="2" />
         <rect x="7.95801" y="1.97949" width="9" height="2" fill="#1C1C1C" />
         <rect x="7.95801" y="11.9795" width="9" height="2" fill="#1C1C1C" />
     </IconBase>
@@ -103,49 +103,49 @@ export const CrownIcon = (props) => (
 
 export const TrashIcon = (props) => (
     <IconBase viewBox="0 0 29 32" {...props}>
-        <rect x="5" y="7.5" width="18" height="23" stroke="#1C1C1C" stroke-width="2" />
-        <path d="M9 10.5V27.5" stroke="#1C1C1C" stroke-width="2" />
-        <path d="M14 10.5V27.5" stroke="#1C1C1C" stroke-width="2" />
-        <path d="M19 10.5V27.5" stroke="#1C1C1C" stroke-width="2" />
-        <path d="M0 7L28 7" stroke="#1C1C1C" stroke-width="2" />
-        <rect x="9" y="1" width="10" height="6" stroke="#1C1C1C" stroke-width="2" />
+        <rect x="5" y="7.5" width="18" height="23" stroke="#1C1C1C" strokeWidth="2" />
+        <path d="M9 10.5V27.5" stroke="#1C1C1C" strokeWidth="2" />
+        <path d="M14 10.5V27.5" stroke="#1C1C1C" strokeWidth="2" />
+        <path d="M19 10.5V27.5" stroke="#1C1C1C" strokeWidth="2" />
+        <path d="M0 7L28 7" stroke="#1C1C1C" strokeWidth="2" />
+        <rect x="9" y="1" width="10" height="6" stroke="#1C1C1C" strokeWidth="2" />
     </IconBase>
 );
 
 export const HomeIcon = (props) => (
     <IconBase viewBox="0 0 27 25" {...props}>
-        <path d="M0.643555 13L13.1436 2.5L25.6436 13" stroke="#1C1C1C" stroke-width="2" />
-        <path d="M5.64355 9V22.5H20.6436V3.5" stroke="#1C1C1C" stroke-width="2" />
+        <path d="M0.643555 13L13.1436 2.5L25.6436 13" stroke="#1C1C1C" strokeWidth="2" />
+        <path d="M5.64355 9V22.5H20.6436V3.5" stroke="#1C1C1C" strokeWidth="2" />
         <rect x="10.6436" y="13.5" width="5" height="8" fill="#1C1C1C" />
     </IconBase>
 );
 
 export const UserIcon = (props) => (
     <IconBase viewBox="0 0 25 25" {...props}>
-        <circle cx="12.458" cy="7.25" r="3.5" stroke="#1C1C1C" stroke-width="2" />
-        <path d="M12.5 13.25C16.6421 13.25 20 16.6079 20 20.75V21.25H5V20.75C5 16.6079 8.35786 13.25 12.5 13.25Z" stroke="#1C1C1C" stroke-width="2" />
+        <circle cx="12.458" cy="7.25" r="3.5" stroke="#1C1C1C" strokeWidth="2" />
+        <path d="M12.5 13.25C16.6421 13.25 20 16.6079 20 20.75V21.25H5V20.75C5 16.6079 8.35786 13.25 12.5 13.25Z" stroke="#1C1C1C" strokeWidth="2" />
     </IconBase>
 );
 
 export const SettingsIcon = (props) => (
     <IconBase viewBox="0 0 25 25" {...props}>
-        <circle cx="12.5" cy="12.5" r="3" stroke="#191919" stroke-width="2" />
-        <path d="M4.25 20.5928L6.84272 18" stroke="#1C1C1C" stroke-width="2" />
-        <circle cx="12.4997" cy="12.4997" r="8.16667" stroke="#191919" stroke-width="2" />
-        <path d="M12.5 1.5V5.16667" stroke="#1C1C1C" stroke-width="2" />
-        <path d="M4.25 4.25L6.84272 6.84272" stroke="#1C1C1C" stroke-width="2" />
-        <path d="M20.5928 4.25L18 6.84272" stroke="#1C1C1C" stroke-width="2" />
-        <path d="M20.5928 20.5928L18 18" stroke="#1C1C1C" stroke-width="2" />
-        <path d="M23.5 12.5L20.75 12.5" stroke="#1C1C1C" stroke-width="2" />
-        <path d="M4.25 12.5L1.5 12.5" stroke="#1C1C1C" stroke-width="2" />
-        <path d="M12.5 20.75V23.5" stroke="#1C1C1C" stroke-width="2" />
+        <circle cx="12.5" cy="12.5" r="3" stroke="#191919" strokeWidth="2" />
+        <path d="M4.25 20.5928L6.84272 18" stroke="#1C1C1C" strokeWidth="2" />
+        <circle cx="12.4997" cy="12.4997" r="8.16667" stroke="#191919" strokeWidth="2" />
+        <path d="M12.5 1.5V5.16667" stroke="#1C1C1C" strokeWidth="2" />
+        <path d="M4.25 4.25L6.84272 6.84272" stroke="#1C1C1C" strokeWidth="2" />
+        <path d="M20.5928 4.25L18 6.84272" stroke="#1C1C1C" strokeWidth="2" />
+        <path d="M20.5928 20.5928L18 18" stroke="#1C1C1C" strokeWidth="2" />
+        <path d="M23.5 12.5L20.75 12.5" stroke="#1C1C1C" strokeWidth="2" />
+        <path d="M4.25 12.5L1.5 12.5" stroke="#1C1C1C" strokeWidth="2" />
+        <path d="M12.5 20.75V23.5" stroke="#1C1C1C" strokeWidth="2" />
     </IconBase>
 );
 
 export const SearchIcon = (props) => (
     <IconBase viewBox="0 0 25 25" {...props}>
-        <circle cx="11" cy="11" r="7.5" stroke="#1C1C1C" stroke-width="2" />
-        <path d="M22.5 22.5L16.5 16.5" stroke="#1C1C1C" stroke-width="2" />
+        <circle cx="11" cy="11" r="7.5" stroke="#1C1C1C" strokeWidth="2" />
+        <path d="M22.5 22.5L16.5 16.5" stroke="#1C1C1C" strokeWidth="2" />
     </IconBase>
 );
 
@@ -157,30 +157,30 @@ export const InfoCircleIcon = (props) => (
 
 export const ChevronDownIcon = (props) => (
     <IconBase viewBox="0 0 13 9" {...props}>
-        <path d="M0.737305 0.675781L6.2373 6.67578L11.7373 0.675781" stroke="#1C1C1C" stroke-width="2" />
+        <path d="M0.737305 0.675781L6.2373 6.67578L11.7373 0.675781" stroke="#1C1C1C" strokeWidth="2" />
     </IconBase>
 );
 
 export const ArrowLeftIcon = (props) => (
     <IconBase viewBox="0 0 21 17" {...props}>
-        <path d="M9.46191 0.729492L1.46191 8.22949M1.46191 8.22949L9.46191 15.7295M1.46191 8.22949H20.9619" stroke="#1C1C1C" stroke-width="2" />
+        <path d="M9.46191 0.729492L1.46191 8.22949M1.46191 8.22949L9.46191 15.7295M1.46191 8.22949H20.9619" stroke="#1C1C1C" strokeWidth="2" />
     </IconBase>
 );
 
 export const PlusIcon = (props) => (
     <IconBase viewBox="0 0 25 25" {...props}>
-        <path d="M1.97967 11.9998L11.9994 11.9999M11.9994 11.9999L11.9998 1.97979M11.9994 11.9999L11.9998 22.0203M11.9994 11.9999L22.0191 11.9997" stroke="#1C1C1C" stroke-width="2" />
+        <path d="M1.97967 11.9998L11.9994 11.9999M11.9994 11.9999L11.9998 1.97979M11.9994 11.9999L11.9998 22.0203M11.9994 11.9999L22.0191 11.9997" stroke="#1C1C1C" strokeWidth="2" />
     </IconBase>
 );
 
 export const CrossIcon = (props) => (
     <IconBase viewBox="0 0 18 18" {...props}>
-        <path d="M0.707322 0.707031L8.70681 8.70673M8.70681 8.70673L16.707 0.707136M8.70681 8.70673L0.707031 16.707M8.70681 8.70673L16.7065 16.7061" stroke="#1C1C1C" stroke-width="2" />
+        <path d="M0.707322 0.707031L8.70681 8.70673M8.70681 8.70673L16.707 0.707136M8.70681 8.70673L0.707031 16.707M8.70681 8.70673L16.7065 16.7061" stroke="#1C1C1C" strokeWidth="2" />
     </IconBase>
 );
 
 export const FileIcon = (props) => (
     <IconBase viewBox="0 0 14 18" {...props}>
-        <path d="M6.50098 1L9.2002 4.59961L9.20898 4.6123L9.21875 4.625L13 9.35156V17H1V1H6.50098Z" stroke="#1C1C1C" stroke-width="2" />
+        <path d="M6.50098 1L9.2002 4.59961L9.20898 4.6123L9.21875 4.625L13 9.35156V17H1V1H6.50098Z" stroke="#1C1C1C" strokeWidth="2" />
     </IconBase>
 );

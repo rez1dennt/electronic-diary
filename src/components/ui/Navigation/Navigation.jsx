@@ -247,12 +247,12 @@ export const Navigation = () => {
                     lastActiveIndex={lastActiveIndices[1]}
                 >
                     <NavigationItem title="Админка" icon={<LockIcon />} />
-                    <NavigationItem title="Аккаунт" icon={<SettingsIcon />} />
+                    <NavigationItem  aria-labelledby="Account-label" title="Аккаунт" icon={<SettingsIcon />} />
                 </NavigationContainer>
             </NavigationPanel>
 
             <NavigationContainer isActive={false}>
-                <NavigationItem title="Поиск" icon={<SearchIcon />} />
+                <NavigationItem  aria-label="Поиск" title="Поиск" icon={<SearchIcon />} />
             </NavigationContainer>
         </Layout>
     );
