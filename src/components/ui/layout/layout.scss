@@ -13,12 +13,26 @@
             overflow-y: hidden;
             -webkit-overflow-scrolling: touch;
             scroll-snap-type: x mandatory;
-            scrollbar-width: none; // Firefox
-            -ms-overflow-style: none; // IE/Edge
-
-            // скрываем полосу прокрутки
+            
+            // Не скрываем полностью, а делаем тонким
+            scrollbar-width: thin; // Firefox
+            scrollbar-color: rgba(0, 0, 0, 0.3) transparent; // Firefox
+            
             &::-webkit-scrollbar {
-                display: none;
+                height: 8px; // Видимая, но тонкая полоса
+            }
+            
+            &::-webkit-scrollbar-track {
+                background: transparent;
+            }
+            
+            &::-webkit-scrollbar-thumb {
+                background: rgba(0, 0, 0, 0.3);
+                border-radius: 4px;
+                
+                &:hover {
+                    background: rgba(0, 0, 0, 0.5);
+                }
             }
         }
     }

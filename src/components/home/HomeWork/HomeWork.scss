@@ -21,8 +21,9 @@
 		font-size: 25px;
 		text-decoration: underline;
 		text-decoration-skip-ink: none;
-		color: $black;
+		color: inherit;
 		cursor:pointer;
+		background: none;
 	}
 }
 
