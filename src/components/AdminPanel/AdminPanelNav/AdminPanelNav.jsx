@@ -113,7 +113,7 @@ export const AdminPanelNav = () => {
 					</CardView>
 					
 					<div className="AdminPanel__bottom">
-						<Button icon={<SelectIcon/>} variant="transparent">  Выбрать</Button>
+						<Button className="AdminPanel__button" icon={<SelectIcon/>} variant="transparent">Выбрать</Button>
 					</div>
 					
 					<Layout className="AdminPanel__back">
