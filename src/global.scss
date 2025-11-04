@@ -1,7 +1,7 @@
 // global.scss
 @import 'styles/variables';
 @import 'styles/mixins';
-@import url('https://fonts.googleapis.com/css2?family=Oswald:wght@200..700&display=swap');
+
 
 :root {
 	
@@ -42,3 +42,53 @@ body[data-theme="dark"] {
 [data-theme="dark"] {
 	color: $white;
 }
+
+@font-face {
+	font-family: 'Oswald';
+	font-style: normal;
+	font-weight: 200; /* ExtraLight */
+	font-display: swap;
+	src: url("/src/fonts/Oswald-ExtraLight.woff2") format('woff2');
+}
+
+@font-face {
+	font-family: 'Oswald';
+	font-style: normal;
+	font-weight: 300; /* Light */
+	font-display: swap;
+	src: url("/src/fonts/Oswald-Light.woff2") format('woff2');
+}
+
+@font-face {
+	font-family: 'Oswald';
+	font-style: normal;
+	font-weight: 400; /* Regular */
+	font-display: swap;
+	src: url("/src/fonts/Oswald-Regular.woff2") format('woff2');
+}
+
+@font-face {
+	font-family: 'Oswald';
+	font-style: normal;
+	font-weight: 500; /* Medium */
+	font-display: swap;
+	src: url("/src/fonts/Oswald-Medium.woff2") format('woff2');
+}
+
+@font-face {
+	font-family: 'Oswald';
+	font-style: normal;
+	font-weight: 600; /* SemiBold */
+	font-display: swap;
+	src: url("/src/fonts/Oswald-SemiBold.woff2") format('woff2');
+}
+
+@font-face {
+	font-family: 'Oswald';
+	font-style: normal;
+	font-weight: 700; /* Bold */
+	font-display: swap;
+	src: url("/src/fonts/Oswald-Bold.woff2") format('woff2');
+}
+
+
