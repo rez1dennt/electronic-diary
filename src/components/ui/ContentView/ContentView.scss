@@ -24,8 +24,13 @@
         padding-left: $padding-left-right-content-default;
         padding-right: $padding-left-right-content-default;
     }
-
-    > [data-scroll="false"] > *:not([noContentView]) {
-        width: 100%;
-    }
+	
+	> [data-scroll="false"] > *:not(.no-content-view) {
+		width: 100%;
+	}
+	
+	.dimmed {
+		opacity: 0.5;
+		pointer-events: none;
+	}
 }

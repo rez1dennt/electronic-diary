@@ -3,6 +3,7 @@
 
 .notifications {
 	margin-bottom: 160px;
+	
 	&__text {
 		display: flex;
 		align-items: center;
@@ -14,8 +15,8 @@
 		font-weight: 400;
 		font-size: 25px;
 		color: $gray;
-		cursor:pointer;
-
+		cursor: pointer;
+		
 	}
 	
 	&__sub__title {
@@ -24,20 +25,20 @@
 		text-decoration: underline;
 		text-decoration-skip-ink: none;
 		color: inherit;
-		cursor:pointer;
+		cursor: pointer;
 	}
 	
 	&__card {
 		border: 1px solid var(--white);
 		border-radius: 20px;
 		padding: 30px 25px 25px;
-
+		
 		max-width: 380px;
 		background: $gray;
 	}
 	
 	&__card__title {
-
+		
 		font-weight: 400;
 		font-size: 25px;
 		line-height: 120%;
@@ -46,7 +47,7 @@
 	}
 	
 	&__card__sub__title {
-
+		
 		font-weight: 400;
 		font-size: 20px;
 		line-height: 125%;
