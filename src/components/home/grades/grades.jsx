@@ -29,8 +29,8 @@ const grades = () => {
 
 		<ContentView orientation="vertical" gap="20px">
 			<Layout gap="10px">
-				<Text variant="display" noContentView="">Оценки за</Text>
-				<Input variant="display" noContentView="">Сегодня</Input>
+				<Text variant="display" noContentView="true">Оценки за</Text>
+				<Input variant="display" noContentView="true">Сегодня</Input>
 			</Layout>
 
 			<CardView scroll={true} orientation="horizontal">

@@ -1,59 +1,58 @@
 @import "/src/styles/variables";
 
 .layout {
-    display: flex;
-
-    
-    
-    &__horizontal {
-        flex-direction: row;
-
-        &[data-scroll="true"] {
-            overflow-x: auto;
-            overflow-y: hidden;
-            -webkit-overflow-scrolling: touch;
-            scroll-snap-type: x mandatory;
-            
-            // Не скрываем полностью, а делаем тонким
-            scrollbar-width: thin; // Firefox
-            scrollbar-color: rgba(0, 0, 0, 0.3) transparent; // Firefox
-            
-            &::-webkit-scrollbar {
-                height: 8px; // Видимая, но тонкая полоса
-            }
-            
-            &::-webkit-scrollbar-track {
-                background: transparent;
-            }
-            
-            &::-webkit-scrollbar-thumb {
-                background: rgba(0, 0, 0, 0.3);
-                border-radius: 4px;
-                
-                &:hover {
-                    background: rgba(0, 0, 0, 0.5);
-                }
-            }
-        }
-    }
-    
-    &__vertical {
-        flex-direction: column;
-    }
-    
-    // Space between модификатор
-    &__space-between {
-        justify-content: space-between;
-
-        &.layout__horizontal {
-            justify-content: space-between;
-            width: 100%; // нужно для работы space-between
-        }
-        
-        // Для вертикальной ориентации выравниваем по высоте
-        &.layout__vertical {
-            justify-content: space-between;
-            height: 100%; // нужно для работы space-between
-        }
-    }
+	display: flex;
+	
+	
+	&__horizontal {
+		flex-direction: row;
+		
+		&[data-scroll="true"] {
+			overflow-x: auto;
+			overflow-y: hidden;
+			-webkit-overflow-scrolling: touch;
+			scroll-snap-type: x mandatory;
+			
+			// Не скрываем полностью, а делаем тонким
+			scrollbar-width: thin; // Firefox
+			scrollbar-color: rgba(0, 0, 0, 0.3) transparent; // Firefox
+			
+			&::-webkit-scrollbar {
+				height: 8px; // Видимая, но тонкая полоса
+			}
+			
+			&::-webkit-scrollbar-track {
+				background: transparent;
+			}
+			
+			&::-webkit-scrollbar-thumb {
+				background: rgba(0, 0, 0, 0.3);
+				border-radius: 4px;
+				
+				&:hover {
+					background: rgba(0, 0, 0, 0.5);
+				}
+			}
+		}
+	}
+	
+	&__vertical {
+		flex-direction: column;
+	}
+	
+	// Space between модификатор
+	&__space-between {
+		justify-content: space-between;
+		
+		&.layout__horizontal {
+			justify-content: space-between;
+			width: 100%; // нужно для работы space-between
+		}
+		
+		// Для вертикальной ориентации выравниваем по высоте
+		&.layout__vertical {
+			justify-content: space-between;
+			height: 100%; // нужно для работы space-between
+		}
+	}
 }

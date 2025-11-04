@@ -3,7 +3,7 @@
 .HomeWork {
 	
 	&__text {
-		display:flex;
+		display: flex;
 		align-items: center;
 		gap: 9px;
 		margin-bottom: 20px;
@@ -13,7 +13,7 @@
 		font-weight: 400;
 		font-size: 25px;
 		color: $gray;
-		cursor:pointer;
+		cursor: pointer;
 	}
 	
 	&__button {
@@ -22,7 +22,7 @@
 		text-decoration: underline;
 		text-decoration-skip-ink: none;
 		color: inherit;
-		cursor:pointer;
+		cursor: pointer;
 		background: none;
 	}
 }

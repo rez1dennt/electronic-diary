@@ -36,7 +36,7 @@ const Subjects = () => {
 					</h1>
 					<h2 className="subjects__sub__title">Информационные технологии</h2>
 				</Layout>
-				<Button icon={<HamburgerIcon/>} noContentView="">Вид</Button>
+				<Button icon={<HamburgerIcon/>} noContentView="true">Вид</Button>
 			</Layout>
 		</ContentView>
 	)
