@@ -1,23 +1,17 @@
 import { memo } from "react";
 import { CardWithDropdown } from "../CardWithDropdown/CardWithDropdown.jsx";
-import { CrownIcon, CheckIcon, SettingsIcon, UserIcon, TrashIcon } from "../../ui/icons/icons.jsx";
+import { CrownIcon, SettingsIcon, UserIcon, TrashIcon } from "../../ui/icons/icons.jsx";
 
 export const StudentCard = memo(({
 	                                 student,
 	                                 onToggleAdmin,
 	                                 onDelete,
-	                                 dimmed = false
+	                                 dimmed = false,
+	                                 active = false,
+	                                 onClick,
+	                                 id
                                  }) => {
-	const { id, name, group, isAdmin } = student;
-	
-	
-	const getStudentIcon = () => {
-
-		if (isAdmin) {
-			return <CrownIcon  size="small" />;
-		}
-		return null;
-	};
+	const { name, group, isAdmin } = student;
 	
 	const dropdownItems = [
 		{
@@ -28,30 +22,32 @@ export const StudentCard = memo(({
 		{
 			label: isAdmin ? "Снять администратора" : "Назначить администратором",
 			icon: <UserIcon size="small" />,
-			onClick: () => onToggleAdmin(id)
+			onClick: () => onToggleAdmin(student.id)
 		},
 		{
-			label: "Отсутствие",
+			label: "Отметить отсутствие",
 			icon: <TrashIcon size="small" />,
 			onClick: () => console.log("Отметить отсутствие:", name)
 		},
 		{
 			label: "Удалить",
 			icon: <TrashIcon size="small" />,
-			onClick: () => onDelete(id)
+			onClick: () => onDelete(student.id)
 		}
 	];
 	
 	return (
 		<CardWithDropdown
-			key={`${student.id}-${student.isAdmin}`}
 			title={name}
-			children={group}
+			additionalText={group}
 			dropdownItems={dropdownItems}
-			icon={getStudentIcon()}
+			icon={isAdmin ? <CrownIcon size="small" /> : null}
 			studentData={student}
 			dimmed={dimmed}
 			disabled={dimmed}
+			active={active}
+			onClick={onClick}
+			id={id}
 		/>
 	);
 });

@@ -1,20 +1,25 @@
-import { useState } from "react";
-import { CardStandart } from "../../ui/card/card.jsx";
+import {useState} from "react";
+import {CardStandart} from "../../ui/card/card.jsx";
 import "./cardWithDropdown.scss";
 
 export const CardWithDropdown = ({
 	                                 title,
-	                                 children,
+	                                 additionalText,
 	                                 dropdownItems = [],
 	                                 icon,
 	                                 studentData = {},
 	                                 dimmed = false,
 	                                 disabled = false,
+	                                 active = false,
+	                                 onClick,
+	                                 id,
 	                                 ...props
                                  }) => {
 	const [isOpen, setIsOpen] = useState(false);
 	
-	const handleCardClick = () => {
+	const handleCardClick = (e) => {
+		onClick?.(e);
+		
 		if (!disabled) {
 			setIsOpen(!isOpen);
 		}
@@ -27,22 +32,26 @@ export const CardWithDropdown = ({
 	const handleMenuItemClick = (item, e) => {
 		e.stopPropagation();
 		if (!disabled) {
-			item.onClick(studentData);
+			item.onClick?.(studentData);
 			setIsOpen(false);
 		}
 	};
 	
 	return (
-		<div className={`card-with-dropdown ${isOpen ? 'card-with-dropdown--expanded' : ''} ${dimmed ? 'card-with-dropdown--dimmed' : ''}`}>
+		<div
+			className={`card-with-dropdown ${isOpen ? 'card-with-dropdown--expanded' : ''} ${dimmed ? 'card-with-dropdown--dimmed' : ''} ${active ? 'card-with-dropdown--active' : ''}`}
+			id={id}
+		>
 			<div
 				className="card-with-dropdown__main"
 				onClick={handleCardClick}
 			>
 				<CardStandart
 					title={title}
-					additionalText={children}
+					additionalText={additionalText}
 					element={icon}
 					dimmed={dimmed}
+					active={active}
 					{...props}
 				/>
 			</div>
