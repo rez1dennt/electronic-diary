@@ -12,6 +12,8 @@
 			overflow-y: hidden;
 			-webkit-overflow-scrolling: touch;
 			scroll-snap-type: x mandatory;
+			scroll-behavior: smooth;
+
 			
 			// Не скрываем полностью, а делаем тонким
 			scrollbar-width: thin; // Firefox
