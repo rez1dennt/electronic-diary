@@ -72,7 +72,6 @@
         pointer-events: none;
         z-index: 1;
         width: 100%;
-        font: inherit; // Тот же шрифт что и у input
         line-height: $line-height; // Такая же высота строки
         opacity: 0.1 !important;
 

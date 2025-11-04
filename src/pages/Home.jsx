@@ -11,6 +11,8 @@ import { PriorityView } from "../components/ui/PriorityView/PriorityView.jsx";
 import { Layout } from "../components/ui/layout/layout.jsx";
 import { Text } from "../components/ui/text/text.jsx";
 import { ContentView } from "../components/ui/ContentView/ContentView.jsx";
+import ModalAbsence from "../components/ModalAbsence/ModalAbsence.jsx";
+import { useState } from "react";
 
 
 const Home = () => {
@@ -34,6 +36,10 @@ const Home = () => {
 				}
 			];
 
+	const [isModalOpen, setIsModalOpen] = useState(false);
+	const openModal = () => setIsModalOpen(true);
+    const closeModal = () => setIsModalOpen(false);
+
 	return (
 		<>
 
@@ -44,13 +50,19 @@ const Home = () => {
 					<Layout orientation="vertical" gap="20px">
 						<Text variant="display" >Текущая тема: {theme}</Text>
 						<Button onClick={toggleTheme}>Сменить тему</Button>
+						<Button variant="border" onClick={openModal}>Открыть модалку</Button>
 					</Layout>
 				</ContentView >
 				<Grades />
 				<HomeWork />
 				<Notifications />
-				<HomeFooter />
+				<HomeFooter/>
 			</Layout>
+
+			<ModalAbsence
+			open={isModalOpen}
+            onClose={closeModal}
+			></ModalAbsence>
 		</>
 	)
 }

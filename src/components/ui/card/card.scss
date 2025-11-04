@@ -4,6 +4,8 @@
 // styles
 
 .card {
+    transition: background 0.05s ease-in-out,
+                color 0.05s ease-in-out;
     @include card-base();
 
     &__horizontal {
@@ -92,6 +94,16 @@
 
         &__purple {
             @include card-gradient($mutedPurple, $purple);
+        }
+    }
+
+    &__active {
+        [data-theme="light"] & {
+            @include card-fill($darkgrey, $white);
+        }
+
+        [data-theme="dark"] & {
+            @include card-fill($white, $black);
         }
     }
 
