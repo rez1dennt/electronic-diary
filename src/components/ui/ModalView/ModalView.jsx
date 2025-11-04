@@ -30,12 +30,12 @@ export const Modal = ({
     return (
         <UIComponent
             as="div"
-            className={`modal__overlay ${className}`}
+            className={`modal__overlay`}
             onClick={onClose}
         >
             <Layout
                 as="div"
-                className="modal__content"
+                className={`modal__content ${className}`}
                 onClick={(e) => e.stopPropagation()} // чтобы не закрывалось при клике внутри
                 {...props}
                 orientation="vertical"
