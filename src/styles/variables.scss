@@ -34,6 +34,9 @@ $border-button-light-glass: #DADADA;
 $background-button-dark-glass: #101010;
 $border-button-dark-glass: #1F1F1F;
 
+$light-theme-background: #fff;
+$dark-theme-background: #000;
+
 $amount-hover-button: 3%;
 $amount-active-button: 6%;
 
@@ -54,7 +57,11 @@ $gap-button-default: 15px;
 $padding-top-content-default: 140px;
 $padding-bottom-content-default: 50px;
 
+$padding-modal: 50px;
+$border-radius-modal: 60px;
+
 $padding-left-right-content-default: 280px;
+
 
 
 $container: 1120px;
@@ -86,6 +93,9 @@ $container-padding: 46px 0px;
     --color-border-light: #{$border-light};
     --color-border-dark: #{$border-dark};
 
+    --color-light-theme: #fff;
+    --color-dark-theme: #000;
+
 
     // Spacing
     --border-radius-button: #{$border-radius-button};
@@ -99,4 +109,7 @@ $container-padding: 46px 0px;
     --font-family: #{$font-family};
     --font-weight: #{$font-weight};
     --line-height: #{$line-height};
+
+    --background-page: var(--color-light-theme);
+    --color-page: var(--color-black);
 }

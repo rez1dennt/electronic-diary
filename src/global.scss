@@ -23,20 +23,23 @@ body {
 	font-size: 25px; // default minimal
 
 	overflow-x: hidden;
+
+	background-color: var(--background-page);
+	color: var(--color-page);
 }
 
 body[data-theme="light"] {
-	background-color: #ffffff;
-	color: $black;
+	--background-page: var(--color-light-theme);
+	--color-page: var(--color-black);
 }
 
 [data-theme="light"] {
-	color: $black;
+	--color-page: var(--color-black);
 }
 
 body[data-theme="dark"] {
-	background-color: $black;
-	color: $white;
+	--background-page: var(--color-dark-theme);
+	--color-page: var(--color-white)
 }
 
 [data-theme="dark"] {
