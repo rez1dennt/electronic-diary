@@ -1,6 +1,40 @@
 // styles/_mixins.scss
 @import "variables";
 
+@mixin dark-theme {
+	$green: #64dd17 !global;
+	$red: #ff5252 !global;
+	$blue: #448aff !global;
+	$yellow: #ffd600 !global;
+	$orange: #ff8c00 !global;
+	$purple: #e040fb !global;
+
+	$mutedGreen: #1B3E1C !global;
+	$mutedRed: #3E1B1B !global;
+	$mutedBlue: #1B2E3E !global;
+	$mutedYellow: #3E3A1B !global;
+	$mutedOrange: #3E2A1B !global;
+	$mutedPurple: #2E1B3E !global;
+}
+
+@mixin light-theme {
+	$green: #46c700 !global;
+	$red: #ef4000 !global;
+	$blue: #0093ef !global;
+	$yellow: #efaf00 !global;
+	$orange: #ef7000 !global;
+	$purple: #b00ef0 !global;
+
+	$mutedGreen: #F4FFEE !global;
+	$mutedRed: #FFF3EE !global;
+	$mutedBlue: #EEF8FF !global;
+	$mutedYellow: #FFFAEE !global;
+	$mutedOrange: #FFF6EE !global;
+	$mutedPurple: #FAEEFF !global;
+}
+
+
+
 // BUTTON
 
 @mixin button-base {
@@ -29,6 +63,7 @@
 	&:hover {
 		background: darken($black, $amount-hover-button);
 	}
+
 	&.button__active,
 	&:active {
 		background: lighten($black, $amount-hover-button);
@@ -48,6 +83,7 @@
 	&:hover {
 		background: darken($white, $amount-hover-button);
 	}
+
 	&.button__active,
 	&:active {
 		background: darken($white, $amount-active-button);
@@ -109,6 +145,7 @@
 	&:hover {
 		background: lighten($background-button-dark-glass, $amount-hover-button);
 	}
+
 	&.button__active,
 	&:active {
 		@include button-dark-primary();
@@ -130,6 +167,7 @@
 		&:hover {
 			background-color: $white;
 		}
+
 		&.button__active,
 		&:active {
 			@include button-light-primary()
@@ -251,7 +289,7 @@
 
 @mixin navigationItem-base {
 	min-width: 60px;
-    min-height: 60px;
+	min-height: 60px;
 }
 
 @mixin navigationItem-enabled {
@@ -280,15 +318,15 @@
 	justify-content: flex-end;
 	align-items: center;
 
-	.paged-view__pages, 
+	.paged-view__pages,
 	.paged-view__dots {
 		align-items: start;
 		width: fit-content;
 	}
 
 	&[data-theme="dark"] {
-        color: $white;
-    }
+		color: $white;
+	}
 }
 
 @mixin priorityView-default {

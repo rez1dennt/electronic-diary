@@ -1,0 +1,32 @@
+// Все темы в одном месте
+$themes: (
+    light: (green: #46c700,
+        red: #ef4000,
+        blue: #0093ef,
+        yellow: #efaf00,
+        orange: #ef7000,
+        purple: #b00ef0,
+        mutedGreen: #F4FFEE,
+        mutedRed: #FFF3EE,
+        mutedBlue: #EEF8FF,
+        mutedYellow: #FFFAEE,
+        mutedOrange: #FFF6EE,
+        mutedPurple: #FAEEFF),
+    dark: (green: #64dd17,
+        red: #ff5252,
+        blue: #448aff,
+        yellow: #ffd600,
+        orange: #ff8c00,
+        purple: #e040fb,
+        mutedGreen: #1B3E1C,
+        mutedRed: #3E1B1B,
+        mutedBlue: #1B2E3E,
+        mutedYellow: #3E3A1B,
+        mutedOrange: #3E2A1B,
+        mutedPurple: #2E1B3E)
+);
+
+// Функция для получения цвета
+@function theme($key) {
+    @return var(--#{$key});
+}
