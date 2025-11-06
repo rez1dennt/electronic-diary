@@ -1,0 +1,20 @@
+@use "/src/styles/variables" as *;
+
+.panelView {
+    padding: $padding-card;
+    border-radius: $border-radius-card;
+    gap: $gap-panelView;
+    min-width: $min-width-panelView;
+    
+    [data-theme="light"] &,
+    &[data-theme="light"] {
+        background-color: $white;
+        color: $black;
+    }
+
+    [data-theme="dark"] &,
+    &[data-theme="dark"] {
+        background-color: $darkgrey;
+        color: $white;
+    }
+}

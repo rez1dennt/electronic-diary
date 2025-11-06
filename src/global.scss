@@ -38,12 +38,12 @@ body[data-theme="light"] {
 }
 
 body[data-theme="dark"] {
-	--background-page: var(--color-dark-theme);
+	--background-page: var(--color-dark-bg);
 	--color-page: var(--color-white)
 }
 
 [data-theme="dark"] {
-	color: $white;
+	--color-page: var(--color-white);
 }
 
 @font-face {

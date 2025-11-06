@@ -20,7 +20,7 @@
         padding-right: $padding-left-right-content-default;
     }
 
-    > [data-scroll="false"] {
+    > [data-scroll="false"]:not(.panelView) {
         padding-left: $padding-left-right-content-default;
         padding-right: $padding-left-right-content-default;
     }
@@ -33,4 +33,9 @@
 		opacity: 0.5;
 		pointer-events: none;
 	}
+
+    .panelView {
+        margin-left: $padding-left-right-content-default;
+        margin-right: $padding-left-right-content-default;
+    }
 }
