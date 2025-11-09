@@ -29,21 +29,27 @@ body {
 }
 
 body[data-theme="light"] {
+	@include light-theme();
+	--background-contextMenu: var(--color-light-theme);
 	--background-page: var(--color-light-theme);
 	--color-page: var(--color-black);
 }
 
 [data-theme="light"] {
+	@include light-theme();
 	--color-page: var(--color-black);
 }
 
 body[data-theme="dark"] {
-	--background-page: var(--color-dark-theme);
+	@include dark-theme();
+	--background-contextMenu: var(--color-darkgrey);
+	--background-page: var(--color-dark-bg);
 	--color-page: var(--color-white)
 }
 
 [data-theme="dark"] {
-	color: $white;
+	@include dark-theme();
+	--color-page: var(--color-white);
 }
 
 @font-face {
