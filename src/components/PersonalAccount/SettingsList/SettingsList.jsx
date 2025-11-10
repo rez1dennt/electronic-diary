@@ -1,38 +1,25 @@
 import "./SettingsList.scss";
+import {CardStandart} from "../../ui/card/card.jsx";
+import {CardView} from "../../ui/cardView/cardView.jsx";
+import {ContentView} from "../../ui/ContentView/ContentView.jsx";
+import {Layout} from "../../ui/layout/layout.jsx";
+import {Text} from "../../ui/text/text.jsx";
 
 const SettingsList = () => {
-	const settingsData = [
-		{
-			title: "Дисциплины",
-			count: "35 дисциплин"
-		},
-		{
-			title: "Интеграции",
-			count: null // без счетчика
-		},
-		
-	];
+	
 	
 	return (
-		<div className="SettingsList">
-			<div className="container">
-				<h2 className="SettingsList__title">Настройка</h2>
-				<div className="SettingsList__content">
-					{settingsData.map((item, index) => (
-						<div
-							key={index}
-							className="SettingsCard"
-						>
-							
-							<h3 className="SettingsCard__title">{item.title}</h3>
-							{item.count && (
-								<p className="SettingsCard__count">{item.count}</p>
-							)}
-						</div>
-					))}
-				</div>
-			</div>
-		</div>
+		<ContentView>
+			<Layout  orientation="vertical" gap = "30px">
+				<Text variant="display" color = "gray">Настройка</Text>
+				<CardView>
+					<CardStandart title="Дисциплин" additionalText= "35 дисциплин"/>
+					<CardStandart title="Интеграций"/>
+					<CardStandart title="Расписания"/>
+				</CardView>
+			</Layout>
+			
+		</ContentView>
 	);
 }
 

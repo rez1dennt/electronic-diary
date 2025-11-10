@@ -1,47 +1,46 @@
 import "./IntegrationList.scss"
+import {CardStandart} from "../../ui/card/card.jsx";
+import {CardView} from "../../ui/cardView/cardView.jsx";
+import {ContentView} from "../../ui/ContentView/ContentView.jsx";
+import {Layout} from "../../ui/layout/layout.jsx";
+import {Text} from "../../ui/text/text.jsx";
+
 
 const IntegrationsList = () => {
-	const integrationsData = [
-		{
-			title: "Сообщения",
-			service: "Telegram, Max",
-			buttonText: "Отвязать"
-		},
-		{
-			title: "Домашнее задание",
-			service: "Telegram, Max",
-			buttonText: "Отвязать"
-		},
-		{
-			title: "Расписание УлГТУ",
-			service: "Сервис",
-			buttonText: "Отвязать"
-		}
-	];
 	
 	return (
-		<div className="IntegrationsList">
-			<div className="container">
-				<h2 className="IntegrationsList__title">Интеграции</h2>
-				<div className="IntegrationsList__content">
-					{integrationsData.map((item, index) => (
-						<div
-							key={index}
-							className="IntegrationCard"
-						>
-							<h3 className="IntegrationCard__title">{item.title}</h3>
-							<div className="IntegrationCard__block">
-								<p className="IntegrationCard__service">{item.service}</p>
-								<button className="IntegrationCard__button">
-									{item.buttonText}
-								</button>
-							</div>
+		
+		<Layout>
+			<ContentView>
+				<Layout gap="30px" orientation="vertical">
+					<Text variant="display" color="gray">Интеграции</Text>
+					<Layout orientation="vertical" gap="30px">
+						<Text variant="header" color="gray">Сообщения</Text>
+						<CardView orientation="vertical" gap="30px">
+							<CardStandart className="IntegrationsList__card" title="неумные" additionalText="Telegram"/>
+							<CardStandart className="IntegrationsList__card" title="ВДО-21" additionalText="Telegram"/>
+							<CardStandart className="IntegrationsList__card" title="ВДО-21" additionalText="Max"/>
+						</CardView>
+					</Layout>
+					<Layout orientation="vertical" gap="30px">
+						<Text variant="header" color="gray">Домашнее задание</Text>
+						<CardView orientation="vertical" gap="30px">
+							<CardStandart className="IntegrationsList__card" title="ВДО-21" additionalText="Telegram"/>
 						
-						</div>
-					))}
-				</div>
-			</div>
-		</div>
+						</CardView>
+					</Layout>
+					<Layout orientation="vertical" gap="30px">
+						<Text variant="header" color="gray">Расписание</Text>
+						<CardView orientation="vertical" gap="30px">
+							<CardStandart className="IntegrationsList__card" title="Ручное" additionalText="Без сервиса"/>
+						</CardView>
+					</Layout>
+				</Layout>
+			</ContentView>
+		
+		
+		</Layout>
+	
 	);
 }
 
