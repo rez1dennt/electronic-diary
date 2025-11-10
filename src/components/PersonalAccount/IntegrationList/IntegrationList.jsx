@@ -4,9 +4,16 @@ import {CardView} from "../../ui/cardView/cardView.jsx";
 import {ContentView} from "../../ui/ContentView/ContentView.jsx";
 import {Layout} from "../../ui/layout/layout.jsx";
 import {Text} from "../../ui/text/text.jsx";
-
+import { useNavigate } from "react-router-dom";
 
 const IntegrationsList = () => {
+	
+	const navigate = useNavigate();
+	
+	const handleTimetableClick = () => {
+		navigate('/timetable');
+	}
+	
 	
 	return (
 		
@@ -30,7 +37,7 @@ const IntegrationsList = () => {
 						</CardView>
 					</Layout>
 					<Layout orientation="vertical" gap="30px">
-						<Text variant="header" color="gray">Расписание</Text>
+						<Text className= "IntegrationsList__timetable" variant="header" color="gray"  onClick={handleTimetableClick}>Расписание</Text>
 						<CardView orientation="vertical" gap="30px">
 							<CardStandart className="IntegrationsList__card" title="Ручное" additionalText="Без сервиса"/>
 						</CardView>
