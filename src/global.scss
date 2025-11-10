@@ -3,18 +3,6 @@
 @import 'styles/mixins';
 
 
-:root {
-	
-	--font-family: #{$font-family};
-	--line-height: #{$line-height};
-	--font-weight: #{$font-weight};
-	--border-radius-button: #{$border-radius-button};
-	--border-radius-btn: #{$border-radius-btn};
-	--padding-button: #{$padding-button};
-	--padding-btn: #{$padding-btn};
-	--padding-card: #{$padding-card};
-}
-
 body {
 
 	font-family: $font-family;
