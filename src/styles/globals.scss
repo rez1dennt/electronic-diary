@@ -1,0 +1,61 @@
+@use './themes' as *;
+
+// Генерируем CSS переменные для светлой темы
+:root {
+    @each $name, $value in map-get($themes, 'light') {
+        --color-#{$name}: #{$value};
+    }
+
+    // Colors
+    // --color-green: #{$green};
+    // --color-red: #{$red};
+    // --color-blue: #{$blue};
+    // --color-yellow: #{$yellow};
+    // --color-orange: #{$orange};
+    // --color-purple: #{$purple};
+    --color-black: #{$black};
+    --color-darkgrey: #{$darkgrey};
+    --color-white: #{$white};
+    --color-gray: #{$gray};
+    --color-lightGray: #{$lightGray};
+    --color-dark-bg: #{$dark-bg};
+
+    // --color-mutedGreen: #{$mutedGreen};
+    // --color-mutedRed: #{$mutedRed};
+    // --color-mutedBlue: #{$mutedBlue};
+    // --color-mutedYellow: #{$mutedYellow};
+    // --color-mutedOrange: #{$mutedOrange};
+    // --color-mutedPurple: #{$mutedPurple};
+
+    --color-border-light: #{$border-light};
+    --color-border-dark: #{$border-dark};
+
+    --color-light-theme: #fff;
+    --color-dark-theme: #000;
+
+
+    // Spacing
+    --border-radius-button: #{$border-radius-button};
+    --border-radius-card: #{$border-radius-card};
+    --border-radius-btn: #{$border-radius-btn};
+    --padding-button: #{$padding-button};
+    --padding-card: #{$padding-card};
+    --gap-button-default: #{$gap-button-default};
+
+    // Typography
+
+    --background-page: var(--color-light-theme);
+    --color-page: var(--color-black);
+    --background-contextMenu: var(--color-light-theme);
+
+    --font-family: #{$font-family};
+	--line-height: #{$line-height};
+	--font-weight: #{$font-weight};
+}
+
+// Генерируем CSS переменные для темной темы
+[data-theme="dark"] {
+    @each $name, $value in map-get($themes, 'dark') {
+        --color-#{$name}: #{$value};
+    }
+}
