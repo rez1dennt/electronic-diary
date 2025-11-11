@@ -4,6 +4,7 @@
 // styles
 
 .card {
+
     transition: background 0.05s ease-in-out,
                 color 0.05s ease-in-out;
     @include card-base();
@@ -98,6 +99,7 @@
     }
 
     &__active {
+	    
         [data-theme="light"] & {
             @include card-fill($darkgrey, $white);
         }

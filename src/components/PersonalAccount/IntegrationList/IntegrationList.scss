@@ -3,6 +3,23 @@
 .IntegrationsList {
 	padding: 20px 0;
 	
+	&__timetable {
+		cursor: pointer;
+			
+			&:hover {
+			
+				color: $white;
+				transform: translateY(-1px);
+			}
+			
+			&:active {
+				transform: translateY(0);
+			}
+		}
+	
+	
+	
+	
 &__card {
 	min-width: 600px !important;
 	display: flex;
