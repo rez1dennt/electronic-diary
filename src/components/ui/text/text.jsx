@@ -17,6 +17,10 @@ as =>
     h2
     h3
     ...
+
+underlineVariant =>
+    dotted
+    default
 */
 
 export const Text = ({
@@ -24,6 +28,7 @@ export const Text = ({
     variant = "body", // "caption" | "body" | "title" | "header" | "display"
     color = "inherit",
     opacity = 1,
+    underlineVariant,
     as, // опциональное переопределение тега
     className = "",
     ...props
@@ -66,7 +71,7 @@ export const Text = ({
     return (
         <UIComponent
             as={Component}
-            className={`text text__${variant} ${className}`}
+            className={`text text__${variant} ${underlineVariant ? `text__underline__${underlineVariant}` : ""}  ${className}`}
             style={{ color, opacity }}
             {...props}
         >

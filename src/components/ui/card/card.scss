@@ -18,6 +18,7 @@
         align-items: center;
         flex-direction: row;
         min-height: 0 !important;
+        min-width: $cardHorizontal-min-width-default !important;
     }
 
     &__compact {
@@ -99,14 +100,7 @@
     }
 
     &__active {
-	    
-        [data-theme="light"] & {
-            @include card-fill($darkgrey, $white);
-        }
-
-        [data-theme="dark"] & {
-            @include card-fill($white, $black);
-        }
+        @include card-active()
     }
 
 }

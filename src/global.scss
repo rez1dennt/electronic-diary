@@ -14,6 +14,14 @@ body {
 
 	background-color: var(--background-page);
 	color: var(--color-page);
+	> #root {
+		
+		margin-bottom: $padding-top-bottom-content-default; 
+
+		> .navigation + div:not(.navigation) {
+			padding-top: $padding-top-bottom-content-default;
+		}
+	}
 }
 
 body[data-theme="light"] {
