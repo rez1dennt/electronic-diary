@@ -12,6 +12,7 @@ import UIComponent from "../UIComponent/UIComponent";
 variant => 
 	fill
 	gradient
+	transparent
 
 colorScheme => (from variables.scss)
 	green;
@@ -64,7 +65,13 @@ export const CardBase = ({
 			{...props}
 			data-theme={currentTheme}
 		>
-			<Text variant="display" className="card__title">{title}</Text>
+			{typeof title === "string" ? (
+				<Text variant="display" className="card__title">
+					{title}
+				</Text>
+			) : (
+				title
+			)}
 			<div className="card__additionalBlock">{children}</div>
 		</UIComponent>
 	)

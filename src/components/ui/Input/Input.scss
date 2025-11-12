@@ -22,6 +22,8 @@
     }
 
     &__field {
+        @include text-underline-dotted;
+
         width: 100%;
         border: none;
         outline: none;
