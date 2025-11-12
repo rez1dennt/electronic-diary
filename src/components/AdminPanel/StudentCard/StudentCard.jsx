@@ -7,7 +7,6 @@ export const StudentCard = memo(({
 	                                 onToggleAdmin,
 	                                 onDelete,
 	                                 dimmed = false,
-	                                 active = false,
 	                                 onClick,
 	                                 id
                                  }) => {
@@ -45,7 +44,6 @@ export const StudentCard = memo(({
 			studentData={student}
 			dimmed={dimmed}
 			disabled={dimmed}
-			active={active}
 			onClick={onClick}
 			id={id}
 		/>

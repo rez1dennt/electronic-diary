@@ -1,6 +1,6 @@
 import "./PersonalCardList.scss";
 
-import { useState } from "react";
+
 import {CardStandart} from "../../ui/card/card.jsx";
 import {CardView} from "../../ui/cardView/cardView.jsx";
 import {ContentView} from "../../ui/ContentView/ContentView.jsx";

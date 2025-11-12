@@ -1,0 +1,53 @@
+.modalIntegration {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	
+	.modalIntegration__header {
+		flex-shrink: 0; // Не сжимается при скролле
+		padding-bottom: 20px;
+		border-bottom: 1px solid var(--border-color);
+	}
+	
+	.modalIntegration__content {
+		flex: 1; // Занимает все доступное пространство
+		overflow-y: auto; // Включаем скролл только для контента
+		padding: 20px 0;
+	}
+	
+	.modalIntegration__footer {
+		flex-shrink: 0; // Не сжимается при скролле
+		padding-top: 20px;
+		border-top: 1px solid var(--border-color);
+		display: flex;
+		justify-content: center;
+	}
+}
+
+// Альтернативный вариант если нужен фиксированный размер
+.modalIntegration {
+	.modal__content {
+		display: flex;
+		flex-direction: column;
+		max-height: 80vh; // Ограничиваем высоту модального окна
+	}
+	
+	.modalIntegration__header {
+		position: sticky;
+		top: 0;
+		z-index: 10;
+		padding: 0 0 20px 0;
+	}
+	
+	.modalIntegration__content {
+		flex: 1;
+		overflow-y: auto;
+	}
+	
+	.modalIntegration__footer {
+		position: sticky;
+		bottom: 0;
+		z-index: 10;
+		padding: 20px 0 0 0;
+	}
+}

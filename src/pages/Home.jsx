@@ -5,6 +5,8 @@ import Hero from "../components/home/hero/hero.jsx";
 import HomeFooter from "../components/home/HomeFooter/HomeFooter.jsx";
 import HomeWork from "../components/home/HomeWork/HomeWork.jsx";
 import Notifications from "../components/home/notifications/notifications.jsx";
+import ModalIntegration from "../components/ModalIntegration/ModalIntegration.jsx";
+import {TelegramModal} from "../components/TelegramModal/TelegramModal.jsx";
 import { useTheme } from "../components/ui/themeContext/themeContext.jsx";
 import { Button } from "../components/ui/button/button.jsx";
 import { PriorityView } from "../components/ui/PriorityView/PriorityView.jsx";
@@ -63,6 +65,13 @@ const Home = () => {
 			open={isModalOpen}
             onClose={closeModal}
 			></ModalAbsence>
+			
+			<ModalIntegration>
+				open = {isModalOpen}
+				onClose={closeModal}
+			</ModalIntegration>
+			
+	
 		</>
 	)
 }
