@@ -51,7 +51,7 @@ export const CardWithDropdown = ({
 					additionalText={additionalText}
 					element={icon}
 					dimmed={dimmed}
-					active={active}
+				
 					{...props}
 				/>
 			</div>
