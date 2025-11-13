@@ -41,15 +41,15 @@ const ModalIntegration = ({
 	
 	return (
 		<>
-			{/* Главное модальное окно интеграций */}
+		
 			<Modal
 				open={open && !isTelegramModalOpen}
 				className={`modalIntegration ${className}`}
-				// УБИРАЕМ onClose чтобы нельзя было закрыть кликом на оверлей
+	
 				space_between={true}
 				{...props}
 			>
-				{/* Фиксированный верхний блок с кнопками */}
+		
 				<Layout orientation="vertical" marginBottom="30px" className="modalIntegration__header">
 					<Layout space_between={true}>
 						<Button
@@ -79,9 +79,10 @@ const ModalIntegration = ({
 							<Layout orientation="vertical" gap="20px">
 								<Text variant="header" color="gray">Сообщения</Text>
 								<CardView orientation="vertical" gap="15px">
-									{/* ТОЛЬКО эта карточка открывает модальное окно */}
-									<div onClick={handleFirstTelegramClick} style={{ cursor: 'pointer' }}>
+							
+									<div onClick={handleFirstTelegramClick} >
 										<CardStandart
+											style={{ cursor: 'pointer' }}
 											title="неумные"
 											additionalText="Telegram"
 										/>
@@ -118,13 +119,13 @@ const ModalIntegration = ({
 					</Layout>
 				</div>
 				
-				{/* Фиксированный нижний блок с кнопкой */}
+			
 				<Layout marginTop="12px" orientation="vertical" className="modalIntegration__footer">
 					<Button variant="primary">Добавить интеграцию</Button>
 				</Layout>
 			</Modal>
 			
-			{/* Модальное окно Telegram */}
+		
 			<TelegramModal
 				open={isTelegramModalOpen}
 				onClose={handleCloseTelegramModal}

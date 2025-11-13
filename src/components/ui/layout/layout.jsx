@@ -1,6 +1,6 @@
 import "./layout.scss";
 import UIComponent from "../UIComponent/UIComponent";
-import { useRef, useEffect } from "react";
+import { useRef } from "react";
 
 export const Layout = ({
 	orientation = "horizontal",

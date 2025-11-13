@@ -28,9 +28,9 @@ const SettingsList = () => {
 				<CardView>
 					<CardStandart title="Дисциплин" additionalText="35 дисциплин"/>
 					
-					{/* Кликабельная карточка */}
-					<div onClick={handleIntegrationsClick} style={{ cursor: 'pointer' }}>
-						<CardStandart title="Интеграций"/>
+				
+					<div onClick={handleIntegrationsClick} >
+						<CardStandart style={{ cursor: 'pointer' }} title="Интеграций"/>
 					</div>
 					
 					<CardStandart title="Расписания"/>

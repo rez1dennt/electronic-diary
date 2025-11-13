@@ -171,6 +171,13 @@ export const ArrowLeftIcon = (props) => (
 	</IconBase>
 );
 
+export const ArrowRightIcon = (props) => (
+	<IconBase viewBox="0 0 23 18" {...props}>
+		<path d="M12.42 16.9883L21.06 8.88828M21.06 8.88828L12.42 0.788281M21.06 8.88828L0 8.88828" stroke="#1C1C1C"
+		      strokeWidth="2.16" />
+		</IconBase>
+);
+
 export const PlusIcon = (props) => (
 	<IconBase viewBox="0 0 25 25" {...props}>
 		<path

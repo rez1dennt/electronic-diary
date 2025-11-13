@@ -65,7 +65,7 @@ export const TimeTableBlock = () => {
 			</CardBase>
 			
 		
-			<Button select = "single" active={true} marginBottom="35px" variant="transparent" icon={<PlusIcon/>}>
+			<Button select = "single" marginBottom="35px" variant="transparent" icon={<PlusIcon/>}>
 				Добавить пару
 			</Button>
 		</CardView>
