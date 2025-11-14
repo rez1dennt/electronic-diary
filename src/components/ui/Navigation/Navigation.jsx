@@ -184,7 +184,7 @@ export const Navigation = () => {
 	
 	// Определяем активные индексы для каждого контейнера
 	const container1ActiveIndex = useMemo(() => {
-		const paths = ['/', '/subjectsPage'];
+		const paths = ['/', '/settings'];
 		const index = paths.findIndex(path => location.pathname === path);
 		return index >= 0 ? index : 0;
 	}, [location.pathname]);
@@ -197,7 +197,7 @@ export const Navigation = () => {
 	
 	// Обновляем lastActiveIndices отдельным эффектом
 	useEffect(() => {
-		const paths1 = ['/', '/subjectsPage'];
+		const paths1 = ['/', '/settings'];
 		const index1 = paths1.findIndex(path => location.pathname === path);
 		if (index1 >= 0) {
 			updateLastIndex(0, index1);
@@ -212,7 +212,7 @@ export const Navigation = () => {
 	
 	// Обработчики для навигации
 	const handleContainer1IndexChange = (index) => {
-		const paths = ['/', '/subjectsPage'];
+		const paths = ['/', '/settings'];
 		if (paths[index] && paths[index] !== location.pathname) {
 			updateLastIndex(0, index);
 			navigate(paths[index]);
@@ -237,7 +237,7 @@ export const Navigation = () => {
 					lastActiveIndex={lastActiveIndices[0]}
 				>
 					<NavigationItem title="Главная" icon={<HomeIcon/>}/>
-					<NavigationItem title="Предметы" icon={<SettingsIcon/>}/>
+					<NavigationItem title="Настройки" icon={<SettingsIcon/>}/>
 				</NavigationContainer>
 				
 				<NavigationContainer

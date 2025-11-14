@@ -22,8 +22,6 @@ $gray: #acacac;
 $lightGray: #EDEDED;
 $inputPlaceholder: #E6E6E6;
 $dark-bg: #0f0f10;
-$border-light: #F2F2F2;
-$border-dark: #222222;
 
 $neonGreen: #20F815;
 $neonRed: #F81515;
@@ -60,6 +58,10 @@ $gap-button-default: 15px;
 $padding-top-content-default: 140px;
 $padding-bottom-content-default: 50px;
 
+$gap-block:140px;
+$gap-standart:30px;
+$gap-layout-standart:10px;
+
 $padding-modal: 50px;
 $border-radius-modal: 60px;
 
@@ -79,5 +81,7 @@ $gap-contextMenu: 25px;
 
 $container: 1120px;
 $container-padding: 46px 0px;
+
+$blur: 20px;
 
 // CSS Custom Properties для глобального использования

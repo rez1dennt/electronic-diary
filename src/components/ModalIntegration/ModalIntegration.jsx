@@ -55,7 +55,7 @@ const ModalIntegration = ({
 						<Button
 							onClick={handleCancel}
 							borderRadiusVariant="capsule"
-							variant="border"
+							variant="borderBlur"
 							icon={<CrossIcon />}
 						>
 							Отмена
@@ -64,7 +64,7 @@ const ModalIntegration = ({
 						<Button
 							onClick={handleSave}
 							borderRadiusVariant="capsule"
-							variant="border"
+							variant="borderBlur"
 							icon={<CheckIcon />}
 						>
 							Сохранить

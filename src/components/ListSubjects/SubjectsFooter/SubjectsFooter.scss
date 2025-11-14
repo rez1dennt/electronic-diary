@@ -26,7 +26,7 @@
 		[data-theme="dark"] & {
 			background-color: $background-button-dark-glass;
 			color: $white;
-			border-color: $border-dark;
+			border-color: var(--border-color);
 		}
 	}
 	
@@ -38,7 +38,7 @@
 		[data-theme="dark"] & {
 			background-color: $background-button-dark-glass;
 			color: $white;
-			border-color: $border-dark;
+			border-color: var(--border-color);
 		}
 	}
 	
@@ -62,7 +62,7 @@
 		[data-theme="dark"] & {
 			background-color: $background-button-light-glass;
 			color: $black;
-			border-color: $border-dark;
+			border-color: var(--border-color);
 		}
 	}
 

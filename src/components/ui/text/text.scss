@@ -4,15 +4,10 @@
 // styles
 .text {
     font-weight: 400;
+    color: var(--color-page);
 
-    [data-theme="dark"] &,
-    &[data-theme="dark"] {
-        color: $white;
-    }
-
-    [data-theme="light"] &
-    &[data-theme="light"] {
-        color: $black;
+    &__dimmed {
+        color: var(--color-dimmedText) !important;
     }
 
     &__caption {

@@ -8,7 +8,7 @@
 }
 
 .navigationContainer {
-    backdrop-filter: blur(20px);
+    backdrop-filter: blur($blur);
     background: rgba(161, 161, 161, 0.1);
     padding: 4px;
     border-radius: 999px;
@@ -53,6 +53,7 @@
             width: 0 !important;
             padding: 0;
             min-width: 0;
+            
         }
 
         // Стили для последнего активного элемента

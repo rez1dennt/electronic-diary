@@ -22,5 +22,19 @@
   
 }
 
+.page {
+  &__gap_block {
+    gap: $gap-block;
+  }
 
+  &__gap_standart {
+    gap: $gap-standart;
+  }
+}
+
+.layout {
+  &__gap_standart {
+    gap: $gap-layout-standart;
+  }
+}
 

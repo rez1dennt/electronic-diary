@@ -15,7 +15,10 @@
     // --color-purple: #{$purple};
     --color-black: #{$black};
     --color-darkgrey: #{$darkgrey};
+    --color-darkgrey-rgb: 25, 25, 25;
+
     --color-white: #{$white};
+    --color-white-rgb: 250,250,250;
     --color-gray: #{$gray};
     --color-lightGray: #{$lightGray};
     --color-dark-bg: #{$dark-bg};
@@ -26,9 +29,6 @@
     // --color-mutedYellow: #{$mutedYellow};
     // --color-mutedOrange: #{$mutedOrange};
     // --color-mutedPurple: #{$mutedPurple};
-
-    --color-border-light: #{$border-light};
-    --color-border-dark: #{$border-dark};
 
     --color-light-theme: #fff;
     --color-dark-theme: #000;

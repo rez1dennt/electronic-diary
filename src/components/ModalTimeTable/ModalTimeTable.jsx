@@ -36,7 +36,7 @@ const ModalTimeTable = ({
 						<Button
 							onClick={handleCancel}
 							borderRadiusVariant="capsule"
-							variant="border"
+							variant="borderBlur"
 							icon={<CrossIcon/>}
 						>
 							Закрыть

@@ -103,5 +103,9 @@
         @include card-active()
     }
 
+    &__toggle {
+        @include card-hover();
+    }
+
 }
 

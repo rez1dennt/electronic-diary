@@ -41,27 +41,28 @@ size =>
 */
 
 export const CardBase = ({
-	                         title,
-	                         children,
-	                         theme,
-	                         variant = "fill",
-	                         ai = false,
-	                         colorScheme = "default",
-	                         orientation,
-	                         size = "compact",
-	                         active = false,
-	                         className = "",
-	                         ...props
-                         }) => {
+	title,
+	children,
+	theme,
+	variant = "fill",
+	ai = false,
+	colorScheme = "default",
+	orientation,
+	size = "compact",
+	active = false,
+	className = "",
+	toggle=false,
+	...props
+}) => {
 	const { globalTheme } = useTheme();
 	const currentTheme = theme || globalTheme;
 	const { orientation: parentOrientation } = useCardView();
 	const finalOrientation = orientation || parentOrientation || "horizontal";
-	
+
 	return (
 		<UIComponent
 			as="button"
-			className={`card card__${variant} card__${variant}__${colorScheme} card__${finalOrientation} ${active ? 'card__active' : ''} card__${size} ${className}`}
+			className={`card card__${variant} card__${variant}__${colorScheme} card__${finalOrientation} ${active ? 'card__active' : ''} ${toggle ? 'card__toggle' : ''} card__${size} ${className}`}
 			{...props}
 			data-theme={currentTheme}
 			data-active={active} // ✅ Исправлено: используем data- атрибут вместо активного
@@ -81,17 +82,17 @@ export const CardBase = ({
 // VARIANTS
 
 export const CardStandart = ({
-	                             title,
-	                             additionalText,
-	                             tip,
-	                             element,
-	                             
-	                             className = "",
-	                             dimmedTip = true,           // ← true = opacity: 0.5
-	                             dimmedAdditionalText = false,
-	                             ...props
-                             }) => {
-	
+	title,
+	additionalText,
+	tip,
+	element,
+
+	className = "",
+	dimmedTip = true,           // ← true = opacity: 0.5
+	dimmedAdditionalText = false,
+	...props
+}) => {
+
 	return (
 		<CardBase title={title} {...props} className={`cardGrade ${className}`}>
 			<Layout space_between={true}>
@@ -119,12 +120,12 @@ export const CardGrade = ({ grade = '', subject, tip, ...props }) => {
 		'б': { title: 'Болеет', color: 'blue' },
 		'у': { title: 'Отсуствует', color: 'purple' }
 	};
-	
+
 	const gradeInfo = gradeMap[grade] || { title: grade, color: 'default' };
-	
+
 	return (
-		
+
 		<CardStandart title={gradeInfo.title} additionalText={subject} tip={tip}
-		              colorScheme={gradeInfo.color} {...props}></CardStandart>
+			colorScheme={gradeInfo.color} {...props}></CardStandart>
 	)
 }

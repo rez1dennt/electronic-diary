@@ -17,13 +17,3 @@
 		gap: 15px;
 	}
 }
-
-.cardView__selectable {
-	.card {
-		cursor: pointer !important;
-
-		&:active {
-			@include card-active();
-		}
-	}
-}

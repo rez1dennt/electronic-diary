@@ -64,7 +64,6 @@ export const CardView = ({
 	}, [defaultSelected]);
 
 	// --- 5. Клонируем карточки
-	// --- 5. Клонируем карточки
 	const childrenWithSelect = useMemo(() => {
 		const validChildren = childrenArray.filter(
 			(child) => child && typeof child === "object" && "type" in child
@@ -78,8 +77,10 @@ export const CardView = ({
 
 			return cloneElement(child, {
 				id,
-				// Передаем active только если НЕ toggle режим
+				// Передаем active в зависимости от режима
 				active: toggle ? false : isActive,
+				// 👇 Передаем toggle=true только если есть select (любой)
+				toggle: !!select, // будет true если select есть, false если нет
 				onClick: (e) => {
 					child.props?.onClick?.(e);
 
