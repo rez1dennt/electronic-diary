@@ -9,13 +9,10 @@ import TimeTable from "./pages/TimeTable.jsx" // ← Добавьте этот �
 import { ThemeProvider } from "./components/ui/themeContext/themeContext.jsx";
 import { Navigation } from "./components/ui/Navigation/Navigation.jsx";
 import { ContextMenuProvider } from "./components/ui/ContextMenu/ContextMenuProvider.jsx";
+import Settings from "./pages/Settings.jsx";
+import SubjectsPage from "./pages/SubjectsPage.jsx";
 
 const AppContent = () => {
-	const location = useLocation();
-	
-	// Определяем тему по маршруту
-	const isLightTheme = location.pathname === "/subjectsPage";
-	const currentTheme = isLightTheme ? "light" : "dark";
 	
 	return (
 		<ContextMenuProvider>
@@ -24,7 +21,8 @@ const AppContent = () => {
 				
 				<Routes>
 					<Route path="/" element={<Home />} />
-					<Route path="/subjectsPage" element={<ListOfSubjects />} />
+					<Route path="/settings" element={<Settings />} />
+					<Route path="/subjectsPage" element={<SubjectsPage />} />
 					<Route path="/PersonalAccount" element={<PersonalAccount />} />
 					<Route path="/AdminPanel" element={<AdminPanel />} />
 					<Route path="/timetable" element={<TimeTable />} /> {/* ← Добавьте этот маршрут */}

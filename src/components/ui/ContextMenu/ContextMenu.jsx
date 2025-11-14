@@ -10,6 +10,7 @@ const ContextMenu = ({
     items = [], 
     onClose, 
     isSubmenu = false,
+    className="",
     parentRef 
 }) => {
     const ref = useRef(null);
@@ -24,8 +25,8 @@ const ContextMenu = ({
                 onClose?.();
             }
         };
-        document.addEventListener("mousedown", handleClickOutside);
-        return () => document.removeEventListener("mousedown", handleClickOutside);
+        document.addEventListener("click", handleClickOutside);
+        return () => document.removeEventListener("click", handleClickOutside);
     }, [onClose, isSubmenu]);
 
     useEffect(() => {
@@ -94,7 +95,7 @@ const ContextMenu = ({
     return (
         <Layout
             ref={ref}
-            className={`contextMenu ${isSubmenu ? "contextMenu__submenu" : ""}`}
+            className={`contextMenu ${isSubmenu ? "contextMenu__submenu" : ""} ${className}`}
             orientation="vertical"
             style={{
                 position: isSubmenu ? "absolute" : "fixed",

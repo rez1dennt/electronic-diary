@@ -4,7 +4,7 @@
     padding: $padding-card;
     border-radius: $border-radius-card;
     gap: $gap-panelView;
-    min-width: $min-width-panelView;
+    min-width: $cardHorizontal-min-width-default;
     
     [data-theme="light"] &,
     &[data-theme="light"] {
@@ -16,5 +16,9 @@
     &[data-theme="dark"] {
         background-color: $darkgrey;
         color: $white;
+    }
+
+    > .layout {
+        align-items: center;
     }
 }

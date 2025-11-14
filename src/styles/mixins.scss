@@ -49,7 +49,7 @@
 	font-weight: 400;
 	height: fit-content;
 
-	transition: background 0.05s ease-in-out, color 0.05s ease-in-out,
+	transition: background 0.1s ease-in-out, color 0.05s ease-in-out,
 		border 0.05s ease-in-out;
 
 	&:disabled {
@@ -160,13 +160,14 @@
 }
 
 @mixin button-border {
+	border: var(--color-border) 1px solid;
+
 	[data-theme="light"] & {
-		border: $border-light 1px solid;
 
 		@include button-light-transparent();
 
 		&:hover {
-			background-color: $white;
+			background: $white;
 		}
 
 		&.button__active,
@@ -176,18 +177,44 @@
 	}
 
 	[data-theme="dark"] & {
-		border: $border-dark 1px solid;
 
 		@include button-dark-transparent();
 
 		&:hover {
-			background-color: $darkgrey;
+			background: $darkgrey;
 		}
 
 		&.button__active,
 		&:active {
 			@include button-dark-primary()
 		}
+	}
+}
+
+@mixin button-border-page {
+	@include button-border();
+
+	&:not(:hover),
+	&:not(:active),
+	&:not(.button__active) {
+		background: var(--background-page);
+	}
+}
+
+@mixin button-border-blur {
+	@include button-border();
+
+	&:not(:hover),
+	&:not(:active),
+	&:not(.button__active) {
+		[data-theme="light"] & {
+			background: rgba(var(--color-white-rgb), 0.8); // Полупрозрачный цвет
+		}
+		[data-theme="dark"] & {
+			background: rgba(var(--color-darkgrey-rgb), 0.8); // Полупрозрачный цвет
+		}
+		backdrop-filter: blur($blur);
+		-webkit-backdrop-filter: blur($blur); // Для Safari
 	}
 }
 
@@ -286,14 +313,32 @@
 	}
 }
 
-@mixin card-active() {
-	[data-theme="light"] & {
-		@include card-fill($darkgrey, $white);
-	}
+@mixin card-hover() {
+	cursor: pointer !important;
+	
+	&:hover:not(.card__active) { // ← добавляем :not(.card__active)
+        [data-theme="light"] & {
+            @include card-fill(var(--color-gray2), $black);
+        }
 
-	[data-theme="dark"] & {
-		@include card-fill($white, $black);
-	}
+        [data-theme="dark"] & {
+            @include card-fill(var(--color-gray2), $white);
+        }
+    }
+}
+
+@mixin card-active() {
+	&,
+    &:hover,
+	&:active {
+        [data-theme="light"] & {
+            @include card-fill($darkgrey, $white);
+        }
+
+        [data-theme="dark"] & {
+            @include card-fill($white, $black);
+        }
+    }
 }
 
 // NAVIGATION

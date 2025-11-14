@@ -69,8 +69,8 @@ export const TelegramModal = ({
 			<CardView orientation="vertical" gap="30px">
 				<CardStandart title="неумные" additionalText="Удалить" />
 				<CardStandart title="Telegram" additionalText="@neunmie" />
-				<PanelView className="TelegramModal__PanelView">
-					<Layout className="TelegramModal__block" space_between={true}>
+				<PanelView>
+					<Layout space_between={true}>
 						<Text variant="header">Получать сообщения</Text>
 						<Switch
 							checked={receiveMessages}
@@ -78,7 +78,7 @@ export const TelegramModal = ({
 							className="custom-switch"
 						/>
 					</Layout>
-					<Layout className="TelegramModal__block" space_between={true}>
+					<Layout space_between={true}>
 						<Text variant="header">Опросы из этого чата</Text>
 						<Toggle />
 					</Layout>

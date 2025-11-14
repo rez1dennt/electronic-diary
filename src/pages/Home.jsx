@@ -7,8 +7,6 @@ import {HomeTimeTable} from "../components/home/HomeTimeTable/HomeTimeTable.jsx"
 import HomeWork from "../components/home/HomeWork/HomeWork.jsx";
 import Notifications from "../components/home/notifications/notifications.jsx";
 import ModalIntegration from "../components/ModalIntegration/ModalIntegration.jsx";
-import {TelegramModal} from "../components/TelegramModal/TelegramModal.jsx";
-import { useTheme } from "../components/ui/themeContext/themeContext.jsx";
 import { Button } from "../components/ui/button/button.jsx";
 import { PriorityView } from "../components/ui/PriorityView/PriorityView.jsx";
 import { Layout } from "../components/ui/layout/layout.jsx";
@@ -19,7 +17,6 @@ import { useState } from "react";
 
 
 const Home = () => {
-	const { theme, toggleTheme } = useTheme();
 
 	const priorityData = [
 				{
@@ -51,8 +48,6 @@ const Home = () => {
 			<Layout orientation="vertical" gap="100px">
 				<ContentView marginTop="100px">
 					<Layout orientation="vertical" gap="20px">
-						<Text variant="display" >Текущая тема: {theme}</Text>
-						<Button onClick={toggleTheme}>Сменить тему</Button>
 						<Button variant="border" onClick={openModal}>Открыть модалку</Button>
 					</Layout>
 				</ContentView >

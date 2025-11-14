@@ -47,4 +47,14 @@
     @include button-border();
 }
 
+&__light__borderPage,
+&__dark__borderPage {
+    @include button-border-page();
+}
+
+&__light__borderBlur,
+&__dark__borderBlur {
+    @include button-border-blur();
+}
+
 }

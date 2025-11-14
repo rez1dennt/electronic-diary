@@ -4,54 +4,86 @@ const ThemeContext = createContext(undefined);
 
 export const ThemeProvider = ({ children, theme: propTheme }) => {
     const parentContext = useContext(ThemeContext);
-    const isRoot = parentContext === undefined; // ← проверка: это root?
+    const isRoot = parentContext === undefined;
 
-    // если это вложенный провайдер — наследуем от родителя
-    const [theme, setTheme] = useState(
-        propTheme || parentContext?.theme || "light"
+    // Состояние для выбранной темы и текущей темы
+    const [selectedTheme, setSelectedTheme] = useState(
+        propTheme || parentContext?.selectedTheme || "system"
     );
+    const [currentTheme, setCurrentTheme] = useState("light");
 
-    // если родительская тема меняется — наследуем
-    useEffect(() => {
-        if (!propTheme && parentContext?.theme) {
-            setTheme(parentContext.theme);
+    // Функция для обновления текущей темы
+    const updateCurrentTheme = () => {
+        if (selectedTheme === "system") {
+            // Берем тему с устройства
+            const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            setCurrentTheme(systemTheme);
+        } else {
+            // Используем выбранную тему
+            setCurrentTheme(selectedTheme);
         }
-    }, [parentContext?.theme, propTheme]);
+    };
 
-    // если проп изменился — обновляем
+    // Обновляем текущую тему при изменении selectedTheme
     useEffect(() => {
-        if (propTheme && propTheme !== theme) {
-            setTheme(propTheme);
+        updateCurrentTheme();
+    }, [selectedTheme]);
+
+    // Наследование от родителя
+    useEffect(() => {
+        if (!propTheme && parentContext?.selectedTheme) {
+            setSelectedTheme(parentContext.selectedTheme);
+        }
+    }, [parentContext?.selectedTheme, propTheme]);
+
+    // Обновление при изменении пропа
+    useEffect(() => {
+        if (propTheme && propTheme !== selectedTheme) {
+            setSelectedTheme(propTheme);
         }
     }, [propTheme]);
 
-    // 🟢 только root управляет системной темой и body
+    // Слушаем изменения системной темы (только если выбрана системная)
     useEffect(() => {
         if (!isRoot) return;
 
         const systemDark = window.matchMedia("(prefers-color-scheme: dark)");
-        const updateSystemTheme = () => {
-            if (!propTheme) {
-                setTheme(systemDark.matches ? "dark" : "light");
+        const handleSystemChange = () => {
+            if (selectedTheme === "system") {
+                updateCurrentTheme(); // Немедленно обновляем тему
             }
         };
-        updateSystemTheme();
-        systemDark.addEventListener("change", updateSystemTheme);
-        return () => systemDark.removeEventListener("change", updateSystemTheme);
-    }, [isRoot, propTheme]);
+        
+        systemDark.addEventListener("change", handleSystemChange);
+        return () => systemDark.removeEventListener("change", handleSystemChange);
+    }, [isRoot, selectedTheme]);
 
-    // 🟢 только root выставляет data-theme на body
+    // Установка data-theme на body (только root)
     useEffect(() => {
         if (isRoot) {
-            document.body.setAttribute("data-theme", theme);
+            document.body.setAttribute("data-theme", currentTheme); // Всегда "light" или "dark"
         }
-    }, [theme, isRoot]);
+    }, [currentTheme, isRoot]);
 
-    const toggleTheme = () =>
-        setTheme((t) => (t === "light" ? "dark" : "light"));
+    const setTheme = (theme) => {
+        setSelectedTheme(theme); // "system", "light", "dark"
+        // currentTheme обновится автоматически в useEffect
+    };
+
+    const toggleTheme = () => {
+        const themes = ["system", "light", "dark"];
+        const currentIndex = themes.indexOf(selectedTheme);
+        const nextIndex = (currentIndex + 1) % themes.length;
+        setSelectedTheme(themes[nextIndex]);
+    };
 
     return (
-        <ThemeContext.Provider value={{ theme, setTheme, toggleTheme }}>
+        <ThemeContext.Provider value={{ 
+            theme: currentTheme,        // Текущая тема ("light" или "dark")
+            selectedTheme,              // Выбранная тема ("system", "light", "dark")
+            setTheme, 
+            toggleTheme 
+        }}>
             {children}
         </ThemeContext.Provider>
     );

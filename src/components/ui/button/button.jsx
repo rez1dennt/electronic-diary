@@ -8,7 +8,9 @@ variant =>
     primary
     glass
     transparent
-    border
+    border:
+        borderPage
+        borderBlur
 
 borderRadiusVariant => 
     default
