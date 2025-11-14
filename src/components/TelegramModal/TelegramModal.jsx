@@ -8,8 +8,9 @@ import { CardView } from "../ui/cardView/cardView.jsx";
 import {PanelView} from "../ui/PanelView/PanelView.jsx";
 import { Text } from "../ui/text/text.jsx";
 import {CheckIcon, ArrowLeftIcon} from "../ui/icons/icons.jsx";
-import {useState} from "react";
+
 import {Toggle} from "../ui/Toggle/Toggle.jsx";
+import {HookSwitch} from "../customHookSwitch/HookSwitch.jsx"
 
 export const TelegramModal = ({
 	                              open = false,
@@ -18,17 +19,13 @@ export const TelegramModal = ({
 	                              onBack,
                               }) => {
 	
-	// Создаем отдельные состояния для каждого переключателя
-	const [receiveMessages, setReceiveMessages] = useState(false);
-	const [pollsFromChat, setPollsFromChat] = useState(false);
+
+
 	
-	const handleReceiveMessagesChange = () => {
-		setReceiveMessages(!receiveMessages);
-	};
+	const changesSwitch = HookSwitch(false);
+
 	
-	const handlePollsFromChatChange = () => {
-		setPollsFromChat(!pollsFromChat);
-	};
+
 	
 	const handleSave = () => {
 		onClose?.();
@@ -73,9 +70,9 @@ export const TelegramModal = ({
 					<Layout className="TelegramModal__block" space_between={true}>
 						<Text variant="header">Получать сообщения</Text>
 						<Switch
-							checked={receiveMessages}
-							onChange={handleReceiveMessagesChange}
-							className="custom-switch"
+							checked={changesSwitch.checked}
+							onChange={changesSwitch.onChange}
+							size="medium"
 						/>
 					</Layout>
 					<Layout className="TelegramModal__block" space_between={true}>

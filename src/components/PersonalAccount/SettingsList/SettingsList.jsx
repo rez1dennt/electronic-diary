@@ -1,4 +1,5 @@
 import "./SettingsList.scss";
+import {useNavigate} from "react-router-dom";
 import { CardStandart } from "../../ui/card/card.jsx";
 import { CardView } from "../../ui/cardView/cardView.jsx";
 import { ContentView } from "../../ui/ContentView/ContentView.jsx";
@@ -19,6 +20,12 @@ const SettingsList = () => {
 		setIsModalOpen(false);
 	};
 	
+	
+	const navigate = useNavigate();
+	
+	const handleTimetableClick = () => {
+		navigate('/timetable');
+	}
 
 	
 	return (
@@ -33,11 +40,11 @@ const SettingsList = () => {
 						<CardStandart style={{ cursor: 'pointer' }} title="Интеграций"/>
 					</div>
 					
-					<CardStandart title="Расписания"/>
+					<CardStandart  onClick={handleTimetableClick} style={{ cursor: 'pointer' }} title="Расписания"/>
 				</CardView>
 			</Layout>
 			
-			{/* Передаем open и onClose */}
+	
 			<ModalIntegration
 				open={isModalOpen}
 				onClose={handleCloseModal}

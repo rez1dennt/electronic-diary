@@ -5,6 +5,7 @@
     border-radius: $border-radius-card;
     gap: $gap-panelView;
     min-width: $min-width-panelView;
+	max-width: 600px;
     
     [data-theme="light"] &,
     &[data-theme="light"] {

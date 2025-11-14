@@ -1,4 +1,5 @@
 import "../components/home/header/header.jsx"
+import {useNavigate} from "react-router-dom";
 
 import Grades from "../components/home/grades/grades.jsx";
 import Hero from "../components/home/hero/hero.jsx";
@@ -42,6 +43,14 @@ const Home = () => {
 	const [isModalOpen, setIsModalOpen] = useState(false);
 	const openModal = () => setIsModalOpen(true);
     const closeModal = () => setIsModalOpen(false);
+	
+	const navigate = useNavigate();
+	
+	const handleSettingsClick = () => {
+		navigate('/Settings');
+	}
+	
+	
 
 	return (
 		<>
@@ -53,6 +62,7 @@ const Home = () => {
 					<Layout orientation="vertical" gap="20px">
 						<Text variant="display" >Текущая тема: {theme}</Text>
 						<Button onClick={toggleTheme}>Сменить тему</Button>
+						<Button onClick={handleSettingsClick}  variant="primary" >Открыть настройки(временно)</Button>
 						<Button variant="border" onClick={openModal}>Открыть модалку</Button>
 					</Layout>
 				</ContentView >

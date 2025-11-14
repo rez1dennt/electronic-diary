@@ -3,6 +3,7 @@ import { BrowserRouter as Router, Routes, Route, useLocation } from "react-route
 
 import { AdminPanel } from "./pages/AdminPanel.jsx";
 import Home from "./pages/Home.jsx";
+import {SettingsPage} from "./pages/SettingsPage.jsx";
 import ListOfSubjects from "./pages/SubjectsPage.jsx";
 import PersonalAccount from "./pages/PersonalAccount.jsx";
 import TimeTable from "./pages/TimeTable.jsx" // ← Добавьте этот импорт
@@ -27,7 +28,8 @@ const AppContent = () => {
 					<Route path="/subjectsPage" element={<ListOfSubjects />} />
 					<Route path="/PersonalAccount" element={<PersonalAccount />} />
 					<Route path="/AdminPanel" element={<AdminPanel />} />
-					<Route path="/timetable" element={<TimeTable />} /> {/* ← Добавьте этот маршрут */}
+					<Route path="/timetable" element={<TimeTable />} />
+					<Route path="/Settings" element={<SettingsPage />} />
 				</Routes>
 			
 			</ThemeProvider>

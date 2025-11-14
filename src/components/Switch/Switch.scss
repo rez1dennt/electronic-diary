@@ -1,4 +1,11 @@
 .switch {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	cursor: pointer;
+}
+
+.switch__track {
 	display: inline-block;
 	width: 50px;
 	height: 24px;
@@ -7,6 +14,11 @@
 	position: relative;
 	cursor: pointer;
 	transition: background-color 0.3s;
+	
+	// Добавляем стили для включенного состояния
+	&.switch--on {
+		background-color: #4CAF50;
+	}
 }
 
 .switch__slider {
@@ -18,12 +30,10 @@
 	background-color: white;
 	border-radius: 50%;
 	transition: transform 0.3s;
+	
+
+	.switch--on & {
+		transform: translateX(26px);
+	}
 }
 
-.switch--on {
-	background-color: #4CAF50;
-}
-
-.switch--on .switch__slider {
-	transform: translateX(26px);
-}
