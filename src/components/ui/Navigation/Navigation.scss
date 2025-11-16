@@ -5,6 +5,26 @@
     position: fixed;
     top: 40px;
     z-index: 999;
+    padding-left: var(--padding-content-default);
+    padding-right: var(--padding-content-default);
+
+    @media (max-width: #{$mobile}) {
+        top:auto;
+        bottom: var(--padding-content-2);
+        width: 100vw !important;
+        max-height: 70px;
+
+        & .navigationItem {
+            flex-direction: column !important;
+            gap: 0px !important;
+            min-width: none;
+            min-height: none;
+
+            .text {
+                font-size: 14px;
+            }
+        }
+    }
 }
 
 .navigationContainer {

@@ -16,10 +16,14 @@ body {
 	color: var(--color-page);
 	> #root {
 		
-		margin-bottom: $padding-top-bottom-content-default; 
+		margin-bottom: var(--padding-content-2); 
 
 		> .navigation + div:not(.navigation) {
-			padding-top: $padding-top-bottom-content-default;
+			padding-top: var(--padding-content-default);
+		}
+
+		.priorityView {
+			margin-bottom: var(--padding-content-2); 
 		}
 	}
 }

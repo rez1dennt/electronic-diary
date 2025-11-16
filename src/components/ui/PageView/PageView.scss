@@ -1,3 +1,4 @@
+@use '../../../styles/animations.scss' as *;
 
 // PageView.scss
 .paged-view {
@@ -14,12 +15,9 @@
         height: 100%;
         
         &__active {
-            display: block;
-            opacity: 1;
             visibility: visible;
             // Анимация появления
-            animation: pageFadeIn 0.3s ease-in-out;
-	        
+            animation: bottomToUp 0.3s ease-in-out;
         }
         
         &__hidden {
@@ -28,15 +26,19 @@
             visibility: hidden;
         }
     }
-}
 
-@keyframes pageFadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
+    &__dot {
+        width: var(--width-height-dot-default);
+        height: var(--width-height-dot-default);
+
+        &__small {
+            width: var(--width-height-dot-small);
+            height: var(--width-height-dot-small);
+        }
+
+        &__large {
+            width: var(--width-height-dot-large);
+            height: var(--width-height-dot-large);
+        }
     }
 }

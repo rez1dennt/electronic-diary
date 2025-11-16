@@ -1,5 +1,9 @@
 @use './themes' as *;
 
+$mobile: 768px;
+$tablet: 1024px;
+$desktop: 1200px;
+
 $green: var(--color-green);
 $red: var(--color-red);
 $blue: var(--color-blue);
@@ -55,8 +59,7 @@ $padding-button: 20px;
 $padding-btn: 10px 20px;
 $padding-card: 35px;
 $gap-button-default: 15px;
-$padding-top-content-default: 140px;
-$padding-bottom-content-default: 50px;
+
 
 $gap-block:140px;
 $gap-standart:30px;
@@ -65,13 +68,10 @@ $gap-layout-standart:10px;
 $padding-modal: 50px;
 $border-radius-modal: 60px;
 
-$padding-left-right-content-default: 280px;
-$padding-top-bottom-content-default: 240px;
-
 $cardHorizontal-min-width-default: 600px;
 
 $gap-panelView: 40px;
-$min-width-panelView: 550px;
+$min-width-panelView: 600px;
 
 $padding-contextMenu: 30px 40px;
 $border-radius-contextMenu: 25px;

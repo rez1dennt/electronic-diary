@@ -3,6 +3,10 @@
 
 // styles
 
+.priorityBase {
+    gap: var(--gap-priorityBase);
+}
+
 .priorityView {
 
     @include priorityView-base();

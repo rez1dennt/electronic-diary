@@ -39,8 +39,34 @@
     --border-radius-card: #{$border-radius-card};
     --border-radius-btn: #{$border-radius-btn};
     --padding-button: #{$padding-button};
-    --padding-card: #{$padding-card};
     --gap-button-default: #{$gap-button-default};
+
+    --padding-content-default: 280px;
+    --padding-content-2: 240px;
+
+    --height-priorityView: 100vh;
+
+    --padding-card: 35px;
+    --min-height-card: 330px;
+    --min-height-card-miniwide: 260px;
+    --min-width-card-compact: 240px;
+    --min-width-card-wide: 280px;
+    --min-width-card-miniwide: calc(var(--min-width-card-compact) * 2 + 10px);
+
+    --width-height-dot-default: 8px;
+    --width-height-dot-small: 6px;
+    --width-height-dot-large: 12px;
+
+    --gap-priorityView: 40px;
+    --gap-priorityBase: 30px;
+    --border-radius-priorityView: 0px;
+    --padding-bottom-proirityView: 60px;
+
+    --gap-panelView: 40px;
+    --cardHorizontal-min-width-default: 600px;
+    --cardHorizontal-width-default: auto;
+
+    --padding-modal: 50px;
 
     // Typography
 
@@ -51,6 +77,39 @@
     --font-family: #{$font-family};
 	--line-height: #{$line-height};
 	--font-weight: #{$font-weight};
+}
+
+@media (max-width: #{$mobile}) {
+    :root {
+        --padding-content-default: 30px;
+        --padding-content-2: 80px;
+
+        --padding-top-content-default: 140px;
+        --padding-bottom-content-default: 50px;
+
+        --height-priorityView: 80vh;
+
+        --padding-card: 25px;
+        --min-height-card: 275px;
+        --min-height-card-miniwide: 200px;
+        --min-width-card-compact: 190px;
+        --min-width-card-wide: 220px;
+        
+        --width-height-dot-default: 6px;
+        --width-height-dot-small: 4px;
+        --width-height-dot-large: 8px;
+
+        --gap-priorityView: 30px;
+        --gap-priorityBase: 16px;
+        --border-radius-priorityView: 40px;
+        --padding-bottom-proirityView: var(--padding-content-default);
+
+        --gap-panelView: 30px;
+        --cardHorizontal-min-width-default: 0px;
+        --cardHorizontal-width-default: calc(100vw - 2 * var(--padding-content-default));
+
+        --padding-modal: var(--padding-content-default);
+    }
 }
 
 // Генерируем CSS переменные для темной темы

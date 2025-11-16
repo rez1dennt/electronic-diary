@@ -34,11 +34,11 @@ const ModalAbsence = ({
 	return (
 		<Modal className={`modalAbsence ${className}`} space_between={true} {...props}>
 			<Layout orientation="vertical" gap="40px">
-				<Layout space_between={true}>
+				<Layout space_between={true} className="fixed">
 					<Button
 						onClick={handleCancel}
 						borderRadiusVariant="capsule"
-						variant="border"
+						variant="borderBlur"
 						icon={<CrossIcon />}
 					>
 						Отмена
@@ -46,7 +46,7 @@ const ModalAbsence = ({
 					
 					<Button
 						borderRadiusVariant="capsule"
-						variant="border"
+						variant="borderBlur"
 						icon={<CheckIcon />}
 					>
 						Сохранить

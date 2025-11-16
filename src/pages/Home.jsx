@@ -1,4 +1,4 @@
-import "../components/home/header/header.jsx"
+
 
 import Grades from "../components/home/grades/grades.jsx";
 import Hero from "../components/home/hero/hero.jsx";
@@ -20,9 +20,9 @@ const Home = () => {
 
 	const priorityData = [
 				{
-					title: "Нам кажется, Вы приболели?",
+					title: "Нам кажется, \nВы приболели?",
 					tip: "Забота о вас",
-					content: <Layout orientation="vertical" gap="10px">
+					content: <Layout orientation="vertical" className="layout__gap_buttons_vertical">
 						<Button variant="glass" borderRadiusVariant="capsule">Открыть больничный</Button>
 						<Button variant="glass" borderRadiusVariant="capsule">Просто отсуствую</Button>
 					</Layout>,
@@ -45,30 +45,24 @@ const Home = () => {
 
 			<PriorityView priorityItems={priorityData}/>
 
-			<Layout orientation="vertical" gap="100px">
-				<ContentView marginTop="100px">
-					<Layout orientation="vertical" gap="20px">
-						<Button variant="border" onClick={openModal}>Открыть модалку</Button>
-					</Layout>
-				</ContentView >
+			<Layout orientation="vertical" className="page__gap_block">
 				<Grades />
 				<HomeTimeTable/>
 				<HomeWork />
 				<Notifications />
-				<HomeFooter/>
+				
+				<ContentView>
+					<Layout orientation="vertical" gap="20px" width="60%">
+						<Button variant="border" onClick={openModal}>Я отсуствую</Button>
+						<Text dimmed={true} variant="title">Если у вас есть официальный документ подтверждающий ваше отсуствие </Text>
+					</Layout>
+				</ContentView >
 			</Layout>
 
 			<ModalAbsence
 			open={isModalOpen}
             onClose={closeModal}
 			></ModalAbsence>
-			
-			<ModalIntegration>
-				open = {isModalOpen}
-				onClose={closeModal}
-			</ModalIntegration>
-			
-	
 		</>
 	)
 }

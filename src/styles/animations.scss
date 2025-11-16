@@ -1,0 +1,22 @@
+@use './variables' as *;
+@use './mixins' as *;
+
+@keyframes bottomToUp {
+    from {
+        mix-blend-mode: screen;
+        transform: translateY(10px);
+    }
+    to {
+        mix-blend-mode: screen;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}

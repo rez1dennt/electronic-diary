@@ -37,6 +37,7 @@ size =>
 	compact
 	wide
 	auto
+	miniwide
 
 */
 

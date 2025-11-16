@@ -10,16 +10,6 @@
   text-decoration: none;
   list-style-type: none;
   border: none;
-  
-}
-
-
-.container {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: $container-padding;
-
-  
 }
 
 .page {
@@ -36,5 +26,26 @@
   &__gap_standart {
     gap: $gap-layout-standart;
   }
+
+  &__gap_buttons_vertical {
+    gap:10px;
+    @media (max-width: #{$mobile}) {
+      gap: var(--gap-priorityBase);
+    }
+  }
 }
 
+.text {
+  &__nowrap {
+    white-space: nowrap; /* Весь текст в одну строку */
+		word-break: keep-all;
+  }
+
+  &__disable_new_string_only_desktop {
+    flex-direction: row !important;
+
+    @media (max-width: #{$mobile}) {
+      flex-direction: column !important;
+    }
+  }
+}

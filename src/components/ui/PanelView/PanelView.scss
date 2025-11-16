@@ -1,10 +1,11 @@
 @use "/src/styles/variables" as *;
 
 .panelView {
-    padding: $padding-card;
+    padding: var(--padding-card);
     border-radius: $border-radius-card;
-    gap: $gap-panelView;
-    min-width: $cardHorizontal-min-width-default;
+    gap: var(--gap-panelView);
+    min-width: var(--cardHorizontal-min-width-default);
+    width: var(--cardHorizontal-width-default);
     
     [data-theme="light"] &,
     &[data-theme="light"] {

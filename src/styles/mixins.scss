@@ -222,15 +222,14 @@
 
 @mixin card-base {
 	border-radius: $border-radius-card;
-	padding: $padding-card;
+	padding: var(--padding-card);
 	position: relative;
 	display: flex;
 	justify-content: space-between;
 	overflow: hidden;
 
 	.card__title {
-		font-size: 30px;
-		line-height: $line-height;
+		@include text-display();
 	}
 
 	.card__horizontal .card__additionalBlock {
@@ -246,13 +245,18 @@
 }
 
 @mixin card-size-compact {
-	min-width: 240px;
-	min-height: 330px;
+	min-width: var(--min-width-card-compact);
+	min-height: var(--min-height-card);
 }
 
 @mixin card-size-wide {
-	min-width: 280px;
-	min-height: 330px;
+	min-width: var(--min-width-card-wide);
+	min-height: var(--min-height-card);
+}
+
+@mixin card-size-miniwide {
+	min-width: var(--min-width-card-miniwide);
+	min-height: var(--min-height-card-miniwide);
 }
 
 @mixin card-fill($colorBackground, $colorText) {
@@ -367,13 +371,17 @@
 
 @mixin priorityView-base {
 	width: 100vw;
-	height: auto;
-	min-height: 530px;
-	padding-top: $padding-top-bottom-content-default;
-	margin-top: -$padding-top-bottom-content-default;
-	padding-bottom: $padding-bottom-content-default;
+	height: var(--height-priorityView) !important;
+
+	margin-top: calc(var(--padding-content-default) * -1);
+	padding-bottom: var(--padding-bottom-proirityView);
+
 	justify-content: flex-end;
 	align-items: center;
+	gap: var(--gap-priorityView);
+	border-bottom-left-radius: var(--border-radius-priorityView);
+	border-bottom-right-radius: var(--border-radius-priorityView);
+	overflow: hidden;
 
 	.paged-view__pages,
 	.paged-view__dots {
@@ -413,23 +421,23 @@
 // TEXT
 
 @mixin text-caption {
-	font-size: 14px;
+	font-size: clamp(12px, 3.5vw, 14px);
 }
 
 @mixin text-body {
-	font-size: 16px;
+	font-size: clamp(14px, 3.5vw, 16px);
 }
 
 @mixin text-title {
-	font-size: 20px;
+	font-size: clamp(16px, 3.5vw, 20px);
 }
 
 @mixin text-header {
-	font-size: 25px;
+	font-size: clamp(20px, 3.5vw, 25px);
 }
 
 @mixin text-display {
-	font-size: 30px;
+	font-size: clamp(25px, 3.5vw, 30px);
 }
 
 @mixin text-underline-dotted {

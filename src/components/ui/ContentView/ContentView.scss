@@ -7,22 +7,22 @@
     [class*="horizontal"][data-scroll="true"] {
         
         & >:first-child {
-            margin-left: $padding-left-right-content-default;
+            margin-left: var(--padding-content-default);
         }
 
         & >:last-child {
-            margin-right: $padding-left-right-content-default;
+            margin-right: var(--padding-content-default);
         }
     }
 
     [class*="vertical"][data-scroll="true"] {
-        padding-left: $padding-left-right-content-default;
-        padding-right: $padding-left-right-content-default;
+        padding-left: var(--padding-content-default);
+        padding-right: var(--padding-content-default);
     }
 
     > [data-scroll="false"]:not(.panelView) {
-        padding-left: $padding-left-right-content-default;
-        padding-right: $padding-left-right-content-default;
+        padding-left: var(--padding-content-default);
+        padding-right: var(--padding-content-default);
     }
 	
 	> [data-scroll="false"] > *:not(.no-content-view) {

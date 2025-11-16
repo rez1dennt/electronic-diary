@@ -10,6 +10,16 @@
         color: var(--color-dimmedText) !important;
     }
 
+    &__mix {
+        [data-theme="light"] & {
+            mix-blend-mode: multiply;
+        }
+
+        [data-theme="dark"] & {
+            mix-blend-mode: screen;
+        }
+    }
+
     &__caption {
         @include text-caption();
     }

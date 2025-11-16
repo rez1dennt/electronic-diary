@@ -1,4 +1,6 @@
-@import "/src/styles/variables";
+@use "/src/styles/variables" as *;
+@use '../../../styles/animations.scss' as *;
+
 
 .modal__overlay {
     position: fixed;
@@ -12,14 +14,42 @@
     justify-content: center;
     z-index: 1000;
     backdrop-filter: blur(2px); // лёгкий блюр — красиво
+    animation: fadeIn 0.1s ease-in-out;
 }
 
 .modal__content {
 	border-radius: $border-radius-modal;
-	padding: $padding-modal;
+	padding: var(--padding-modal);
 	max-width: 700px;
 	max-height: 90%;
 	overflow-y: auto;
 	box-shadow: 0 14px 38px 0 rgba(0, 0, 0, 0.1);
 	background-color: var(--background-page);
+
+    .fixed {
+        box-sizing: border-box;
+        position: fixed;
+        padding-right: calc(var(--padding-modal) * 2);
+        z-index: 999;
+    }
+}
+
+@media (max-width: #{$mobile}) {
+    .modal__overlay {
+        display: initial;
+        align-items: initial;
+        justify-content: initial;
+    }
+
+
+    .modal__content {
+        border-bottom-left-radius: 0px;
+        border-bottom-right-radius: 0px;
+        padding-bottom: var(--padding-content-2);
+        position: absolute;
+        bottom: 0;
+        width: 100vw;
+
+        animation: bottomToUp 0.3s ease-in-out;
+    }
 }
