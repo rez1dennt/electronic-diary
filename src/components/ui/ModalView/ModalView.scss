@@ -18,6 +18,7 @@
 }
 
 .modal__content {
+    position: relative;
 	border-radius: $border-radius-modal;
 	padding: var(--padding-modal);
 	max-width: 700px;
@@ -28,8 +29,10 @@
 
     .fixed {
         box-sizing: border-box;
-        position: fixed;
-        padding-right: calc(var(--padding-modal) * 2);
+        position: sticky;
+        top: 0; /* Прилипнет к верху окна когда достигнет этой позиции */
+
+        // padding-right: calc(var(--padding-modal) * 2);
         z-index: 999;
     }
 }
