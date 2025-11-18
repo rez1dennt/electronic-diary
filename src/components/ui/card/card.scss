@@ -108,4 +108,17 @@
     }
 
 }
+@media (max-width: 768px) {
+	.contentView > [data-scroll=false]:not(.panelView) {
+		padding: 0 50px !important;
+	}
+	.card {
+		padding: 25px;
+	}
+	
+	.card__compact {
+		min-width: 200px;
+		min-height: 260px;
+	}
+}
 

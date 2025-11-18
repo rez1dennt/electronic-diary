@@ -63,7 +63,7 @@
 	gap: $gap-contextMenu;
 	box-shadow: 0 15px 40px 0 rgba(0, 0, 0, 0.1);
 	transition: all 0.25s ease;
-	
+
 	[data-theme="light"] & {
 		border: transparent 1px solid;
 	}
@@ -172,6 +172,7 @@
 			}
 		}
 	}
+	
 
 	&__arrow {
 		rotate: -90deg;
@@ -330,4 +331,10 @@
 			color: $black;
 		}
 	}
+	
+	
+	&.layout {
+		width: auto;
+	}
+	
 }

@@ -16,7 +16,7 @@ const PersonalCardList = () => {
 	
 	return (
 		<ContentView >
-			<CardView marginBottom = "150px" select="single" >
+			<CardView  select="single" >
 			<CardStandart title= "Новая оценка" onClick={handleSubjectsPageClick}/>
 				<CardStandart title= "Сообщить..." />
 				<CardStandart title= "Изменение" />

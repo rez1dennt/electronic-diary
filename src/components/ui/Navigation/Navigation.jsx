@@ -236,7 +236,7 @@ export const Navigation = () => {
 					onActiveIndexChange={handleContainer1IndexChange}
 					lastActiveIndex={lastActiveIndices[0]}
 				>
-					<NavigationItem title="Главная" icon={<HomeIcon/>}/>
+					<NavigationItem  title="Главная" icon={<HomeIcon/>}/>
 					<NavigationItem title="Настройки" icon={<SettingsIcon/>}/>
 				</NavigationContainer>
 				
@@ -245,12 +245,12 @@ export const Navigation = () => {
 					onActiveIndexChange={handleContainer2IndexChange}
 					lastActiveIndex={lastActiveIndices[1]}
 				>
-					<NavigationItem title="Админка" icon={<LockIcon/>}/>
+					<NavigationItem  title="Админка" icon={<LockIcon/>}/>
 					<NavigationItem aria-labelledby="Account-label" title="Аккаунт" icon={<SettingsIcon/>}/>
 				</NavigationContainer>
 			</NavigationPanel>
 			
-			<NavigationContainer isActive={false}>
+			<NavigationContainer isActive={false} className="header__search">
 				<NavigationItem aria-label="Поиск" title="Поиск" icon={<SearchIcon/>}/>
 			</NavigationContainer>
 		</Layout>
