@@ -33,7 +33,7 @@ const Settings = () => {
 				<Layout orientation="vertical" className="page__gap_standart">
 					<Layout orientation="vertical">
 						<Text variant="display" dimmed={true}>Уведомления</Text>
-						<Text variant="header" dimmed={true}>Выберите какие уведомления вам стоит присылать в ботах</Text>
+						<Text  variant="header" dimmed={true}>Выберите какие уведомления вам стоит присылать в ботах</Text>
 					</Layout>
 					
 					<PanelView>
@@ -83,8 +83,8 @@ const Settings = () => {
 						</Layout>
 
 						<Layout space_between={true}>
-							<Text variant="header">Оценки словами</Text>
-							<Toggle></Toggle>
+							<Text  variant="header">Оценки словами</Text>
+							<Toggle ></Toggle>
 						</Layout>
 					</PanelView>
 
