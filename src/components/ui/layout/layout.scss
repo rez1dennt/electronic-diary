@@ -2,40 +2,52 @@
 
 .layout {
 	display: flex;
-	width: 100%;
-	
-	&__horizontal {
-		flex-direction: row;
-		
-		&[data-scroll="true"] {
-			overflow-x: auto;
-			overflow-y: hidden;
-			-webkit-overflow-scrolling: touch;
-			scroll-snap-type: x mandatory;
-			scroll-behavior: smooth;
+    width: 100%;
+    
+    &__horizontal {
+        flex-direction: row;
+        
+        &[data-scroll="true"] {
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+            scroll-snap-type: x mandatory;
+            scroll-behavior: smooth;
 
-			
-			// Не скрываем полностью, а делаем тонким
-			scrollbar-width: thin; // Firefox
-			scrollbar-color: rgba(0, 0, 0, 0.3) transparent; // Firefox
-			
-			&::-webkit-scrollbar {
-				height: 8px; // Видимая, но тонкая полоса
-			}
-			
-			&::-webkit-scrollbar-track {
-				background: transparent;
-			}
-			
-			&::-webkit-scrollbar-thumb {
-				background: rgba(0, 0, 0, 0.3);
-				border-radius: 4px;
-				
-				&:hover {
-					background: rgba(0, 0, 0, 0.5);
-				}
-			}
-		}
+            // Улучшаем видимость скроллбара для Windows
+            scrollbar-width: auto; // вместо thin
+            scrollbar-color: rgba(0, 0, 0, 0.3) rgba(0, 0, 0, 0.1);
+            
+            // Более заметный скроллбар для Windows
+            &::-webkit-scrollbar {
+                height: 12px; // Делаем толще
+            }
+            
+            &::-webkit-scrollbar-track {
+                background: rgba(0, 0, 0, 0.1);
+                border-radius: 6px;
+            }
+            
+            &::-webkit-scrollbar-thumb {
+                background: rgba(0, 0, 0, 0.3);
+                border-radius: 6px;
+                border: 2px solid rgba(0, 0, 0, 0.1);
+                
+                &:hover {
+                    background: rgba(0, 0, 0, 0.5);
+                }
+                
+                &:active {
+                    background: rgba(0, 0, 0, 0.7);
+                }
+            }
+
+            // Для Firefox
+            @supports (scrollbar-width: auto) {
+                scrollbar-width: auto;
+                scrollbar-color: rgba(0, 0, 0, 0.3) rgba(0, 0, 0, 0.1);
+            }
+        }
 	}
 	
 	&__vertical {

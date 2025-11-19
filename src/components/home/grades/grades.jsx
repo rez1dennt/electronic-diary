@@ -13,7 +13,7 @@ const grades = () => {
 
 		<ContentView orientation="vertical" gap="20px">
 			<Layout gap="10px">
-				<Text variant="display" noContentView="true">Оценки за</Text>
+				<Text variant="display" noContentView="true" dimmed="true">Оценки за</Text>
 				<Input variant="display" noContentView="true">Сегодня</Input>
 			</Layout>
 

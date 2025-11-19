@@ -20,6 +20,14 @@ body {
 
 		> .navigation + div:not(.navigation) {
 			padding-top: $padding-top-bottom-content-default;
+
+			&.contentView:has(.priorityView) {
+				padding-top: 0 !important;
+			}
+
+			@media (max-width: 476px) {
+				padding-top: 40px !important;
+			}
 		}
 	}
 }

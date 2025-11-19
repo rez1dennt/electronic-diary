@@ -6,7 +6,8 @@
     top: 40px;
     z-index: 999;
 
-	
+	padding-left: var(--padding-content-side);
+    min-width: min-content;
 
 
 .navigationContainer {
@@ -116,14 +117,6 @@
 				
 			}
 		}
-	}
-
-
-	
-	
-
-	body > #root > .navigation + div:not(.navigation) {
-		padding-top: 35px !important;
 	}
 }
 

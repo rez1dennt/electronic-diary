@@ -51,6 +51,40 @@
     --font-family: #{$font-family};
 	--line-height: #{$line-height};
 	--font-weight: #{$font-weight};
+
+
+    --padding-content-side: 280px;
+    --padding-bottom-priorityView: 50px;
+
+    --min-width-card-compact: 240px;
+    --min-width-card-wide: 280px;
+    --min-height-card: 330px;
+    --min-height-card-double: 260px;
+}
+
+@media (max-width: 768px) {
+	:root {
+		--padding-content-side: 30px;
+        --padding-bottom-priorityView: 40px;
+
+        --min-width-card-compact: 200px;
+        --min-width-card-wide: 220px;
+        --min-height-card: 275px;
+        --min-height-card-double: 200px;
+	}
+}
+
+@media (min-width: 768px) and (max-width: 990px) {
+	:root {
+		--padding-content-side: 50px;
+	}
+}
+
+@media (max-width: 476px) {
+	:root {
+		--padding-content-side: 30px;
+        --padding-bottom-priorityView: 30px;
+	}
 }
 
 // Генерируем CSS переменные для темной темы

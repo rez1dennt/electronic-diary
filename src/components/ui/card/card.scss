@@ -18,7 +18,7 @@
         align-items: center;
         flex-direction: row;
         min-height: 0 !important;
-        min-width: $cardHorizontal-min-width-default !important;
+        max-width: $cardHorizontal-min-width-default !important;
     }
 
     &__compact {
@@ -27,6 +27,10 @@
 
     &__wide {
         @include card-size-wide;
+    }
+
+    &__double {
+        @include card-size-double;
     }
 
     &__bottom {
@@ -109,16 +113,12 @@
 
 }
 @media (max-width: 768px) {
-	.contentView > [data-scroll=false]:not(.panelView) {
-		padding: 0 50px !important;
-	}
 	.card {
 		padding: 25px;
-	}
-	
-	.card__compact {
-		min-width: 200px;
-		min-height: 260px;
+
+        &__vertical {
+            width: calc(100vw - 2 * var(--padding-content-side))!important;
+        }
 	}
 }
 
