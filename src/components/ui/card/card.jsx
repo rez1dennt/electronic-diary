@@ -37,7 +37,7 @@ size =>
 	compact
 	wide
 	auto
-
+	double
 */
 
 export const CardBase = ({

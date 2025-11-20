@@ -46,7 +46,7 @@
 
         .toggle__thumb {
             // Вычисляем смещение через transform
-            transform: translateX(calc(40% + 5px));
+            transform: translateX(calc(50%));
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
         }
     }
@@ -57,8 +57,16 @@
     }
 }
 
-@media(max-width: 900px){
+@media(max-width: 768px){
 	.toggle {
-		height: 2.3em;
+		height: 2.7em !important;
+        min-width: 70px !important;
+	}
+}
+
+@media(max-width: 476px){
+	.toggle {
+		height: 2.5em !important;
+        min-width: 60px !important;
 	}
 }

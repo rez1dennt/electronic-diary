@@ -36,6 +36,13 @@
         @include priorityView-default();
         @include priorityView-gradient($neonPurple);
     }
-   
 }
 
+@media (max-width: 440px) {
+    .priorityView {
+        min-height: 70vh;
+
+        border-bottom-left-radius: 40px;
+        border-bottom-right-radius: 40px;
+    }
+}

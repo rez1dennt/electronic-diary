@@ -6,6 +6,7 @@ import { CardStandart } from "../ui/card/card";
 import { CardView } from "../ui/cardView/cardView";
 import { Text } from "../ui/text/text";
 import { CrossIcon, CheckIcon, InfoCircleIcon } from "../ui/icons/icons";
+import { ContentView } from "../ui/ContentView/ContentView"
 
 import { InputSuggestionsProvider } from "../ui/InputConnected/InputConnectedContext";
 import { ConnectableInput } from "../ui/InputConnected/InputConnected";
@@ -33,81 +34,84 @@ const ModalAbsence = ({
 	// Исправление 2: Убрали булево значение active
 	return (
 		<Modal className={`modalAbsence ${className}`} space_between={true} {...props}>
-			<Layout orientation="vertical" gap="40px">
-				<Layout space_between={true}>
-					<Button
-						onClick={handleCancel}
-						borderRadiusVariant="capsule"
-						variant="border"
-						icon={<CrossIcon />}
-					>
-						Отмена
-					</Button>
-					
-					<Button
-						borderRadiusVariant="capsule"
-						variant="border"
-						icon={<CheckIcon />}
-					>
-						Сохранить
-					</Button>
-				</Layout>
-				
-
-				<CardView
-					className="modalAbsence__pageCards"
-					select="single"
-					onSelectChange={handleSelectChange}
-				>
-				
-					<CardStandart
-						title="Болеет"
-						additionalText="По справке"
-						size="wide"
-						dimmedAdditionalText={true}
-					/>
-					<CardStandart
-						title="По документу"
-						size="wide"
-						element={<InfoCircleIcon />}
-					/>
-				</CardView>
-			</Layout>
-			
-			<Layout orientation="vertical" gap="10px">
-				<InputSuggestionsProvider>
-					<Layout orientation="vertical" gap="10px">
-						<Layout gap="10px">
-							<Text variant="display">с</Text>
-							<ConnectableInput
-								variant="display"
-								placeholder="Сегодня"
-								id="date1"
-								suggestions={[]}
-							/>
-						</Layout>
+			<ContentView orientation="vertical" space_between={true}>
+				<Layout orientation="vertical" gap="40px" className="no-content-view">
+					<Layout space_between={true}>
+						<Button
+							onClick={handleCancel}
+							borderRadiusVariant="capsule"
+							variant="border"
+							icon={<CrossIcon />}
+						>
+							Отмена
+						</Button>
 						
-						<SuggestionsContainer activeId="date1" />
+						<Button
+							borderRadiusVariant="capsule"
+							variant="border"
+							icon={<CheckIcon />}
+						>
+							Сохранить
+						</Button>
 					</Layout>
 					
-					{/* Исправление 5: Проверяем ID карточки правильно */}
-					{selectedCards.includes(0) && ( // или "card-0" в зависимости от реализации CardView
+
+					<CardView
+						className="modalAbsence__pageCards"
+						select="single"
+						onSelectChange={handleSelectChange}
+						scroll="true"
+					>
+					
+						<CardStandart
+							title="Болеет"
+							additionalText="По справке"
+							size="wide"
+							dimmedAdditionalText={true}
+						/>
+						<CardStandart
+							title="По документу"
+							size="wide"
+							element={<InfoCircleIcon />}
+						/>
+					</CardView>
+				</Layout>
+				
+				<Layout orientation="vertical" gap="10px">
+					<InputSuggestionsProvider>
 						<Layout orientation="vertical" gap="10px">
 							<Layout gap="10px">
-								<Text variant="display">до</Text>
+								<Text variant="display">с</Text>
 								<ConnectableInput
 									variant="display"
-									placeholder="день.месяц.год"
-									id="date2"
-									suggestions={['apple', 'banana']}
+									placeholder="Сегодня"
+									id="date1"
+									suggestions={[]}
 								/>
 							</Layout>
 							
-							<SuggestionsContainer activeId="date2" />
+							<SuggestionsContainer activeId="date1" />
 						</Layout>
-					)}
-				</InputSuggestionsProvider>
-			</Layout>
+						
+						{/* Исправление 5: Проверяем ID карточки правильно */}
+						{selectedCards.includes("card-1") && ( // или "card-0" в зависимости от реализации CardView
+							<Layout orientation="vertical" gap="10px">
+								<Layout gap="10px">
+									<Text variant="display">до</Text>
+									<ConnectableInput
+										variant="display"
+										placeholder="день.месяц.год"
+										id="date2"
+										suggestions={['apple', 'banana']}
+									/>
+								</Layout>
+								
+								<SuggestionsContainer activeId="date2" />
+							</Layout>
+						)}
+					</InputSuggestionsProvider>
+				</Layout>
+			</ContentView>
 		</Modal>
 	);
 }

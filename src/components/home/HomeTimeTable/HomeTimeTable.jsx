@@ -11,7 +11,7 @@ export const HomeTimeTable = () => {
 	return (
 		<ContentView orientation="vertical" gap="20px">
 			<Layout gap="10px">
-				<Text variant="display" noContentView="true">Расписание</Text>
+				<Text variant="display" noContentView="true" dimmed="true">Расписание</Text>
 			</Layout>
 			
 			<CardView scroll={true} orientation="horizontal">

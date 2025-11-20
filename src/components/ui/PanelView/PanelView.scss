@@ -6,6 +6,7 @@
     border-radius: $border-radius-card;
     gap: $gap-panelView;
 	width: auto;
+    min-width: fit-content;
     
     [data-theme="light"] &,
     &[data-theme="light"] {
@@ -28,9 +29,12 @@
 
 @media(max-width: 900px) {
 	.panelView {
-		min-width: 0!important;
-		width: calc(100vw - 2 * 100px)!important;
+        
+		width: calc(100vw - 2 * var(--padding-content-side))!important;
 	}
-	
-	
+}
+@media(max-width: 768px) {
+    .panelView {
+        padding: 25px;
+    }
 }

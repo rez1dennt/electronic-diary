@@ -231,7 +231,6 @@
 	
 	.card__title {
 		@include text-display();
-		line-height: $line-height;
 	}
 	
 	.card__horizontal .card__additionalBlock {
@@ -247,13 +246,23 @@
 }
 
 @mixin card-size-compact {
-	min-width: 240px;
-	min-height: 330px;
+	min-width: var(--min-width-card-compact);
+	min-height: var(--min-height-card);
 }
 
 @mixin card-size-wide {
-	min-width: 280px;
-	min-height: 330px;
+	min-width: var(--min-width-card-wide);
+	min-height: var(--min-height-card);
+}
+
+@mixin card-size-double {
+	min-width: calc(var(--min-width-card-compact) * 2 + 10px);
+	min-height: var(--min-height-card-double);
+
+	@media (max-width: 476px) {
+		min-width: fit-content;
+		width: 100%;
+	}
 }
 
 @mixin card-fill($colorBackground, $colorText) {
@@ -367,19 +376,20 @@
 // PRIORITY_VIEW
 
 @mixin priorityView-base {
-	width: 100vw;
+	width: 100%;
 	height: auto;
-	min-height: 530px;
-	padding-top: $padding-top-bottom-content-default;
-	margin-top: -$padding-top-bottom-content-default;
-	padding-bottom: $padding-bottom-content-default;
+	min-height: 80vh;
+	max-height: max-content;
+	padding-bottom: var(--padding-bottom-priorityView);
+	padding-top: 30vh;
+	overflow: hidden;
 	justify-content: flex-end;
 	align-items: center;
 	
 	.paged-view__pages,
 	.paged-view__dots {
 		align-items: start;
-		width: fit-content;
+		width: 100%;
 	}
 	
 	&[data-theme="dark"] {
