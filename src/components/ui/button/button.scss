@@ -6,6 +6,10 @@
 .button {
 @include button-base();
 
+&__floating {
+    @include button-floating-modal();
+}
+
 & .icon { // наследование цвета для иконки от текста кнопки
     color: inherit;
 }

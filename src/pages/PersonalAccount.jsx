@@ -9,7 +9,7 @@ import {Layout} from "../components/ui/layout/layout.jsx";
 const PersonalAccount = () => {
 return (
 	<>
-		<Layout orientation="vertical" className= "PersonalCard__wrapper" gap = "150px">
+		<Layout orientation="vertical" className= "PersonalCard__wrapper" gap="var(--gap-content-panel)">
 			<PersonalCardList/>
 			<IntegrationsList />
 			<SettingsList/>

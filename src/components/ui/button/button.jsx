@@ -30,6 +30,8 @@ export const Button = ({
     variantText = "title",
     gap = "var(--gap-button-default)",
     active = false,
+    isFloating__modal = false,
+    isNavigation__modal = false,
 
     borderRadiusVariant = "default",
     
@@ -47,7 +49,7 @@ export const Button = ({
             disabled={disabled}
             onClick={onClick}
             className={`button button__${currentTheme}__${variant} button__border__${borderRadiusVariant} 
-            ${active ? "button__active" : ""} ${className}`}
+            ${active ? "button__active" : ""} ${isFloating__modal ? "button__floating" : ""} ${isNavigation__modal ? "button__navigation" : ""} ${className}`}
             style={{
                 ...props.style,
             }}

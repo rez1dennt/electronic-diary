@@ -1,14 +1,20 @@
 import "./HomeFooter.scss"
+import { ContentView } from "../../ui/ContentView/ContentView"
+import { Layout } from "../../ui/layout/layout"
+import { Button } from "../../ui/button/button"
+import { Text } from "../../ui/text/text"
 
 
-const HomeFooter = () => {
+const HomeFooter = ({
+	open,
+}) => {
 	return (
-		<div className="HomeFooter">
-			<div className="HomeFooter__text">
-				<button className="HomeFooter__button">Я отсутствую</button>
-				<p className="HomeFooter__sub__title">Если у вас есть официальный документ <br/> подтверждающий ваше отсутствие</p>
-			</div>
-		</div>
+		<ContentView marginTop="100px">
+			<Layout orientation="vertical" gap="20px" className="homefooter__layout">
+				<Button variant="border" onClick={open}>Я отсуствую</Button>
+				<Text variant="title" dimmed="true">Если у вас есть официальный документ подтверждающий ваше отсуствие </Text>
+			</Layout>
+		</ContentView >
 	
 	)
 }

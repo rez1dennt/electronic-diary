@@ -118,6 +118,10 @@
 
         &__vertical {
             width: calc(100vw - 2 * var(--padding-content-side))!important;
+
+            .card__title {
+                @include text-header;
+            }
         }
 	}
 }

@@ -20,7 +20,7 @@ const Home = () => {
 
 	const priorityData = [
 				{
-					title: "Нам кажется, Вы приболели?",
+					title: "Нам кажется, \nВы приболели?",
 					tip: "Забота о вас",
 					content: <Layout orientation="vertical" gap="10px">
 						<Button variant="glass" borderRadiusVariant="capsule">Открыть больничный</Button>
@@ -45,30 +45,18 @@ const Home = () => {
 
 			<PriorityView priorityItems={priorityData}/>
 
-			<Layout orientation="vertical" gap="100px">
-				<ContentView marginTop="100px">
-					<Layout orientation="vertical" gap="20px">
-						<Button variant="border" onClick={openModal}>Открыть модалку</Button>
-					</Layout>
-				</ContentView >
+			<Layout orientation="vertical" gap="var(--gap-content-panel)" marginTop="var(--gap-content-panel)">
 				<Grades />
 				<HomeTimeTable/>
 				<HomeWork />
 				<Notifications />
-				<HomeFooter/>
+				<HomeFooter open={openModal}/>
 			</Layout>
 
 			<ModalAbsence
 			open={isModalOpen}
             onClose={closeModal}
 			></ModalAbsence>
-			
-			<ModalIntegration>
-				open = {isModalOpen}
-				onClose={closeModal}
-			</ModalIntegration>
-			
-	
 		</>
 	)
 }

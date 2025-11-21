@@ -19,26 +19,26 @@ const IntegrationsList = () => {
 		
 		<Layout>
 			<ContentView>
-				<Layout gap="30px" orientation="vertical">
+				<Layout gap="var(--gap-header-and-content)" orientation="vertical">
 					<Text variant="display" color="gray">Интеграции</Text>
-					<Layout orientation="vertical" gap="30px">
+					<Layout orientation="vertical" gap="var(--gap-header-and-content2)">
 						<Text variant="header" color="gray">Сообщения</Text>
-						<CardView orientation="vertical" gap="30px">
+						<CardView orientation="vertical" gap="var(--gap-header-and-content3)">
 							<CardStandart className="IntegrationsList__card" title="неумные" additionalText="Telegram"/>
 							<CardStandart className="IntegrationsList__card" title="ВДО-21" additionalText="Telegram"/>
 							<CardStandart className="IntegrationsList__card" title="ВДО-21" additionalText="Max"/>
 						</CardView>
 					</Layout>
-					<Layout orientation="vertical" gap="30px">
+					<Layout orientation="vertical" gap="var(--gap-header-and-content2)">
 						<Text variant="header" color="gray">Домашнее задание</Text>
-						<CardView orientation="vertical" gap="30px">
+						<CardView orientation="vertical" gap="var(--gap-header-and-content3)">
 							<CardStandart className="IntegrationsList__card" title="ВДО-21" additionalText="Telegram"/>
 						
 						</CardView>
 					</Layout>
-					<Layout orientation="vertical" gap="30px">
+					<Layout orientation="vertical" gap="var(--gap-header-and-content2)">
 						<Text className= "IntegrationsList__timetable" variant="header" color="gray"  onClick={handleTimetableClick}>Расписание</Text>
-						<CardView orientation="vertical" gap="30px">
+						<CardView orientation="vertical" gap="var(--gap-header-and-content3)">
 							<CardStandart className="IntegrationsList__card" title="Ручное" additionalText="Без сервиса"/>
 						</CardView>
 					</Layout>

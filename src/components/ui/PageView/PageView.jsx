@@ -42,8 +42,6 @@ export const Dots = ({
                     }`}
                     onClick={() => setCurrentPage(index)}
                     aria-label={`Перейти к странице ${index + 1}`}
-                    width={size === "small" ? 6 : size === "large" ? 12 : 8}
-                    height={size === "small" ? 6 : size === "large" ? 12 : 8}
                     radius="50%"
                     padding="0px"
                     active={currentPage === index}

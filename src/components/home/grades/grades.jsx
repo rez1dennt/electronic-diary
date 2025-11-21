@@ -11,9 +11,9 @@ const grades = () => {
 	return (
 	
 
-		<ContentView orientation="vertical" gap="20px">
-			<Layout gap="10px">
-				<Text variant="display" noContentView="true" dimmed="true">Оценки за</Text>
+		<ContentView orientation="vertical" gap="var(--gap-header-and-content)">
+			<Layout gap="10px" className="text__nowrap">
+				<Text variant="display" noContentView="true" dimmed="true" сд >Оценки за</Text>
 				<Input variant="display" noContentView="true">Сегодня</Input>
 			</Layout>
 

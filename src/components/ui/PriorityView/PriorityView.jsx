@@ -17,12 +17,11 @@ export const PriorityBase = ({
     return (
         <Layout
             orientation="vertical"
-            gap="30px"
             className={`priorityBase ${className}`}
             {...props}
         >
-            <Layout orientation="vertical" gap="5px">
-                <Text variant="header">
+            <Layout orientation="vertical">
+                <Text variant="header" dimmed="true">
                     {tip}
                 </Text>
 
@@ -42,8 +41,7 @@ export const PriorityView = (props) => {
         children,
         priorityItems = [],
         // Вытаскиваем пропсы для Layout которые могут переопределяться
-        orientation = "vertical",
-        gap = "40px", 
+        orientation = "vertical", 
         theme = "dark",
         ...layoutProps // остальные пропсы для Layout
     } = props;
@@ -60,7 +58,6 @@ export const PriorityView = (props) => {
         <ContentView>
             <Layout
                 orientation={orientation}
-                gap={gap}
                 className={`priorityView priorityView__${currentColor} ${className}`}
                 theme={theme}
                 {...layoutProps}>
