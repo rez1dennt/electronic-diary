@@ -27,14 +27,14 @@ export const AdminPanelNavNew = () => {
 	const {openContextMenu} = useContextMenu();
 	
 	const toggleAdmin = useCallback((studentId) => {
-		console.log("Toggle admin for:", studentId);
+		
 		setStudents(prev => prev.map(student =>
 			student.id === studentId ? {...student, isAdmin: !student.isAdmin} : student
 		));
 	}, []);
 	
 	const deleteStudent = useCallback((studentId) => {
-		console.log("Delete student:", studentId);
+		
 		setStudents(prev => prev.filter(student => student.id !== studentId));
 	}, []);
 	
@@ -73,41 +73,40 @@ export const AdminPanelNavNew = () => {
 		e.preventDefault();
 		e.stopPropagation(); // ОСТАНАВЛИВАЕМ ВСПЛЫТИЕ!
 		
-		console.log("Student context menu:", student.name);
 		
 		const menuItems = [
 			{
-				label: "Настрйока",
+				label: "Настройка",
 				onClick: () => {
-					console.log("Menu click - toggle admin:", student.id);
+				
+				
+				}
+			},
+			{
+				label: student.isAdmin ? 'Студент' : 'Администратор',
+				onClick: () => {
+					
 					toggleAdmin(student.id);
 				}
 			},
 			{
-				label: student.isAdmin ? 'Студент' : 'Администатор',
+				label: "Отсутствие",
 				onClick: () => {
-					console.log("Menu click - toggle admin:", student.id);
-					toggleAdmin(student.id);
-				}
-			},
-			{
-				label: "Отсуствие",
-				onClick: () => {
-					console.log("Menu click - toggle admin:", student.id);
-					toggleAdmin(student.id);
+				
+				
 				},
 				children: [
 					{
 						label: "Болеет",
 						onClick: () => {
-							console.log("Menu click - toggle admin:", student.id);
+						
 						},
 						color: "blue"
 					},
 					{
 						label: "По документу",
 						onClick: () => {
-							console.log("Menu click - toggle admin:", student.id);
+						
 						},
 						color: "purple"
 					}
@@ -116,7 +115,7 @@ export const AdminPanelNavNew = () => {
 			{
 				label: "Удалить",
 				onClick: () => {
-					console.log("Menu click - delete:", student.id);
+					
 					deleteStudent(student.id);
 				},
 				color: "red"
@@ -149,11 +148,11 @@ export const AdminPanelNavNew = () => {
 		<ContentView>
 			
 			
-			<Layout orientation="vertical" >
+			<Layout orientation="vertical">
 				
 				
-				<Layout space_between marginBottom="60px" className="AdminPanel__Nav" >
-					<Layout gap="10px" className="AdminPanel__Nav__item" >
+				<Layout space_between marginBottom="60px" className="AdminPanel__Nav">
+					<Layout gap="10px" className="AdminPanel__Nav__item">
 						<Button
 							variant="glass"
 							onClick={startAddingStudent}
