@@ -6,12 +6,9 @@ import HomeFooter from "../components/home/HomeFooter/HomeFooter.jsx";
 import {HomeTimeTable} from "../components/home/HomeTimeTable/HomeTimeTable.jsx";
 import HomeWork from "../components/home/HomeWork/HomeWork.jsx";
 import Notifications from "../components/home/notifications/notifications.jsx";
-import ModalIntegration from "../components/ModalIntegration/ModalIntegration.jsx";
 import { Button } from "../components/ui/button/button.jsx";
 import { PriorityView } from "../components/ui/PriorityView/PriorityView.jsx";
 import { Layout } from "../components/ui/layout/layout.jsx";
-
-import { ContentView } from "../components/ui/ContentView/ContentView.jsx";
 import ModalAbsence from "../components/ModalAbsence/ModalAbsence.jsx";
 import { useState } from "react";
 

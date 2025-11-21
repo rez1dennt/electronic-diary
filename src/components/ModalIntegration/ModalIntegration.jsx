@@ -80,13 +80,14 @@ const ModalIntegration = ({
 								<Text variant="header" color="gray">Сообщения</Text>
 								<CardView orientation="vertical" gap="15px">
 							
-									<div onClick={handleFirstTelegramClick} >
+									
 										<CardStandart
 											style={{ cursor: 'pointer' }}
 											title="неумные"
 											additionalText="Telegram"
+											onClick={handleFirstTelegramClick}
 										/>
-									</div>
+									
 									{/* Остальные карточки без клика */}
 									<CardStandart
 										title="ВДО-21"

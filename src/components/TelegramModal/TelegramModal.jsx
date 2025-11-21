@@ -26,9 +26,7 @@ export const TelegramModal = ({
 		setReceiveMessages(!receiveMessages);
 	};
 	
-	const handlePollsFromChatChange = () => {
-		setPollsFromChat(!pollsFromChat);
-	};
+
 	
 	const handleSave = () => {
 		onClose?.();

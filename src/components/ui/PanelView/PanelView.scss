@@ -27,12 +27,7 @@
 	
 }
 
-@media(max-width: 900px) {
-	.panelView {
-        
-		width: calc(100vw - 2 * var(--padding-content-side))!important;
-	}
-}
+
 @media(max-width: 768px) {
     .panelView {
         padding: 25px;
