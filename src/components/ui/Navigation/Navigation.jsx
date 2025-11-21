@@ -3,256 +3,236 @@ import UIComponent from "../UIComponent/UIComponent";
 import {Button} from "../button/button";
 import {HomeIcon, LockIcon, SearchIcon, SettingsIcon} from "../icons/icons";
 import {Layout} from "../layout/layout";
-
-import React, {useState, useRef, useEffect, useMemo, useCallback} from 'react';
+import React, {useState, useRef, useEffect, useCallback, useMemo} from 'react';
 import {useLocation, useNavigate} from 'react-router-dom';
 
-// Хук для сохранения последних активных индексов
-const useLastActiveIndices = () => {
-	const [lastIndices, setLastIndices] = useState({0: 0, 1: 0});
-	
-	const updateLastIndex = useCallback((containerIndex, itemIndex) => {
-		setLastIndices(prev => ({
-			...prev,
-			[containerIndex]: itemIndex
-		}));
-	}, []);
-	
-	return [lastIndices, updateLastIndex];
+// Оптимизированный хук для управления состоянием
+const useNavigationState = () => {
+    const [lastIndices, setLastIndices] = useState({0: 0, 1: 0});
+    
+    const updateLastIndex = useCallback((containerIndex, itemIndex) => {
+        setLastIndices(prev => ({
+            ...prev,
+            [containerIndex]: itemIndex
+        }));
+    }, []);
+    
+    return useMemo(() => [lastIndices, updateLastIndex], [lastIndices, updateLastIndex]);
 };
 
-export const NavigationContainer = ({
-	                                    children,
-	                                    activeIndex: externalActiveIndex,
-	                                    onActiveIndexChange,
-	                                    isActive = false,
-	                                    lastActiveIndex: externalLastActiveIndex,
-	                                    className = "",
-	                                    ...props
-                                    }) => {
-	const [internalActiveIndex, setInternalActiveIndex] = useState(0);
-	const [internalLastActiveIndex, setInternalLastActiveIndex] = useState(0);
-	const [backgroundStyle, setBackgroundStyle] = useState({});
-	const containerRef = useRef(null);
-	const itemRefs = useRef([]);
-	
-	const activeIndex = externalActiveIndex !== undefined ? externalActiveIndex : internalActiveIndex;
-	const lastActiveIndex = externalLastActiveIndex !== undefined ? externalLastActiveIndex : internalLastActiveIndex;
-	
-	const handleIndexChange = (newIndex) => {
-		if (onActiveIndexChange) {
-			onActiveIndexChange(newIndex);
-		} else {
-			setInternalActiveIndex(newIndex);
-		}
-		setInternalLastActiveIndex(newIndex);
-	};
-	
-	useEffect(() => {
-		if (itemRefs.current[activeIndex] && containerRef.current) {
-			const activeItem = itemRefs.current[activeIndex];
-			const container = containerRef.current;
-			
-			const itemRect = activeItem.getBoundingClientRect();
-			const containerRect = container.getBoundingClientRect();
-			
-			const left = itemRect.left - containerRect.left;
-			const top = itemRect.top - containerRect.top;
-			
-			setBackgroundStyle({
-				width: `${itemRect.width}px`,
-				height: `${itemRect.height}px`,
-				transform: `translateX(${left}px) translateY(${top}px)`,
-				transition: 'all 0.3s ease'
-			});
-		}
-	}, [activeIndex]);
-	
-	const enhancedChildren = React.Children.map(children, (child, index) => {
-		if (!React.isValidElement(child)) {
-			return child;
-		}
-		
-		const existingClassName = child.props.className || '';
-		const activeClass = index === activeIndex ? 'active' : '';
-		const lastActiveClass = !isActive && index === lastActiveIndex ? 'last-active' : '';
-		
-		return React.cloneElement(child, {
-			className: `${existingClassName} ${activeClass} ${lastActiveClass}`.trim(),
-			onClick: (e) => {
-				child.props.onClick?.(e);
-				handleIndexChange(index);
-			},
-			isActive: index === activeIndex,
-			isLastActive: !isActive && index === lastActiveIndex,
-			index: index,
-			ref: (el) => {
-				itemRefs.current[index] = el;
-			}
-		});
-	});
-	
-	return (
-		<UIComponent
-			ref={containerRef}
-			className={`navigationContainer ${isActive ? 'active' : ''} ${className}`}
-			{...props}
-		>
-			<UIComponent
-				className="navigationContainer__background"
-				style={backgroundStyle}
-			/>
-			{enhancedChildren}
-		</UIComponent>
-	);
-};
+// В NavigationContainer добавим вычисление реальной ширины
+export const NavigationContainer = React.memo(({
+    children,
+    activeIndex: externalActiveIndex,
+    onActiveIndexChange,
+    isActive = false,
+    lastActiveIndex: externalLastActiveIndex,
+    className = "",
+    ...props
+}) => {
+    const [internalActiveIndex, setInternalActiveIndex] = useState(0);
+    const containerRef = useRef(null);
+    
+    const activeIndex = externalActiveIndex ?? internalActiveIndex;
+    const lastActiveIndex = externalLastActiveIndex ?? internalActiveIndex;
 
-export const NavigationItem = ({
-	                               title,
-	                               icon,
-	                               isActive = false,
-	                               isLastActive = false,
-	                               index,
-	                               onClick,
-	                               className = "",
-	                               ...props
-                               }) => {
-	const handleClick = (e) => {
-		onClick?.(e);
-	};
-	
-	return (
-		<Button
-			variant="transparent"
-			icon={icon}
-			className={`navigationItem ${className}`}
-			direction={{base: "column", md: "row"}}
-			gap={{base: "0px", md: "15px"}}
-			onClick={handleClick}
-			data-index={index}
-			{...props}>
-			{title}
-		</Button>
-	)
-}
+    const handleIndexChange = useCallback((newIndex) => {
+        if (onActiveIndexChange) {
+            onActiveIndexChange(newIndex);
+        } else {
+            setInternalActiveIndex(newIndex);
+        }
+    }, [onActiveIndexChange]);
 
-export const NavigationPanel = ({
-	                                children,
-	                                defaultActiveContainer = 0,
-	                                onActiveContainerChange,
-	                                className = "",
-	                                ...props
-                                }) => {
-	const [activeContainerIndex, setActiveContainerIndex] = useState(defaultActiveContainer);
-	
-	let containerIndex = 0;
-	const enhancedChildren = React.Children.map(children, (child) => {
-		if (!React.isValidElement(child)) {
-			return child;
-		}
-		
-		if (child.type === NavigationContainer || child.type?.name === 'NavigationContainer') {
-			const currentIndex = containerIndex;
-			const isContainerActive = currentIndex === activeContainerIndex;
-			
-			const enhancedChild = React.cloneElement(child, {
-				isActive: isContainerActive,
-				onClick: () => {
-					setActiveContainerIndex(currentIndex);
-					onActiveContainerChange?.(currentIndex);
-				}
-			});
-			
-			containerIndex++;
-			return enhancedChild;
-		}
-		
-		return child;
-	});
-	
-	return (
-		<Layout gap="10px" className={className} {...props}>
-			{enhancedChildren}
-		</Layout>
-	);
-};
+    // Вычисляем ширину фона на основе количества детей
+    const childrenCount = React.Children.count(children);
+    const backgroundWidth = childrenCount > 0 ? 100 / childrenCount : 50;
 
-export const Navigation = () => {
-	const location = useLocation();
-	const navigate = useNavigate();
-	const [lastActiveIndices, updateLastIndex] = useLastActiveIndices();
-	
-	// Определяем активные индексы для каждого контейнера
-	const container1ActiveIndex = useMemo(() => {
-		const paths = ['/', '/settings'];
-		const index = paths.findIndex(path => location.pathname === path);
-		return index >= 0 ? index : 0;
-	}, [location.pathname]);
-	
-	const container2ActiveIndex = useMemo(() => {
-		const paths = ['/AdminPanel', '/PersonalAccount'];
-		const index = paths.findIndex(path => location.pathname === path);
-		return index >= 0 ? index : 0;
-	}, [location.pathname]);
-	
-	// Обновляем lastActiveIndices отдельным эффектом
-	useEffect(() => {
-		const paths1 = ['/', '/settings'];
-		const index1 = paths1.findIndex(path => location.pathname === path);
-		if (index1 >= 0) {
-			updateLastIndex(0, index1);
-		}
-		
-		const paths2 = ['/AdminPanel', '/PersonalAccount'];
-		const index2 = paths2.findIndex(path => location.pathname === path);
-		if (index2 >= 0) {
-			updateLastIndex(1, index2);
-		}
-	}, [location.pathname, updateLastIndex]);
-	
-	// Обработчики для навигации
-	const handleContainer1IndexChange = (index) => {
-		const paths = ['/', '/settings'];
-		if (paths[index] && paths[index] !== location.pathname) {
-			updateLastIndex(0, index);
-			navigate(paths[index]);
-		}
-	};
-	
-	const handleContainer2IndexChange = (index) => {
-		const paths = ['/AdminPanel', '/PersonalAccount'];
-		if (paths[index] && paths[index] !== location.pathname) {
-			updateLastIndex(1, index);
-			navigate(paths[index]);
-		}
-	};
-	
-	
-	return (
-		<Layout space_between={false} gap="100px" className="navigation">
-			<NavigationPanel>
-				<NavigationContainer
-					activeIndex={container1ActiveIndex}
-					onActiveIndexChange={handleContainer1IndexChange}
-					lastActiveIndex={lastActiveIndices[0]}
-				>
-					<NavigationItem  title="Главная" icon={<HomeIcon/>}/>
-					<NavigationItem title="Настройки" icon={<SettingsIcon/>}/>
-				</NavigationContainer>
-				
-				<NavigationContainer
-					activeIndex={container2ActiveIndex}
-					onActiveIndexChange={handleContainer2IndexChange}
-					lastActiveIndex={lastActiveIndices[1]}
-				>
-					<NavigationItem  title="Админка" icon={<LockIcon/>}/>
-					<NavigationItem aria-labelledby="Account-label" title="Аккаунт" icon={<SettingsIcon/>}/>
-				</NavigationContainer>
-			</NavigationPanel>
-			
-			<NavigationContainer isActive={false} className="header__search">
-				<NavigationItem aria-label="Поиск" title="Поиск" icon={<SearchIcon/>}/>
-			</NavigationContainer>
-		</Layout>
-	);
-};
+    const enhancedChildren = useMemo(() => {
+        return React.Children.map(children, (child, index) => {
+            if (!React.isValidElement(child)) return child;
+            
+            const isItemActive = index === activeIndex;
+            const isItemLastActive = index === lastActiveIndex;
+            
+            return React.cloneElement(child, {
+                className: `${child.props.className || ''} ${isItemActive ? 'active' : ''} ${isItemLastActive ? 'last-active' : ''}`.trim(),
+                onClick: (e) => {
+                    child.props.onClick?.(e);
+                    if (!isItemActive) {
+                        handleIndexChange(index);
+                    }
+                },
+                isActive: isItemActive,
+                isLastActive: isItemLastActive,
+            });
+        });
+    }, [children, activeIndex, lastActiveIndex, handleIndexChange]);
+
+    return (
+        <UIComponent
+            ref={containerRef}
+            className={`navigationContainer ${isActive ? 'active' : ''} ${className}`}
+            style={{
+                '--bg-width': `${backgroundWidth}%`,
+                '--bg-translate': `${activeIndex * 100}%`
+            }}
+            {...props}
+        >
+            <UIComponent className="navigationContainer__background" />
+            {enhancedChildren}
+        </UIComponent>
+    );
+});
+
+// Оптимизированный NavigationItem
+export const NavigationItem = React.memo(({
+    title,
+    icon,
+    isActive = false,
+    isLastActive = false,
+    onClick,
+    className = "",
+    ...props
+}) => {
+    const handleClick = useCallback((e) => {
+        onClick?.(e);
+    }, [onClick]);
+
+    return (
+        <Button
+            variant="transparent"
+            icon={icon}
+            className={`navigationItem ${className}`}
+            direction={{base: "column", md: "row"}}
+            gap={{base: "4px", md: "12px"}}
+            onClick={handleClick}
+            {...props}
+        >
+            {title}
+        </Button>
+    )
+});
+
+// Оптимизированный NavigationPanel
+export const NavigationPanel = React.memo(({
+    children,
+    defaultActiveContainer = 0,
+    onActiveContainerChange,
+    className = "",
+    ...props
+}) => {
+    const [activeContainerIndex, setActiveContainerIndex] = useState(defaultActiveContainer);
+    
+    const enhancedChildren = useMemo(() => {
+        let containerIndex = 0;
+        return React.Children.map(children, (child) => {
+            if (!React.isValidElement(child)) return child;
+            
+            if (child.type === NavigationContainer) {
+                const currentIndex = containerIndex;
+                const isContainerActive = currentIndex === activeContainerIndex;
+                
+                const enhancedChild = React.cloneElement(child, {
+                    isActive: isContainerActive,
+                    onClick: () => {
+                        if (currentIndex !== activeContainerIndex) {
+                            setActiveContainerIndex(currentIndex);
+                            onActiveContainerChange?.(currentIndex);
+                        }
+                    }
+                });
+                
+                containerIndex++;
+                return enhancedChild;
+            }
+            
+            return child;
+        });
+    }, [children, activeContainerIndex, onActiveContainerChange]);
+
+    return (
+        <Layout gap="10px" className={className} {...props}>
+            {enhancedChildren}
+        </Layout>
+    );
+});
+
+// Главный компонент Navigation
+export const Navigation = React.memo(() => {
+    const location = useLocation();
+    const navigate = useNavigate();
+    const [lastActiveIndices, updateLastIndex] = useNavigationState();
+    
+    // Оптимизированные вычисления активных индексов
+    const [container1ActiveIndex, container2ActiveIndex] = useMemo(() => {
+        const paths1 = ['/', '/settings'];
+        const paths2 = ['/AdminPanel', '/PersonalAccount'];
+        
+        return [
+            paths1.findIndex(path => location.pathname === path) || 0,
+            paths2.findIndex(path => location.pathname === path) || 0
+        ];
+    }, [location.pathname]);
+
+    // Оптимизированный эффект для обновления последних активных индексов
+    useEffect(() => {
+        const paths1 = ['/', '/settings'];
+        const paths2 = ['/AdminPanel', '/PersonalAccount'];
+        
+        const index1 = paths1.findIndex(path => location.pathname === path);
+        const index2 = paths2.findIndex(path => location.pathname === path);
+        
+        if (index1 >= 0) updateLastIndex(0, index1);
+        if (index2 >= 0) updateLastIndex(1, index2);
+    }, [location.pathname, updateLastIndex]);
+    
+    // Оптимизированные обработчики навигации
+    const handleContainer1IndexChange = useCallback((index) => {
+        const paths = ['/', '/settings'];
+        if (paths[index] && paths[index] !== location.pathname) {
+            navigate(paths[index]);
+        }
+    }, [location.pathname, navigate]);
+    
+    const handleContainer2IndexChange = useCallback((index) => {
+        const paths = ['/AdminPanel', '/PersonalAccount'];
+        if (paths[index] && paths[index] !== location.pathname) {
+            navigate(paths[index]);
+        }
+    }, [location.pathname, navigate]);
+    
+    return (
+        <Layout space_between={false} className="navigation">
+            <NavigationPanel>
+                <NavigationContainer
+                    activeIndex={container1ActiveIndex}
+                    onActiveIndexChange={handleContainer1IndexChange}
+                    lastActiveIndex={lastActiveIndices[0]}
+                >
+                    <NavigationItem title="Главная" icon={<HomeIcon/>}/>
+                    <NavigationItem title="Настройки" icon={<SettingsIcon/>}/>
+                </NavigationContainer>
+                
+                <NavigationContainer
+                    activeIndex={container2ActiveIndex}
+                    onActiveIndexChange={handleContainer2IndexChange}
+                    lastActiveIndex={lastActiveIndices[1]}
+                >
+                    <NavigationItem title="Админка" icon={<LockIcon/>}/>
+                    <NavigationItem aria-label="Аккаунт" title="Аккаунт" icon={<SettingsIcon/>}/>
+                </NavigationContainer>
+            </NavigationPanel>
+            
+            {/* ФИКС: кнопка поиска всегда неактивная и круглая */}
+            <NavigationContainer 
+                isActive={false} 
+                className="header__search"
+                activeIndex={0}
+                lastActiveIndex={0}
+            >
+                <NavigationItem aria-label="Поиск" title="Поиск" icon={<SearchIcon/>}/>
+            </NavigationContainer>
+        </Layout>
+    );
+});

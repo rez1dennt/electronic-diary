@@ -56,6 +56,26 @@
 	}
 }
 
+@mixin button-floating-modal {
+	@media (max-width: 476px) {
+		padding: 12px;
+
+		&:has(.button__icon) {
+			.text {
+				display: none !important;
+			}
+
+			.button__icon {
+				scale: 0.9;
+			}
+		}
+
+		&.button__navigation {
+			border: transparent 1px solid !important;
+		}
+	}
+}
+
 @mixin button-light-primary {
 	color: $white;
 	background: $black;
@@ -353,24 +373,52 @@
 
 // NAVIGATION
 
+// Миксины
 @mixin navigationItem-base {
-	min-width: 60px;
-	min-height: 60px;
+    min-width: 60px;
+    min-height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    cursor: pointer;
+    position: relative;
+
+	&:active {
+		transform: scale(0.92) !important;
+		transition: transform 0.1s cubic-bezier(0.3, 0, 0.8, 1) !important;
+	}
+	
+	// Анимация после отпускания (подпрыгивание)
+	&.button-release {
+		animation: buttonRelease 0.5s cubic-bezier(0.2, 0.8, 0.4, 1.2);
+	}
+	
+	// Ховер эффект
+	&:hover:not(:active) {
+		transform: translateY(-1px) scale(1.02);
+	}
 }
 
 @mixin navigationItem-enabled {
-	display: flex;
-	padding: 10px 30px;
+    display: flex;
+    padding: 10px 24px;
+    align-items: center;
+    gap: 12px;
 }
 
 @mixin navigationItem-disabled {
-	display: flex;
-	padding: 10px;
-	
-	.text {
-		visibility: hidden;
-		width: 0 !important;
-	}
+    display: flex;
+    padding: 10px;
+    align-items: center;
+    justify-content: center;
+    
+    .text {
+        opacity: 0;
+        width: 0;
+        height: 0;
+        overflow: hidden;
+    }
 }
 
 // PRIORITY_VIEW
@@ -385,6 +433,7 @@
 	overflow: hidden;
 	justify-content: flex-end;
 	align-items: center;
+	gap: 40px;
 	
 	.paged-view__pages,
 	.paged-view__dots {
@@ -394,6 +443,10 @@
 	
 	&[data-theme="dark"] {
 		color: $white;
+	}
+
+	.priorityBase {
+		gap: 30px;
 	}
 }
 

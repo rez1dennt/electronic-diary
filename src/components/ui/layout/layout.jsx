@@ -12,26 +12,26 @@ export const Layout = ({
 }) => {
     const layoutRef = useRef(null);
 
-    // Хук для горизонтального скролла колесиком мыши
-    useEffect(() => {
-        if (!scroll || orientation !== "horizontal") return;
+    // // Хук для горизонтального скролла колесиком мыши
+    // useEffect(() => {
+    //     if (!scroll || orientation !== "horizontal") return;
 
-        const element = layoutRef.current;
-        if (!element) return;
+    //     const element = layoutRef.current;
+    //     if (!element) return;
 
-        const handleWheel = (e) => {
-            if (e.deltaY !== 0) {
-                e.preventDefault();
-                element.scrollLeft += e.deltaY;
-            }
-        };
+    //     const handleWheel = (e) => {
+    //         if (e.deltaY !== 0) {
+    //             e.preventDefault();
+    //             element.scrollLeft += e.deltaY;
+    //         }
+    //     };
 
-        element.addEventListener('wheel', handleWheel, { passive: false });
+    //     element.addEventListener('wheel', handleWheel, { passive: false });
         
-        return () => {
-            element.removeEventListener('wheel', handleWheel);
-        };
-    }, [scroll, orientation]);
+    //     return () => {
+    //         element.removeEventListener('wheel', handleWheel);
+    //     };
+    // }, [scroll, orientation]);
 
     return (
         <UIComponent

@@ -1,32 +1,16 @@
-@import "/src/styles/variables";
+@use "/src/styles/variables" as *;
 
-.HomeFooter {
-	margin-bottom: 10px;
-&__text {
-	display: flex;
-	align-items: center;
-	flex-direction: column;
-}
-	
-	&__button {
-		border: 1px solid #ededed;
-		border-radius: 20px;
-		padding: 20px;
-		min-width: 380px;
-		font-weight: 400;
-		font-size: 20px;
-		text-align: center;
-		color: $black;
-		margin-bottom: 20px;
-		cursor: pointer;
-	}
-	
-	&__sub__title {
-	
-		font-weight: 400;
-		font-size: 20px;
-		text-align: center;
-		color: $gray;
-	}
+.homefooter__layout {
 
+    @media (max-width:476px) {
+        align-items: center;
+        .button {
+            width: 100%
+        }
+
+        > .text {
+            width: 70%;
+            text-align: center !important;
+        }
+    }
 }

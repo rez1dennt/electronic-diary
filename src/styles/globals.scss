@@ -60,6 +60,11 @@
     --min-width-card-wide: 280px;
     --min-height-card: 330px;
     --min-height-card-double: 260px;
+
+    --gap-content-panel: 150px;
+    --gap-header-and-content: 30px;
+    --gap-header-and-content2: 15px;
+    --gap-header-and-content3: 10px;
 }
 
 @media (max-width: 768px) {
@@ -71,6 +76,8 @@
         --min-width-card-wide: 220px;
         --min-height-card: 275px;
         --min-height-card-double: 200px;
+
+        --gap-content-panel: 160px;
 	}
 }
 

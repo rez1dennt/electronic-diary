@@ -38,11 +38,37 @@
     }
 }
 
-@media (max-width: 440px) {
+@media (max-width: 476px) {
     .priorityView {
         min-height: 70vh;
 
         border-bottom-left-radius: 40px;
         border-bottom-right-radius: 40px;
+
+        gap: var(--padding-content-side);
+
+        .priorityBase {
+            gap: 16px;
+
+            .button .text__title {
+                font-size: clamp(18px, 3.5vw, 20px);
+            }
+        }
+
+        .paged-view__dots {
+            .paged-view__dot__large {
+                
+            }
+        }
+
+
     }
+
+
+}
+
+@media (max-width: 400px) {
+    .priorityBase .button .text__title {
+            font-size: clamp(16px, 3.5vw, 20px) !important; 
+        }
 }

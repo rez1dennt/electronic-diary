@@ -41,6 +41,8 @@ const ModalAbsence = ({
 							onClick={handleCancel}
 							borderRadiusVariant="capsule"
 							variant="border"
+							isFloating__modal="true"
+							isNavigation__modal="true"
 							icon={<CrossIcon />}
 						>
 							Отмена
@@ -49,6 +51,8 @@ const ModalAbsence = ({
 						<Button
 							borderRadiusVariant="capsule"
 							variant="border"
+							isFloating__modal="true"
+							disabled="true"
 							icon={<CheckIcon />}
 						>
 							Сохранить
