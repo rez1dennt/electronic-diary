@@ -64,7 +64,7 @@ const ModalAbsence = ({
 						className="modalAbsence__pageCards"
 						select="single"
 						onSelectChange={handleSelectChange}
-						scroll="true"
+						
 					>
 					
 						<CardStandart
