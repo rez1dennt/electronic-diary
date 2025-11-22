@@ -6,7 +6,7 @@
 		opacity: 0;
 		transform: scale(0.95) translateY(-8px);
 	}
-
+	
 	100% {
 		opacity: 1;
 		transform: scale(1) translateY(0);
@@ -18,21 +18,19 @@
 		opacity: 0;
 		transform: scale(0.98);
 	}
-
+	
 	100% {
 		opacity: 1;
 		transform: scale(1);
 	}
 }
 
-
-
 @keyframes submenuSlideIn {
 	0% {
 		opacity: 0;
 		transform: translateX(-10px);
 	}
-
+	
 	100% {
 		opacity: 1;
 		transform: translateX(0);
@@ -44,7 +42,7 @@
 		opacity: 0;
 		transform: translateX(10px);
 	}
-
+	
 	100% {
 		opacity: 1;
 		transform: translateX(0);
@@ -53,7 +51,7 @@
 
 .contextMenu {
 	animation: contextMenuSlideInSubtle 0.15s ease-out;
-
+	
 	position: fixed;
 	border-radius: $border-radius-contextMenu;
 	background: var(--background-contextMenu);
@@ -63,52 +61,192 @@
 	gap: $gap-contextMenu;
 	box-shadow: 0 15px 40px 0 rgba(0, 0, 0, 0.1);
 	transition: all 0.25s ease;
-
+	
 	[data-theme="light"] & {
 		border: transparent 1px solid;
 	}
-
+	
 	[data-theme="dark"] & {
 		border: $border-button-dark-glass 1px solid;
 	}
-
-	// === Цвет фона при hover (для всех меню) ===
-	&.hover-color-green {
-		background-color: $mutedGreen;
+	
+	// === РЕЖИМ ТОЛЬКО ТЕКСТА ===
+	&.text-only {
+		// Фон никогда не меняется в этом режиме
+		background: var(--background-contextMenu) !important;
+		
+		[data-theme="light"] & {
+			border: transparent 1px solid !important;
+		}
+		
+		[data-theme="dark"] & {
+			border: $border-button-dark-glass 1px solid !important;
+		}
+		
+		.contextMenu__item {
+			// Убираем изменение фона у элементов
+			&:hover {
+				background-color: transparent !important;
+			}
+			
+			// Неактивные элементы (кроме hovered)
+			&.faded:not(:hover) {
+				opacity: 0.5;
+			}
+			
+			// Активный элемент при наведении - полная непрозрачность
+			&:hover {
+				opacity: 1;
+			}
+		}
+		
+		// Отключаем все глобальные изменения цвета для text-only режима
+		&:has(> .contextMenu__item:hover) {
+			background: var(--background-contextMenu) !important;
+			
+			[data-theme="light"] & {
+				border: transparent 1px solid !important;
+			}
+			
+			[data-theme="dark"] & {
+				border: $border-button-dark-glass 1px solid !important;
+			}
+		}
 	}
-
-	&.hover-color-red {
-		background-color: $mutedRed;
+	
+	// === СТАНДАРТНЫЙ РЕЖИМ (с изменением фона) ===
+	&:not(.text-only) {
+		// === Цвет фона при hover (для всех меню) ===
+		&.hover-color-green {
+			background-color: $mutedGreen;
+			border: transparent 1px solid;
+		}
+		
+		&.hover-color-red {
+			background-color: $mutedRed;
+			border: transparent 1px solid;
+		}
+		
+		&.hover-color-blue {
+			background-color: $mutedBlue;
+			border: transparent 1px solid;
+		}
+		
+		&.hover-color-yellow {
+			background-color: $mutedYellow;
+			border: transparent 1px solid;
+		}
+		
+		&.hover-color-orange {
+			background-color: $mutedOrange;
+			border: transparent 1px solid;
+		}
+		
+		&.hover-color-purple {
+			background-color: $mutedPurple;
+			border: transparent 1px solid;
+		}
+		
+		&.hover-color-black {
+			background-color: lighten($black, 80%);
+			border: transparent 1px solid;
+		}
+		
+		// === Стили hover для КАЖДОГО меню независимо ===
+		&:has(> .contextMenu__item.color-red:hover) {
+			background-color: $mutedRed;
+			border: transparent 1px solid;
+			
+			// Меняем цвет ВСЕХ элементов на красный
+			>.contextMenu__item,
+			>.contextMenu__item .contextMenu__arrow,
+			>.contextMenu__item .contextMenu__item_icon {
+				color: $red;
+			}
+		}
+		
+		&:has(> .contextMenu__item.color-green:hover) {
+			background-color: $mutedGreen;
+			border: transparent 1px solid;
+			
+			// Меняем цвет ВСЕХ элементов на зеленый
+			>.contextMenu__item,
+			>.contextMenu__item .contextMenu__arrow,
+			>.contextMenu__item .contextMenu__item_icon {
+				color: $green;
+			}
+		}
+		
+		&:has(> .contextMenu__item.color-blue:hover) {
+			background-color: $mutedBlue;
+			border: transparent 1px solid;
+			
+			// Меняем цвет ВСЕХ элементов на синий
+			>.contextMenu__item,
+			>.contextMenu__item .contextMenu__arrow,
+			>.contextMenu__item .contextMenu__item_icon {
+				color: $blue;
+			}
+		}
+		
+		&:has(> .contextMenu__item.color-yellow:hover) {
+			background-color: $mutedYellow;
+			border: transparent 1px solid;
+			
+			// Меняем цвет ВСЕХ элементов на желтый
+			>.contextMenu__item,
+			>.contextMenu__item .contextMenu__arrow,
+			>.contextMenu__item .contextMenu__item_icon {
+				color: $yellow;
+			}
+		}
+		
+		&:has(> .contextMenu__item.color-orange:hover) {
+			background-color: $mutedOrange;
+			border: transparent 1px solid;
+			
+			// Меняем цвет ВСЕХ элементов на оранжевый
+			>.contextMenu__item,
+			>.contextMenu__item .contextMenu__arrow,
+			>.contextMenu__item .contextMenu__item_icon {
+				color: $orange;
+			}
+		}
+		
+		&:has(> .contextMenu__item.color-purple:hover) {
+			background-color: $mutedPurple;
+			border: transparent 1px solid;
+			
+			// Меняем цвет ВСЕХ элементов на фиолетовый
+			>.contextMenu__item,
+			>.contextMenu__item .contextMenu__arrow,
+			>.contextMenu__item .contextMenu__item_icon {
+				color: $purple;
+			}
+		}
+		
+		&:has(> .contextMenu__item.color-black:hover) {
+			background-color: lighten($black, 80%);
+			border: transparent 1px solid;
+			
+			// Меняем цвет ВСЕХ элементов на черный
+			>.contextMenu__item,
+			>.contextMenu__item .contextMenu__arrow,
+			>.contextMenu__item .contextMenu__item_icon {
+				color: $black;
+			}
+		}
 	}
-
-	&.hover-color-blue {
-		background-color: $mutedBlue;
-	}
-
-	&.hover-color-yellow {
-		background-color: $mutedYellow;
-	}
-
-	&.hover-color-orange {
-		background-color: $mutedOrange;
-	}
-
-	&.hover-color-purple {
-		background-color: $mutedPurple;
-	}
-
-	&.hover-color-black {
-		background-color: lighten($black, 80%);
-	}
-
-	// === Элементы ===
+	
+	// === ОБЩИЕ СТИЛИ ДЛЯ ВСЕХ РЕЖИМОВ ===
 	&__item {
 		cursor: pointer;
 		opacity: 1;
 		transition: all 0.2s ease;
 		position: relative;
 		align-items: center;
-
+		border-radius: 4px;
+		
 		&::before {
 			content: '';
 			position: absolute;
@@ -118,62 +256,61 @@
 			right: -8px;
 			z-index: -1;
 		}
-
+		
 		// Цвета элементов по умолчанию (всегда цветные)
 		&.color-green {
 			color: $green;
 		}
-
+		
 		&.color-red {
 			color: $red;
 		}
-
+		
 		&.color-blue {
 			color: $blue;
 		}
-
+		
 		&.color-yellow {
 			color: $yellow;
 		}
-
+		
 		&.color-orange {
 			color: $orange;
 		}
-
+		
 		&.color-purple {
 			color: $purple;
 		}
-
+		
 		&.color-black {
 			color: $black;
 		}
-
+		
 		&.disabled {
 			opacity: 0.4;
 			cursor: default;
 			pointer-events: none;
 		}
-
-		&.faded {
-			opacity: 0.2;
-		}
-
+		
+		// В стандартном режиме faded работает через глобальные стили выше
+		// В text-only режиме faded управляется отдельно
+		
 		&_label {
 			align-items: center;
+			transition: color 0.2s ease;
 		}
-
+		
 		&_icon {
 			justify-content: center;
 			width: 14px;
 			height: 14px;
-
+			
 			* {
 				color: inherit;
 			}
 		}
 	}
 	
-
 	&__arrow {
 		rotate: -90deg;
 		width: 14px;
@@ -181,160 +318,73 @@
 		transition: color 0.2s ease;
 		color: inherit;
 	}
-
+	
 	&__submenu {
 		position: absolute;
 		top: 0;
 		margin-left: 4px;
 		left: 100%;
 		border-top-left-radius: $border-radius-contextMenu-active-corner;
-
+		
 		animation: submenuSlideIn 0.15s ease-out;
-
+		
 		[data-submenu-position="left"] & {
 			left: auto;
 			right: 100%;
 			margin-left: 0;
 			margin-right: 4px;
 			border-top-right-radius: $border-radius-contextMenu-active-corner;
-
+			
 			animation: submenuSlideInLeft 0.15s ease-out;
 		}
 	}
-
-	// === Сбрасываем только когда нет hover ===
-	&:not(:has(> .contextMenu__item:hover)) {
+	
+	// === Сбрасываем только когда нет hover (только для стандартного режима) ===
+	&:not(.text-only):not(:has(> .contextMenu__item:hover)) {
 		background: var(--background-contextMenu);
 		border: transparent 1px solid;
 		[data-theme="dark"] & {
 			border: $border-button-dark-glass 1px solid;
 		}
-
+		
 		// Возвращаем исходные цвета элементов
 		>.contextMenu__item {
 			&.color-green {
 				color: $green;
 			}
-
+			
 			&.color-red {
 				color: $red;
 			}
-
+			
 			&.color-blue {
 				color: $blue;
 			}
-
+			
 			&.color-yellow {
 				color: $yellow;
 			}
-
+			
 			&.color-orange {
 				color: $orange;
 			}
-
+			
 			&.color-purple {
 				color: $purple;
 			}
-
+			
 			&.color-black {
 				color: $black;
 			}
 		}
-
+		
 		>.contextMenu__item .contextMenu__arrow,
 		>.contextMenu__item .contextMenu__item_icon {
 			color: inherit;
 		}
 	}
-
-	// === Стили hover для КАЖДОГО меню независимо ===
-	&:has(> .contextMenu__item.color-red:hover) {
-		background-color: $mutedRed;
-		border: transparent 1px solid;
-
-		// Меняем цвет ВСЕХ элементов на красный
-		>.contextMenu__item,
-		>.contextMenu__item .contextMenu__arrow,
-		>.contextMenu__item .contextMenu__item_icon {
-			color: $red;
-		}
-	}
-
-	&:has(> .contextMenu__item.color-green:hover) {
-		background-color: $mutedGreen;
-		border: transparent 1px solid;
-
-		// Меняем цвет ВСЕХ элементов на зеленый
-		>.contextMenu__item,
-		>.contextMenu__item .contextMenu__arrow,
-		>.contextMenu__item .contextMenu__item_icon {
-			color: $green;
-		}
-	}
-
-	&:has(> .contextMenu__item.color-blue:hover) {
-		background-color: $mutedBlue;
-		border: transparent 1px solid;
-
-		// Меняем цвет ВСЕХ элементов на синий
-		>.contextMenu__item,
-		>.contextMenu__item .contextMenu__arrow,
-		>.contextMenu__item .contextMenu__item_icon {
-			color: $blue;
-		}
-	}
-
-	&:has(> .contextMenu__item.color-yellow:hover) {
-		background-color: $mutedYellow;
-		border: transparent 1px solid;
-
-		// Меняем цвет ВСЕХ элементов на желтый
-		>.contextMenu__item,
-		>.contextMenu__item .contextMenu__arrow,
-		>.contextMenu__item .contextMenu__item_icon {
-			color: $yellow;
-		}
-	}
-
-	&:has(> .contextMenu__item.color-orange:hover) {
-		background-color: $mutedOrange;
-		border: transparent 1px solid;
-
-		// Меняем цвет ВСЕХ элементов на оранжевый
-		>.contextMenu__item,
-		>.contextMenu__item .contextMenu__arrow,
-		>.contextMenu__item .contextMenu__item_icon {
-			color: $orange;
-		}
-	}
-
-	&:has(> .contextMenu__item.color-purple:hover) {
-		background-color: $mutedPurple;
-		border: transparent 1px solid;
-
-		// Меняем цвет ВСЕХ элементов на фиолетовый
-		>.contextMenu__item,
-		>.contextMenu__item .contextMenu__arrow,
-		>.contextMenu__item .contextMenu__item_icon {
-			color: $purple;
-		}
-	}
-
-	&:has(> .contextMenu__item.color-black:hover) {
-		background-color: lighten($black, 80%);
-		border: transparent 1px solid;
-
-		// Меняем цвет ВСЕХ элементов на черный
-		>.contextMenu__item,
-		>.contextMenu__item .contextMenu__arrow,
-		>.contextMenu__item .contextMenu__item_icon {
-			color: $black;
-		}
-	}
-	
 	
 	&.layout {
 		width: auto;
 	}
-	
 }

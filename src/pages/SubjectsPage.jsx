@@ -6,11 +6,13 @@ import { ContentView } from "../components/ui/ContentView/ContentView.jsx";
 import { HamburgerIcon, SelectIcon } from "../components/ui/icons/icons.jsx";
 import { Layout } from "../components/ui/layout/layout.jsx";
 import { Text } from "../components/ui/text/text.jsx";
-import "../components/ListSubjects/SubjectsPage.scss"
+import "../components/ListSubjects/SubjectsPage.scss";
+import { useContextMenu } from "../components/ui/ContextMenu/ContextMenuProvider.jsx";
 
 const SubjectsPage = () => {
 	const [selectedCards, setSelectedCards] = useState(new Set());
 	const [isSelectMode, setIsSelectMode] = useState(false);
+	const { openContextMenu } = useContextMenu();
 	
 	// Данные карточек
 	const cardsData = [
@@ -22,6 +24,82 @@ const SubjectsPage = () => {
 		{ id: 6, title: "Айсин Рамиль", additionalText: "1 п/г" },
 		{ id: 7, title: "Айсин Рамиль", additionalText: "1 п/г" },
 	];
+	
+	// Обработчик контекстного меню для карточки
+	const handleCardContextMenu = (e, card) => {
+		e.preventDefault();
+		e.stopPropagation();
+		
+		const menuItems = [
+			{
+				label: "Отметка",
+				children: [
+					{
+						label: "Отлично",
+						onClick: () => {
+						
+						},
+						color: "green"
+					},
+					{
+						label: "Хорошо",
+						onClick: () => {
+				
+						},
+						color: "yellow"
+					},
+					{
+						label: "Тройка",
+						onClick: () => {
+					
+						},
+						color: "orange"
+					},
+					{
+						label: "Плохо",
+						onClick: () => {
+					
+						},
+						color: "red"
+					}
+				]
+			},
+			{
+				label: "Отсутствие",
+				children: [
+					{
+						label: "Не был",
+						onClick: () => {
+			
+						},
+						color: "red"
+					},
+					{
+						label: "Болеет",
+						onClick: () => {
+					
+						},
+						color: "blue"
+					},
+					{
+						label: "По документу",
+						onClick: () => {
+						
+						},
+						color: "purple"
+					}
+				]
+			},
+			{
+				label: "Экзамен",
+				onClick: () => {
+	
+				}
+			}
+		];
+		
+		openContextMenu(e.clientX, e.clientY, menuItems, { textOnly: true });
+	};
 	
 	// Переключение выбора карточки
 	const toggleCardSelection = useCallback((cardId) => {
@@ -124,13 +202,16 @@ const SubjectsPage = () => {
 						active={selectedCards.has(card.id)}
 						toggle={shouldShowToggle}
 						onClick={() => toggleCardSelection(card.id)}
+						onContextMenu={(e) => handleCardContextMenu(e, card)}
 						colorScheme={selectedCards.has(card.id) ? "white" : "default"}
+					
+						style={{cursor: 'context-menu'}}
 					/>
 				))}
 			</CardView>
 			
-			<Layout className= "SubjectsPage__bottom" space_between={true}>
-				<Layout className= "SubjectsPage__button" gap="10px">
+			<Layout className="SubjectsPage__bottom" space_between={true}>
+				<Layout className="SubjectsPage__button" gap="10px">
 					<Button variant="transparent">
 						Помощник
 					</Button>
