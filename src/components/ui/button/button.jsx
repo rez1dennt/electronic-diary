@@ -3,21 +3,6 @@ import { Text } from "../text/text";
 import UIComponent from "../UIComponent/UIComponent";
 import "./button.scss";
 
-/*
-variant => 
-    primary
-    glass
-    transparent
-    border:
-        borderPage
-        borderBlur
-
-borderRadiusVariant => 
-    default
-    capsule
-*/
-
-
 export const Button = ({
     children,
     icon,
@@ -30,31 +15,38 @@ export const Button = ({
     variantText = "title",
     gap = "var(--gap-button-default)",
     active = false,
-    isFloating__modal = false,
-    isNavigation__modal = false,
-
-    borderRadiusVariant = "default",
-    
+    isFloating = false,
+    isNavigation = false,
+    borderRadius = "default",
     className = "",
     ...props
+
+    
 }) => {
     const themeContext = useTheme();
     const contextTheme = themeContext?.theme;
     const currentTheme = theme || contextTheme || "light";
 
+    const buttonClasses = [
+        "button",
+        `button--${variant}`,
+        `button--radius-${borderRadius}`,
+        active && "button--active",
+        isFloating && "button--floating",
+        isNavigation && "button--navigation",
+        className
+    ].filter(Boolean).join(" ");
+
     return (
         <UIComponent
-            as="button"               // ← вот здесь вместо обычного <button>
+            as="button"
             type={type}
             disabled={disabled}
             onClick={onClick}
-            className={`button button__${currentTheme}__${variant} button__border__${borderRadiusVariant} 
-            ${active ? "button__active" : ""} ${isFloating__modal ? "button__floating" : ""} ${isNavigation__modal ? "button__navigation" : ""} ${className}`}
-            style={{
-                ...props.style,
-            }}
-            color = {textColor ? `var(--color-${textColor})` : ""}
-            gap = {gap}
+            className={buttonClasses}
+            style={props.style}
+            color={textColor ? `var(--color-${textColor})` : ""}
+            gap={gap}
             direction="row"
             align="center"
             justify="center"

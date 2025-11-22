@@ -1,64 +1,60 @@
 @import "/src/styles/variables";
 @import "/src/styles/mixins";
 
-// styles
-
 .button {
-@include button-base();
+    @include button-base;
 
-&__floating {
-    @include button-floating-modal();
-}
+    // Варианты кнопок
+    &--primary {
+        @include button-variant(primary);
+    }
 
-& .icon { // наследование цвета для иконки от текста кнопки
-    color: inherit;
-}
+    &--transparent {
+        @include button-variant(transparent);
+    }
 
-&__light__primary {
-    @include button-light-primary();
-}
+    &--glass {
+        @include button-variant(glass);
+    }
 
-&__dark__primary {
-    @include button-dark-primary();
-}
+    &--border {
+        @include button-variant(border);
+    }
 
-&__light__transparent {
-    @include button-light-transparent();
-}
+    &--borderPage {
+        @include button-variant(borderPage);
+    }
 
-&__dark__transparent {
-    @include button-dark-transparent();
-}
+    &--borderBlur {
+        @include button-variant(borderBlur);
+    }
 
-&__light__glass {
-    @include button-light-glass();
-}
+    &--keyboard {
+        @include button-variant(keyboard);
+    }
 
-&__dark__glass {
-    @include button-dark-glass();
-}
+    // Скругления
+    &--radius-default {
+        @include button-border-radius(default);
+    }
 
-&__border__default {
-    border-radius: $border-radius-button;
-}
+    &--radius-capsule {
+        @include button-border-radius(capsule);
+    }
 
-&__border__capsule {
-    border-radius: 9999px;
-}
+    // Модификаторы
+    &--floating {
+        @include button-floating-modal;
+    }
 
-&__light__border,
-&__dark__border {
-    @include button-border();
-}
+    // Активное состояние
+    &--active {
+        border: transparent 1px solid !important;
+        @include button-active;
+    }
 
-&__light__borderPage,
-&__dark__borderPage {
-    @include button-border-page();
-}
-
-&__light__borderBlur,
-&__dark__borderBlur {
-    @include button-border-blur();
-}
-
+    // Наследование для иконок
+    & .icon {
+        color: inherit;
+    }
 }

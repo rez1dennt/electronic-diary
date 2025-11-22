@@ -20,7 +20,7 @@
             
             // Более заметный скроллбар для Windows
             &::-webkit-scrollbar {
-                height: 12px; // Делаем толще
+                height: 0px; // Делаем толще
             }
             
             &::-webkit-scrollbar-track {

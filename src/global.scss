@@ -26,7 +26,15 @@ body {
 			}
 
 			@media (max-width: 475px) {
-				padding-top: 80px !important;
+				&:not(.marginTop-is-default-padding) {
+					padding-top: 80px !important;
+				}
+			}
+		}
+		
+		> .marginTop-is-default-padding {
+			@media (max-width: 475px) {
+				padding-top: var(--padding-content-side) !important;
 			}
 		}
 	}

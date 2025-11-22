@@ -1,18 +1,32 @@
 @import "/src/styles/variables";
 @import "/src/styles/mixins";
 
-.menuContainer--level-0 {
+.menuContainer {
     display: flex;
-    gap: 20px;
     align-items: center;
+    gap: 4px;
     flex-shrink: 0;
-}
+    width: auto;
+    max-width: 1000px;
+    transition: max-width 0.5s ease-in-out;
+    overflow: visible;
+    
+    // Состояние закрытого контейнера
+    &.menuContainer--closing {
+        max-width: 10px;
+        .menuItem {
+            
+            &:not(:first-child) {
+                animation: slideOutToRight 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+            }
 
-.menuContainer:not(.menuContainer--level-0) {
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
-    margin-left: 10px;
+            &:nth-child(2) { animation-delay: 0.2s; }
+            &:nth-child(3) { animation-delay: 0.1s; }
+            &:nth-child(4) { animation-delay: 0.05s; }
+            &:nth-child(5) { animation-delay: 0s; }
+            &:nth-child(6) { animation-delay: 0s; }
+        }
+    }
 }
 
 .menuItem {
@@ -20,35 +34,154 @@
     align-items: center;
     flex-shrink: 0;
     
+    // Плавное появление/исчезновение самих элементов
+    transition: 
+        opacity 0.3s ease-in-out,
+        transform 0.3s ease-in-out;
+    
     &__button {
         white-space: nowrap;
         flex-shrink: 0;
+        padding: 15px 20px;
         
-        // УРОВЕНЬ 0: Всегда капсульные (999px)
-        .menuItem--level-0 & {
-            border-radius: 999px !important;
+        // Капсульная форма по умолчанию для одиночных кнопок
+        border-radius: 2em !important;
+        
+        // Основной элемент при открытии
+        .menuItem--open &[data-position="single"] {
+            border-radius: 2em 10px 10px 2em !important;
+            transform: scale(1.02);
         }
         
-        // УРОВЕНЬ 0 ОТКРЫТЫЙ: Слева капсула, справа 10px
-        .menuItem--level-0.menuItem--open & {
-            border-radius: 999px 10px 10px 999px !important;
+        &:active {
+            transform: scale(0.95);
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 2) !important;
+        }
+    }
+}
+
+// Стили для позиций кнопок внутри контейнера
+.menuContainer:not(.mainContainer),
+.menuContainer.mainContainer:has(.menuItem--open) {
+    // Первая кнопка в группе
+    .menuItem:first-child > .menuItem__button {
+        border-radius: 2em 10px 10px 2em !important;
+    }
+    
+    // Последняя кнопка в группе
+    .menuItem:last-child > .menuItem__button {
+        border-radius: 10px 2em 2em 10px !important;
+    }
+    
+    // Средние кнопки в группе
+    .menuItem:not(:first-child):not(:last-child) > .menuItem__button {
+        border-radius: 10px !important;
+    }
+}
+
+// СТИЛИ ДЛЯ ЭЛЕМЕНТОВ ВНУТРИ КОНТЕЙНЕРА - ПОВЫШАЕМ СПЕЦИФИЧНОСТЬ
+.menuContainer .menuItem__button {
+    // Базовый стиль для всех кнопок в контейнере
+    border-radius: 10px !important;
+    
+    // Первый элемент
+    &[data-position="first"] {
+        border-radius: 2em 10px 10px 2em !important;
+    }
+
+    
+    // Средние элементы
+    &[data-position="middle"] {
+        border-radius: 10px !important;
+    }
+    
+    // Одиночная кнопка
+    &[data-position="single"] {
+        border-radius: 2em !important;
+        
+        .menuItem--open & {
+            border-radius: 2em 10px 10px 2em !important;
+        }
+    }
+}
+
+// Анимации для появления правых элементов
+.menuContainer {
+    .menuItem {
+        &:not(:first-child) {
+            animation: slideInFromLeft 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
         }
         
-        // УРОВЕНЬ 1+: Зависит от позиции
-        .menuItem--level-1.menuItem--first & {
-            border-radius: 10px 0 0 10px !important;
-        }
-        
-        .menuItem--level-1.menuItem--middle & {
-            border-radius: 0 !important;
-        }
-        
-        .menuItem--level-1.menuItem--last & {
-            border-radius: 0 10px 10px 0 !important;
-        }
-        
-        .menuItem--level-1.menuItem--single & {
-            border-radius: 10px !important;
-        }
+        // Задержки для последовательного появления
+        &:nth-child(1) { animation-delay: 0.05s; }
+        &:nth-child(2) { animation-delay: 0.1s; }
+        &:nth-child(3) { animation-delay: 0.15s; }
+        &:nth-child(4) { animation-delay: 0.2s; }
+        &:nth-child(5) { animation-delay: 0.25s; }
+        &:nth-child(6) { animation-delay: 0.3s; }
+        &:nth-child(7) { animation-delay: 0.35s; }
+    }
+}
+
+// Ключевые кадры для анимаций
+@keyframes slideInFromLeft {
+    0% {
+        opacity: 0;
+        transform: translateX(-30px) scale(0.7);
+    }
+    50% {
+        opacity: 0.7;
+        transform: translateX(5px) scale(1.02);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+}
+
+@keyframes gentleBounce {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.05);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+// Дополнительная микросборка для кнопок
+.menuItem__button {
+    // Легкая пульсация при фокусе
+    &:focus {
+        animation: gentleBounce 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+}
+
+// Анимация для всего контейнера при появлении
+.menuContainer {
+    animation: containerAppear 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes containerAppear {
+    0% {
+        opacity: 0;
+        transform: translateX(-10px);
+    }
+    100% {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideOutToRight {
+    0% {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: translateX(-20px) scale(0.5);
     }
 }
