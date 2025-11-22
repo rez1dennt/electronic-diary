@@ -2,9 +2,23 @@
 @import "/src/styles/mixins";
 
 .modalAbsence {
-
-    &__pageCards > * {
-        width: 100% !important;
-    }
+	&__pageCards {
+		& > * {
+			width: 100% !important;
+	
+		}
+	}
 }
 
+
+@media (max-width: 545px) {
+	.modalAbsence {
+		&__pageCards {
+			display: grid !important;
+			gap: 16px;
+			width: 100%;
+			grid-template-columns: repeat(auto-fit, minmax(240px, 1fr))!important;
+		}
+		
+	}
+}
