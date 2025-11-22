@@ -37,6 +37,13 @@
   }
 }
 
+.hide {
+  &-on-desktop {
+    @media (min-width: 475px) {
+      display: none !important;
+    }
+  }
+}
 
 
 

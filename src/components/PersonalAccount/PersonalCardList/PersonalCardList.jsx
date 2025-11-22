@@ -17,7 +17,7 @@ const PersonalCardList = () => {
 	return (
 		<ContentView >
 			<CardView className= "PersonalCard__nav"  select="single" >
-			<CardStandart className="hide-on-mobile" title= "Новая оценка" onClick={handleSubjectsPageClick}/>
+			<CardStandart className="hide-on-mobil" title= "Новая оценка" onClick={handleSubjectsPageClick}/>
 				<CardStandart className="hide-on-mobile" title= "Сообщить..." />
 				<CardStandart title= "Изменение" />
 				<CardStandart title= "Посещаемость" />
