@@ -1,5 +1,5 @@
 import "./HomeTimeTable.scss"
-import {CardGrade} from "../../ui/card/card.jsx";
+import {CardGrade, CardStandart} from "../../ui/card/card.jsx";
 import {CardView} from "../../ui/cardView/cardView.jsx";
 import {ContentView} from "../../ui/ContentView/ContentView.jsx";
 import {Input} from "../../ui/Input/Input.jsx";
@@ -15,7 +15,7 @@ export const HomeTimeTable = () => {
 			</Layout>
 			
 			<CardView scroll={true} orientation="horizontal">
-		
+	
 			</CardView>
 		</ContentView>
 	)

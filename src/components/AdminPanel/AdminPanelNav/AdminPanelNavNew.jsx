@@ -149,11 +149,11 @@ export const AdminPanelNavNew = () => {
 		<ContentView>
 			
 			
-			<Layout orientation="vertical">
+			<Layout orientation="vertical" >
 				
 				
-				<Layout space_between marginBottom="60px">
-					<Layout gap="10px">
+				<Layout space_between marginBottom="60px" className="AdminPanel__Nav" >
+					<Layout gap="10px" className="AdminPanel__Nav__item" >
 						<Button
 							variant="glass"
 							onClick={startAddingStudent}

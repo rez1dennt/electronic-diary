@@ -25,14 +25,9 @@ const SettingsList = () => {
 		<ContentView>
 			<Layout orientation="vertical" gap="30px">
 				<Text variant="display" color="gray">Настройка</Text>
-				<CardView>
+				<CardView className="SettingsList__nav">
 					<CardStandart title="Дисциплин" additionalText="35 дисциплин"/>
-					
-				
-					<div onClick={handleIntegrationsClick} >
-						<CardStandart style={{ cursor: 'pointer' }} title="Интеграций"/>
-					</div>
-					
+						<CardStandart style={{ cursor: 'pointer' }} title="Интеграций" onClick={handleIntegrationsClick}/>
 					<CardStandart title="Расписания"/>
 				</CardView>
 			</Layout>

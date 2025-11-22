@@ -24,4 +24,20 @@
 	
 	}
 
+@media(max-width: 475px) {
+	.AdminPanel__Nav {
+		margin-bottom: 30px !important;
+		flex-direction: column !important;
+		.button {
+			padding: 15px !important;
+		}
+	}
+	
+	.AdminPanel__Nav__item {
+		justify-content: center;
+		margin-bottom: 20px;
+	}
+}
+
+
 

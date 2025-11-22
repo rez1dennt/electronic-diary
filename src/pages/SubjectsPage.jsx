@@ -1,78 +1,155 @@
-import {useState} from "react"
-import Subjects from "/src/components/ListSubjects/Subjects/Subjects.jsx"
-import SubjectsCard from "/src/components/ListSubjects/SubjectsCard/SubjectsCard.jsx"
-import SubjectsFooter from "/src/components/ListSubjects/SubjectsFooter/SubjectsFooter.jsx"
-import {Layout} from "../components/ui/layout/layout.jsx";
+import { useState, useCallback } from "react";
+import { Button } from "../components/ui/button/button.jsx";
+import { CardStandart } from "../components/ui/card/card.jsx";
 import { CardView } from "../components/ui/cardView/cardView.jsx";
 import { ContentView } from "../components/ui/ContentView/ContentView.jsx";
-
+import { HamburgerIcon, SelectIcon } from "../components/ui/icons/icons.jsx";
+import { Layout } from "../components/ui/layout/layout.jsx";
+import { Text } from "../components/ui/text/text.jsx";
+import "../components/ListSubjects/SubjectsPage.scss"
 
 const SubjectsPage = () => {
-	const [selectedCards, setSelectedCards] = useState([])
-	const [currentDate] = useState(new Date().toLocaleDateString('ru-RU'))
+	const [selectedCards, setSelectedCards] = useState(new Set());
+	const [isSelectMode, setIsSelectMode] = useState(false);
 	
+	// Данные карточек
 	const cardsData = [
-		{id: 1, title: "Айсин Рамиль"},
-		{id: 2, title: "Иванов Иван"},
-		{id: 3, title: "Петрова Анна"},
-		{id: 4, title: "Сидоров Петр"},
-		{id: 5, title: "Сидоров Петр"},
-		{id: 6, title: "Сидоров Петр"},
-		{id: 7, title: "Сидоров Петр"},
-		{id: 8, title: "Сидоров Петр"}
-	]
+		{ id: 1, title: "Айсин Рамиль", additionalText: "1 п/г" },
+		{ id: 2, title: "Айсин Рамиль", additionalText: "1 п/г" },
+		{ id: 3, title: "Айсин Рамиль", additionalText: "1 п/г" },
+		{ id: 4, title: "Айсин Рамиль", additionalText: "1 п/г" },
+		{ id: 5, title: "Айсин Рамиль", additionalText: "1 п/г" },
+		{ id: 6, title: "Айсин Рамиль", additionalText: "1 п/г" },
+		{ id: 7, title: "Айсин Рамиль", additionalText: "1 п/г" },
+	];
 	
-	const handleCardSelect = (cardId) => {
-		setSelectedCards(prev =>
-			prev.includes(cardId)
-				? prev.filter(id => id !== cardId)
-				: [...prev, cardId]
-		)
-	}
+	// Переключение выбора карточки
+	const toggleCardSelection = useCallback((cardId) => {
+		// Автоматически включаем режим выбора при первом клике на карточку
+		if (!isSelectMode) {
+			setIsSelectMode(true);
+		}
+		
+		setSelectedCards(prev => {
+			const newSelected = new Set(prev);
+			if (newSelected.has(cardId)) {
+				newSelected.delete(cardId);
+			} else {
+				newSelected.add(cardId);
+			}
+			return newSelected;
+		});
+	}, [isSelectMode]);
 	
-	const handleSelectAll = () => {
-		setSelectedCards(
-			selectedCards.length === cardsData.length
-				? []
-				: cardsData.map(card => card.id)
-		)
-	}
+	// Выбрать все / снять всех
+	const toggleSelectAll = useCallback(() => {
+		if (selectedCards.size === cardsData.length) {
+			// Если все выбраны - снимаем выделение
+			setSelectedCards(new Set());
+		} else {
+			// Выбираем все карточки
+			const allCardIds = cardsData.map(card => card.id);
+			setSelectedCards(new Set(allCardIds));
+			// Гарантируем, что режим выбора включен
+			setIsSelectMode(true);
+		}
+	}, [selectedCards.size, cardsData]);
 	
-	const handleViewChange = () => {
-		console.log("Change view")
-	}
+	// Включение/выключение режима выбора
+	const toggleSelectMode = useCallback(() => {
+		if (isSelectMode) {
+			// Выход из режима выбора - сбрасываем выделение
+			setSelectedCards(new Set());
+			setIsSelectMode(false);
+		} else {
+			// Вход в режим выбора
+			setIsSelectMode(true);
+		}
+	}, [isSelectMode]);
+	
+	// Текст для кнопки выбора
+	const getSelectButtonText = () => {
+		if (!isSelectMode && selectedCards.size === 0) {
+			return "Выбрать";
+		}
+		
+		if (selectedCards.size === cardsData.length) {
+			return "Снять всех";
+		}
+		
+		return `Выбрано: ${selectedCards.size}`;
+	};
+	
+	// Получаем цвет кнопки в зависимости от состояния
+	const getButtonVariant = () => {
+		if (!isSelectMode && selectedCards.size === 0) {
+			return "primary";
+		}
+		
+		if (selectedCards.size === cardsData.length) {
+			return "red";
+		}
+		
+		return "primary";
+	};
+	
+	// Всегда включаем toggle режим, если есть выбранные карточки или включен режим выбора
+	const shouldShowToggle = isSelectMode || selectedCards.size > 0;
 	
 	return (
-		<div className="SubjectsPage">
-			<Subjects
-				date={currentDate}
-				subjectName="Информационные технологии"
-				onViewChange={handleViewChange}
-			/>
+		<ContentView orientation="vertical">
+			<Layout space_between={true} marginBottom="30px">
+				<Layout orientation="vertical">
+					<Text variant="display" className="subjects__title">
+						Дата
+					</Text>
+					<Text underlineVariant="dotted" variant="display">
+						Информационные технологии
+					</Text>
+				</Layout>
+				<Button icon={<HamburgerIcon />} noContentView="true">
+					Вид
+				</Button>
+			</Layout>
 			
-			<ContentView marginTop = "60px">
-				<CardView scroll={true}>
-					{cardsData.map(card => (
-						<SubjectsCard
-							key={card.id}
-							id={card.id}
-							title={card.title}
-							isSelected={selectedCards.includes(card.id)}
-							onSelect={handleCardSelect}
-						/>
-					))}
-				</CardView>
+			<CardView
+				marginBottom="30px"
+				scroll={true}
+			>
+				{cardsData.map(card => (
+					<CardStandart
+						key={card.id}
+						title={card.title}
+						additionalText={card.additionalText}
+						active={selectedCards.has(card.id)}
+						toggle={shouldShowToggle}
+						onClick={() => toggleCardSelection(card.id)}
+						colorScheme={selectedCards.has(card.id) ? "white" : "default"}
+					/>
+				))}
+			</CardView>
 			
-			
-			</ContentView>
-			
-			<SubjectsFooter
-				selectedCount={selectedCards.length}
-				totalCount={cardsData.length}
-				onSelectAll={handleSelectAll}
-			/>
-		</div>
-	)
-}
+			<Layout className= "SubjectsPage__bottom" space_between={true}>
+				<Layout className= "SubjectsPage__button" gap="10px">
+					<Button variant="transparent">
+						Помощник
+					</Button>
+					<Button variant="transparent">
+						Занятие
+					</Button>
+				</Layout>
+				
+				<Button
+					variant={getButtonVariant()}
+					icon={<SelectIcon />}
+					className="text__nowrap"
+					onClick={isSelectMode || selectedCards.size > 0 ? toggleSelectAll : toggleSelectMode}
+				>
+					{getSelectButtonText()}
+				</Button>
+			</Layout>
+		</ContentView>
+	);
+};
 
-export default SubjectsPage
+export default SubjectsPage;

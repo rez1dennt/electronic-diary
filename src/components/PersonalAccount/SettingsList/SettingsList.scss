@@ -1,60 +1,10 @@
 @import "/src/styles/variables";
 
-.SettingsList {
-	padding: 20px 0;
-	
 
-	
-	&__title {
-		font-weight: 400;
-		font-size: 30px;
-		color: $gray;
-		margin-bottom: 30px;
-	}
-	
-	&__content {
-		display: flex;
-		gap: 20px;
-		flex-wrap: wrap;
-	}
-}
 
-.SettingsCard {
-	border: 1px solid $white;
-	border-radius: 20px;
-	cursor: pointer;
-	transition: all 0.3s ease;
-	display: flex;
-	flex-direction: column;
-	flex: 1;
-	padding: 35px;
-	max-width: 280px;
-	height: 330px;
-	
-	&__title {
-
-		font-weight: 400;
-		font-size: 30px;
-		line-height: 133%;
-		color: $black;
-		margin-bottom: 190px;
-		
-		[data-theme="dark"] & {
-			color: $white;
-		}
-
-	}
-	
-
-	
-	&__count {
-		font-size: 18px;
-		color: #666;
-		margin: 0;
-	}
-	
-	&:hover {
-		transform: translateY(-2px);
-		box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-	}
+.SettingsList__nav {
+	display: grid !important;
+	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)) !important;
+	gap: 16px !important;
+	width: 100% !important;
 }

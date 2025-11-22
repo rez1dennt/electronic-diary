@@ -279,7 +279,7 @@
 	min-width: calc(var(--min-width-card-compact) * 2 + 10px);
 	min-height: var(--min-height-card-double);
 
-	@media (max-width: 476px) {
+	@media (max-width: 475px) {
 		min-width: fit-content;
 		width: 100%;
 	}
