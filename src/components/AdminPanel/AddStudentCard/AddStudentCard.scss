@@ -14,9 +14,11 @@
 		background: $black !important;
 		color: white !important;
 		margin-bottom: 16px !important;
+		overflow: visible !important;
 		
-		
-		
+		.card__additionalBlock * {
+			margin-top: none;
+		}
 	}
 	
 	&__name-fields {

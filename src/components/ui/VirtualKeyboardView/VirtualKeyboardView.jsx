@@ -8,7 +8,7 @@ export const VirtualKeyboardView = ({
 }) => {
 
     return (
-        <Layout orientation="vertical" className="virtual__keyboard">
+        <Layout orientation="vertical" className={`virtual__keyboard ${className}`} {...props}>
             {children}
         </Layout>
     )
