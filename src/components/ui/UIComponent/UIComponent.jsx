@@ -68,10 +68,15 @@ const UIComponent = (props) => {
 		opacity,
 		theme, // локальная тема
 		onClick,
-		// ⚠️ Явно выносим кастомные пропсы, которые не должны быть в DOM
+		// ⚠️ Явно выносим ВСЕ кастомные пропсы, которые не должны быть в DOM
 		noContentView,
-		dimmed, // ← ДОБАВЛЯЕМ dimmed
-		...rest
+		dimmed,
+		borderRadiusVariant,
+		сд,
+		toggle,        // ← ДОБАВЬ ЭТУ СТРОКУ
+		active,        // ← ДОБАВЬ ЭТУ СТРОКУ
+		// Добавь сюда другие кастомные пропы, которые видишь в ошибках
+		...rest // ← в rest останутся ТОЛЬКО валидные DOM-пропы
 	} = props;
 	
 	const bp = useBreakpoint();
@@ -80,12 +85,18 @@ const UIComponent = (props) => {
 	// 👇 итоговая тема
 	const currentTheme = theme || themeContext?.theme || "light";
 	
+	// Обрабатываем borderRadiusVariant
+	const borderRadiusClass = borderRadiusVariant ? `border-radius-${borderRadiusVariant}` : '';
+	
 	// Формируем классы
 	const combinedClassName = [
 		'ui-component',
 		className,
 		noContentView && 'no-content-view',
-		dimmed && 'dimmed'
+		dimmed && 'dimmed',
+		borderRadiusClass,
+		toggle && 'toggle',    // ← ДОБАВЬ ЭТУ СТРОКУ
+		active && 'active'     // ← ДОБАВЬ ЭТУ СТРОКУ
 	].filter(Boolean).join(' ');
 	
 	const computedStyle = useMemo(() => {
@@ -172,11 +183,11 @@ const UIComponent = (props) => {
 	// 👇 общий контент
 	const content = (
 		<Tag
-			className={combinedClassName} // ✅ Используем объединенные классы
+			className={combinedClassName}
 			style={computedStyle}
 			onClick={onClick}
 			data-theme={currentTheme}
-			{...rest}
+			{...rest} // ← Теперь здесь ТОЛЬКО валидные DOM-атрибуты
 		>
 			{children}
 		</Tag>

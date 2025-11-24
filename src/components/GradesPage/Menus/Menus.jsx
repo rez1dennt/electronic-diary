@@ -34,9 +34,9 @@ export const HelperMenu = () => {
             {/* Дополнительные кнопки - ВНУТРИ того же контейнера */}
             {isHelperOpen && (
                 <>
-                    <MenuItem onClick={() => console.log('Не был')}>Не был</MenuItem>
-                    <MenuItem onClick={() => console.log('Все')}>Все</MenuItem>
-                    <MenuItem onClick={() => console.log('Фото')}>Фото</MenuItem>
+                    <MenuItem>Не был</MenuItem>
+                    <MenuItem>Все</MenuItem>
+                    <MenuItem>Фото</MenuItem>
                 </>
             )}
         </MenuContainer>
@@ -59,11 +59,11 @@ export const LessonMenu = () => {
             {/* Дополнительные кнопки - ВНУТРИ того же контейнера */}
             {isLessonOpen && (
                 <>
-                    <MenuItem onClick={() => console.log('Лекция')}>Лекция</MenuItem>
-                    <MenuItem onClick={() => console.log('Практика')}>Практика</MenuItem>
-                    <MenuItem onClick={() => console.log('Тест')}>Тест</MenuItem>
-                    <MenuItem onClick={() => console.log('Контрольная')}>Контрольная</MenuItem>
-                    <MenuItem onClick={() => console.log('Самостоятельная')}>Самостоятельная</MenuItem>
+                    <MenuItem>Лекция</MenuItem>
+                    <MenuItem>Практика</MenuItem>
+                    <MenuItem>Тест</MenuItem>
+                    <MenuItem>Контрольная</MenuItem>
+                    <MenuItem>Самостоятельная</MenuItem>
                 </>
             )}
         </MenuContainer>

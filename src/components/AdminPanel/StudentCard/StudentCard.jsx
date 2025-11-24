@@ -16,7 +16,7 @@ export const StudentCard = memo(({
 		{
 			label: "Настройка",
 			icon: <SettingsIcon size="small" />,
-			onClick: () => console.log("Настройка студента:", name)
+		
 		},
 		{
 			label: isAdmin ? "Снять администратора" : "Назначить администратором",
@@ -26,7 +26,7 @@ export const StudentCard = memo(({
 		{
 			label: "Отметить отсутствие",
 			icon: <TrashIcon size="small" />,
-			onClick: () => console.log("Отметить отсутствие:", name)
+		
 		},
 		{
 			label: "Удалить",

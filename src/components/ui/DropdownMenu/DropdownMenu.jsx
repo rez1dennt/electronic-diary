@@ -32,7 +32,7 @@ const DropdownMenu = ({
 
     // Функция изменения значения
     const changeValue = (value, label) => {
-        console.log("Выбрано:", value, label);
+      
         setSelectedValue({ value, label });
         if (onValueChange) {
             onValueChange(value, label);
