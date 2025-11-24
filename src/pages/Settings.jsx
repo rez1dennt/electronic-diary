@@ -18,12 +18,12 @@ const Settings = () => {
 	]
 
 	const languages = [
-		{ label: "Русский", onClick: () => console.log("Edit")},
-		{ label: "Английский", onClick: () => console.log("Edit")}
+		{ label: "Русский",},
+		{ label: "Английский", }
 	]
 	
-	const handleThemeChange = (value, label) => {
-        console.log("Выбрана тема:", value);
+	const handleThemeChange = (value) => {
+       
         setTheme(value); // ← устанавливаем тему
     }
 

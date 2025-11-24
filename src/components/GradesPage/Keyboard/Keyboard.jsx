@@ -17,7 +17,7 @@ export const GradesKeyboard = ({
             <Layout>
                 <Button variant="keyboard">Зачет</Button>
                 <Button variant="keyboard">Незачет</Button>
-                <Button variant="keyboard" active="true">Вся группы</Button>
+                <Button variant="keyboard" active={true}>Вся группы</Button>
             </Layout>
 
             <Layout>

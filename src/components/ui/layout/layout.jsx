@@ -3,44 +3,28 @@ import UIComponent from "../UIComponent/UIComponent";
 import { useRef, useEffect } from "react";
 
 export const Layout = ({
-    orientation = "horizontal",
-    children,
-    space_between = false,
-    scroll = false,
-    className = "",
-    ...props
-}) => {
-    const layoutRef = useRef(null);
-
-    // // Хук для горизонтального скролла колесиком мыши
-    // useEffect(() => {
-    //     if (!scroll || orientation !== "horizontal") return;
-
-    //     const element = layoutRef.current;
-    //     if (!element) return;
-
-    //     const handleWheel = (e) => {
-    //         if (e.deltaY !== 0) {
-    //             e.preventDefault();
-    //             element.scrollLeft += e.deltaY;
-    //         }
-    //     };
-
-    //     element.addEventListener('wheel', handleWheel, { passive: false });
-        
-    //     return () => {
-    //         element.removeEventListener('wheel', handleWheel);
-    //     };
-    // }, [scroll, orientation]);
-
-    return (
-        <UIComponent
-            ref={layoutRef}
-            className={`layout layout__${orientation} ${space_between ? 'layout__space-between' : ''} ${className}`}
-            data-scroll={scroll}
-            {...props}
-        >
-            {children}
-        </UIComponent>
-    );
+	                       orientation = "horizontal",
+	                       children,
+	                       space_between = false,
+	                       scroll = false,
+	                       className = "",
+	                       ...props
+                       }) => {
+	const layoutRef = useRef(null);
+	
+	// ⚠️ Фильтруем кастомные пропы, которые не должны идти в DOM
+	const filteredProps = { ...props };
+	delete filteredProps.active;
+	delete filteredProps.toggle;
+	
+	return (
+		<UIComponent
+			ref={layoutRef}
+			className={`layout layout__${orientation} ${space_between ? 'layout__space-between' : ''} ${className}`}
+			data-scroll={scroll}
+			{...filteredProps}  // ← передаем отфильтрованные пропы
+		>
+			{children}
+		</UIComponent>
+	);
 };

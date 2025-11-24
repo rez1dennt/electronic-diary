@@ -221,11 +221,11 @@ const SubjectsPage = () => {
 					</Layout>
 
 					<Layout className="hide-on-desktop" space_between={true} marginBottom="30px">
-						<Button icon={<ArrowLeftIcon />} variant="border" isFloating="true" isNavigation="true">
+						<Button icon={<ArrowLeftIcon />} variant="border" isFloating={true} isNavigation={true}>
 							
 						</Button>
 
-						<Button icon={<CheckIcon />} variant="border" isFloating="true" disabled="false">
+						<Button icon={<CheckIcon />} variant="border" isFloating={true} disabled={false}>
 							
 						</Button>
 					</Layout>
