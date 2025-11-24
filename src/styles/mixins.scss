@@ -252,6 +252,10 @@
 			}
 		}
 
+		&:not(:has(.button__icon)) {
+			padding: 12px 1em;
+		}
+
 		&.button--navigation {
 			border: transparent 1px solid !important;
 		}

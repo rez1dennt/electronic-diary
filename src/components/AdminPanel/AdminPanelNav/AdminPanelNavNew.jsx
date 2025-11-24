@@ -1,57 +1,63 @@
 import "./AdminPanelNav.scss";
-import {Button} from "../../ui/button/button.jsx";
-import {CardStandart} from "../../ui/card/card.jsx";
-import {ContentView} from "../../ui/ContentView/ContentView.jsx";
-import {AddStudentCard} from "../AddStudentCard/AddStudentCard.jsx";
-import {CardView} from "../../ui/cardView/cardView.jsx";
-import {ArrowLeftIcon, SelectIcon, CrownIcon} from "../../ui/icons/icons.jsx";
-import {Layout} from "../../ui/layout/layout.jsx";
-import {Text} from "../../ui/text/text.jsx";
-import {useState, useCallback} from "react";
-import {useContextMenu} from "../../ui/ContextMenu/ContextMenuProvider.jsx";
+import { Button } from "../../ui/button/button.jsx";
+import { CardStandart } from "../../ui/card/card.jsx";
+import { ContentView } from "../../ui/ContentView/ContentView.jsx";
+import { AddStudentCard } from "../AddStudentCard/AddStudentCard.jsx";
+import { CardView } from "../../ui/cardView/cardView.jsx";
+import { ArrowLeftIcon, SelectIcon, CrownIcon, PlusIcon, FileIcon, UserIcon, CheckIcon } from "../../ui/icons/icons.jsx";
+import { Layout } from "../../ui/layout/layout.jsx";
+import { Text } from "../../ui/text/text.jsx";
+import { useState, useCallback } from "react";
+import { useContextMenu } from "../../ui/ContextMenu/ContextMenuProvider.jsx";
+import { FloatPanelView } from "../../ui/FloatPanelView/FloatPanelView.jsx";
+import { ConnectableInput } from "../../ui/InputConnected/InputConnected.jsx";
+import { InputSuggestionsProvider } from "../../ui/InputConnected/InputConnectedContext.jsx";
+import { SuggestionsContainer } from "../../ui/InputConnected/SuggestionsContainer.jsx";
+import { AdminKeyboard } from "../AdminKeyboard/AdminKeyboard.jsx";
+
 
 export const AdminPanelNavNew = () => {
 	const [students, setStudents] = useState([
-		{id: 1, name: "Айсин Рамиль", group: "1 п/г", isAdmin: false},
-		{id: 2, name: "Айсин Рамиль", group: "1 п/г", isAdmin: false},
-		{id: 3, name: "Архипова Полина", group: "1 п/г", isAdmin: true},
-		{id: 4, name: "Айсин Рамиль", group: "1 п/г", isAdmin: false},
-		{id: 5, name: "Айсин Рамиль", group: "1 п/г", isAdmin: false}
+		{ id: 1, name: "Айсин Рамиль", group: "1 п/г", isAdmin: false },
+		{ id: 2, name: "Айсин Рамиль", group: "1 п/г", isAdmin: false },
+		{ id: 3, name: "Архипова Полина", group: "1 п/г", isAdmin: true },
+		{ id: 4, name: "Айсин Рамиль", group: "1 п/г", isAdmin: false },
+		{ id: 5, name: "Айсин Рамиль", group: "1 п/г", isAdmin: false }
 	]);
-	
+
 	const [isAddingStudent, setIsAddingStudent] = useState(false);
 	const [newStudentLastName, setNewStudentLastName] = useState("");
 	const [newStudentFirstName, setNewStudentFirstName] = useState("");
 	const [newStudentGroup, setNewStudentGroup] = useState("");
-	
-	const {openContextMenu} = useContextMenu();
-	
+
+	const { openContextMenu } = useContextMenu();
+
 	const toggleAdmin = useCallback((studentId) => {
-		
+
 		setStudents(prev => prev.map(student =>
-			student.id === studentId ? {...student, isAdmin: !student.isAdmin} : student
+			student.id === studentId ? { ...student, isAdmin: !student.isAdmin } : student
 		));
 	}, []);
-	
+
 	const deleteStudent = useCallback((studentId) => {
-		
+
 		setStudents(prev => prev.filter(student => student.id !== studentId));
 	}, []);
-	
+
 	const startAddingStudent = useCallback(() => {
 		setIsAddingStudent(true);
 		setNewStudentLastName("");
 		setNewStudentFirstName("");
 		setNewStudentGroup("");
 	}, []);
-	
+
 	const cancelAddingStudent = useCallback(() => {
 		setIsAddingStudent(false);
 		setNewStudentLastName("");
 		setNewStudentFirstName("");
 		setNewStudentGroup("");
 	}, []);
-	
+
 	const saveNewStudent = useCallback(() => {
 		if (newStudentLastName.trim() && newStudentFirstName.trim()) {
 			const newStudent = {
@@ -67,46 +73,46 @@ export const AdminPanelNavNew = () => {
 			setNewStudentGroup("");
 		}
 	}, [newStudentLastName, newStudentFirstName, newStudentGroup]);
-	
+
 	// Обработчик контекстного меню для студента
 	const handleStudentContextMenu = (e, student) => {
 		e.preventDefault();
 		e.stopPropagation(); // ОСТАНАВЛИВАЕМ ВСПЛЫТИЕ!
-		
-		
+
+
 		const menuItems = [
 			{
 				label: "Настройка",
 				onClick: () => {
-				
-				
+
+
 				}
 			},
 			{
 				label: student.isAdmin ? 'Студент' : 'Администратор',
 				onClick: () => {
-					
+
 					toggleAdmin(student.id);
 				}
 			},
 			{
 				label: "Отсутствие",
 				onClick: () => {
-				
-				
+
+
 				},
 				children: [
 					{
 						label: "Болеет",
 						onClick: () => {
-						
+
 						},
 						color: "blue"
 					},
 					{
 						label: "По документу",
 						onClick: () => {
-						
+
 						},
 						color: "purple"
 					}
@@ -115,22 +121,22 @@ export const AdminPanelNavNew = () => {
 			{
 				label: "Удалить",
 				onClick: () => {
-					
+
 					deleteStudent(student.id);
 				},
 				color: "red"
 			}
 		];
-		
+
 		openContextMenu(e.clientX, e.clientY, menuItems);
 	};
-	
+
 	// Обработчик контекстного меню для пустой области
 	const handleEmptyContextMenu = (e) => {
 		e.preventDefault();
-		
+
 		console.log("Empty area context menu");
-		
+
 		const menuItems = [
 			{
 				label: "Добавить студента",
@@ -140,82 +146,144 @@ export const AdminPanelNavNew = () => {
 				}
 			}
 		];
-		
+
 		openContextMenu(e.clientX, e.clientY, menuItems);
 	};
-	
+
 	return (
-		<ContentView>
-			
-			
-			<Layout orientation="vertical">
-				
-				
-				<Layout space_between marginBottom="60px" className="AdminPanel__Nav">
-					<Layout gap="10px" className="AdminPanel__Nav__item">
-						<Button
-							variant="glass"
-							onClick={startAddingStudent}
-							disabled={isAddingStudent}
+		<>
+			<InputSuggestionsProvider>
+				<ContentView>
+
+
+					<Layout orientation="vertical" className="no-content-view">
+
+						<Layout className="hide-on-mobile text__nowrap" space_between={true} marginBottom="30px" align="end">
+							<Layout gap="10px">
+								<Button noContentView="true" variant="border" borderRadius="capsule"
+									onClick={startAddingStudent}
+									disabled={isAddingStudent}>
+									Добавить студента
+								</Button>
+								<Button noContentView="true" variant="border" borderRadius="capsule">
+									Файл имен
+								</Button>
+								<Button noContentView="true" variant="border" borderRadius="capsule">
+									Подгруппы
+								</Button>
+							</Layout>
+
+							<Button noContentView="true" variant="border" borderRadius="capsule">
+								Приглашения
+							</Button>
+						</Layout>
+
+						<Layout className="hide-on-desktop" space_between={true} marginBottom="30px">
+							<Layout gap="10px">
+								<Button icon={<PlusIcon />} variant="border" isFloating="true"
+									onClick={startAddingStudent}
+									disabled={isAddingStudent}>
+
+								</Button>
+
+								<Button icon={<FileIcon />} variant="border" isFloating="true">
+
+								</Button>
+
+								<Button icon={<UserIcon />} variant="border" isFloating="true">
+
+								</Button>
+							</Layout>
+
+							<Button variant="border" borderRadius="capsule" isFloating="true">
+								Приглашения
+							</Button>
+						</Layout>
+
+						<CardView
+							className={`AdminPanel__card-view ${isAddingStudent ? 'adding' : ''}`}
+							onContextMenu={handleEmptyContextMenu}
+							scroll={true}
 						>
-							Добавить студента
-						</Button>
-						<Button
-							variant="glass"
-							disabled={isAddingStudent}
-						>
-							Файл имен
-						</Button>
+							{isAddingStudent && (
+								<AddStudentCard
+									key="add-student"
+									lastName={newStudentLastName}
+									firstName={newStudentFirstName}
+									group={newStudentGroup}
+									onLastNameChange={setNewStudentLastName}
+									onFirstNameChange={setNewStudentFirstName}
+									onGroupChange={setNewStudentGroup}
+									onSave={saveNewStudent}
+									onCancel={cancelAddingStudent}
+								/>
+							)}
+
+							{students.map((student) => (
+								<CardStandart
+									key={student.id}
+									title={student.name}
+									additionalText={student.group}
+									tip={student.isAdmin ? "Администратор" : "Студент"}
+									element={student.isAdmin ? <CrownIcon size="small" /> : null}
+									dimmedTip={!student.isAdmin}
+									colorScheme={student.isAdmin ? "blue" : "default"}
+									onContextMenu={(e) => handleStudentContextMenu(e, student)}
+									style={{ cursor: 'context-menu' }}
+								/>
+							))}
+						</CardView>
+						
+						<Layout orientation="vertical" gap="200px" marginTop="60px">
+							<Layout space_between={true} className="hide-on-mobile text__nowrap">
+								<Layout orientation="vertical" gap="15px" className="no-content-view">
+									<ConnectableInput id="student" placeholder="Поиск студента" variant="display"
+										suggestions={[
+											'Айсин Рамиль',
+											'Аникина дарья', 
+											'Архипова Полина'
+										]}></ConnectableInput>
+
+									<SuggestionsContainer activeId="student" scroll="true" />
+								</Layout>
+
+								<Button variant="border" icon={<SelectIcon />} borderRadius="capsule">
+									Выбрать
+								</Button>
+							</Layout>
+
+							<Layout className="hide-on-mobile text__nowrap">
+								<Button variant="border" icon={<ArrowLeftIcon />} borderRadius="capsule">
+									Назад
+								</Button>
+							</Layout>
+						</Layout>
 					</Layout>
-					<Button variant="glass" disabled={isAddingStudent}>
-						Приглашения
-					</Button>
-				</Layout>
-				
-				<CardView
-					className={`AdminPanel__card-view ${isAddingStudent ? 'adding' : ''}`}
-					onContextMenu={handleEmptyContextMenu}
-				>
-					{isAddingStudent && (
-						<AddStudentCard
-							key="add-student"
-							lastName={newStudentLastName}
-							firstName={newStudentFirstName}
-							group={newStudentGroup}
-							onLastNameChange={setNewStudentLastName}
-							onFirstNameChange={setNewStudentFirstName}
-							onGroupChange={setNewStudentGroup}
-							onSave={saveNewStudent}
-							onCancel={cancelAddingStudent}
-						/>
-					)}
-					
-					{students.map((student) => (
-						<CardStandart
-							key={student.id}
-							title={student.name}
-							additionalText={student.group}
-							tip={student.isAdmin ? "Администратор" : "Студент"}
-							element={student.isAdmin ? <CrownIcon size="small"/> : null}
-							dimmedTip={!student.isAdmin}
-							colorScheme={student.isAdmin ? "blue" : "default"}
-							onContextMenu={(e) => handleStudentContextMenu(e, student)}
-							style={{cursor: 'context-menu'}}
-						/>
-					))}
-				</CardView>
-				
-				<div className="AdminPanel__bottom">
-					<Button className="AdminPanel__button" icon={<SelectIcon/>} variant="transparent">Выбрать</Button>
-				</div>
-				
-				<Layout className="AdminPanel__back">
-					<Button variant="transparent" icon={<ArrowLeftIcon/>}>
-						Назад
-					</Button>
-				</Layout>
-			</Layout>
-		
-		</ContentView>
+
+				</ContentView>
+
+				<FloatPanelView gap="30px" className="text__nowrap hide-on-desktop">
+					<ContentView orientation="vertical" gap="40px">
+						<Layout className="no-content-view" orientation="vertical" gap="15px">
+							<Layout orientation="horizontal" space_between={true} className="no-content-view">
+								<ConnectableInput id="student" placeholder="Поиск студента" variant="display"
+									suggestions={[
+										'Айсин Рамиль',
+										'Аникина дарья', 
+										'Архипова Полина'
+									]}></ConnectableInput>
+
+								<Button variant="border" icon={<SelectIcon />} borderRadius="capsule" isFloating={true}/>
+							
+							</Layout>
+							<SuggestionsContainer activeId="student" scroll="true" />
+						</Layout>
+						
+						<AdminKeyboard className="no-content-view"></AdminKeyboard>
+
+					</ContentView>
+				</FloatPanelView>
+			</InputSuggestionsProvider>
+		</>
 	);
 };

@@ -19,10 +19,12 @@
     }
 
     > [data-scroll="false"]:not(.panelView):not(.no-content-view),
-    .no-content-view > [data-scroll="false"] {
+    .no-content-view > [data-scroll="false"]:not(.no-content-view) {
         padding-left: var(--content-padding-side);
         padding-right: var(--content-padding-side);
     }
+
+
 }
 
 @media (min-width: 768px) {
