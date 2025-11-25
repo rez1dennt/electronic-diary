@@ -11,8 +11,8 @@ const HomeFooter = ({
 	return (
 		<ContentView marginTop="100px">
 			<Layout orientation="vertical" gap="20px" className="homefooter__layout">
-				<Button variant="border" onClick={open}>Я отсуствую</Button>
-				<Text variant="title" dimmed="true">Если у вас есть официальный документ подтверждающий ваше отсуствие </Text>
+				<Button variant="border" onClick={open}>Я отсутствую</Button>
+				<Text variant="title" dimmed="true">Если у вас есть официальный документ подтверждающий ваше отсутствие </Text>
 			</Layout>
 		</ContentView >
 	

@@ -1,4 +1,4 @@
-import ModalTimeTable from "../components/ModalTimeTable/ModalTimeTable.jsx";
+import ModalTimeTable from "../components/Modals/ModalTimeTable/ModalTimeTable.jsx";
 import {Button} from "../components/ui/button/button.jsx";
 import {ContentView} from "../components/ui/ContentView/ContentView.jsx";
 import {Layout} from "../components/ui/layout/layout.jsx";

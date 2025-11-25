@@ -1,10 +1,10 @@
-import {Modal} from "../ui/ModalView/ModalView.jsx";
-import {Layout} from "../ui/layout/layout.jsx";
-import {Button} from "../ui/button/button.jsx";
-import {CardBase} from "../ui/card/card.jsx";
-import {CardView} from "../ui/cardView/cardView.jsx";
-import {Text} from "../ui/text/text.jsx";
-import {CrossIcon, ArrowRightIcon} from "../ui/icons/icons.jsx";
+import {Modal} from "../../ui/ModalView/ModalView.jsx";
+import {Layout} from "../../ui/layout/layout.jsx";
+import {Button} from "../../ui/button/button.jsx";
+import {CardBase} from "../../ui/card/card.jsx";
+import {CardView} from "../../ui/cardView/cardView.jsx";
+import {Text} from "../../ui/text/text.jsx";
+import {CrossIcon, ArrowRightIcon} from "../../ui/icons/icons.jsx";
 
 
 const ModalTimeTable = ({

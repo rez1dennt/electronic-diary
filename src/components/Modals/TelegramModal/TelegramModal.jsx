@@ -1,15 +1,15 @@
 import "./TelegramModal.scss"
-import Switch from "../Switch/Switch.jsx";
-import { Modal } from "../ui/ModalView/ModalView.jsx";
-import { Layout } from "../ui/layout/layout.jsx";
-import { Button } from "../ui/button/button.jsx";
-import { CardStandart } from "../ui/card/card.jsx";
-import { CardView } from "../ui/cardView/cardView.jsx";
-import {PanelView} from "../ui/PanelView/PanelView.jsx";
-import { Text } from "../ui/text/text.jsx";
-import {CheckIcon, ArrowLeftIcon} from "../ui/icons/icons.jsx";
+import Switch from "../../Switch/Switch.jsx";
+import { Modal } from "../../ui/ModalView/ModalView.jsx";
+import { Layout } from "../../ui/layout/layout.jsx";
+import { Button } from "../../ui/button/button.jsx";
+import { CardStandart } from "../../ui/card/card.jsx";
+import { CardView } from "../../ui/cardView/cardView.jsx";
+import {PanelView} from "../../ui/PanelView/PanelView.jsx";
+import { Text } from "../../ui/text/text.jsx";
+import {CheckIcon, ArrowLeftIcon} from "../../ui/icons/icons.jsx";
 import {useState} from "react";
-import {Toggle} from "../ui/Toggle/Toggle.jsx";
+import {Toggle} from "../../ui/Toggle/Toggle.jsx";
 
 export const TelegramModal = ({
 	                              open = false,

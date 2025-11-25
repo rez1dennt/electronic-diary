@@ -1,11 +1,11 @@
 import "./ModalIntegration.scss";
-import { Modal } from "../ui/ModalView/ModalView.jsx";
-import { Layout } from "../ui/layout/layout.jsx";
-import { Button } from "../ui/button/button.jsx";
-import { CardStandart } from "../ui/card/card.jsx";
-import { CardView } from "../ui/cardView/cardView.jsx";
-import { Text } from "../ui/text/text.jsx";
-import { CrossIcon, CheckIcon, ArrowLeftIcon } from "../ui/icons/icons.jsx";
+import { Modal } from "../../ui/ModalView/ModalView.jsx";
+import { Layout } from "../../ui/layout/layout.jsx";
+import { Button } from "../../ui/button/button.jsx";
+import { CardStandart } from "../../ui/card/card.jsx";
+import { CardView } from "../../ui/cardView/cardView.jsx";
+import { Text } from "../../ui/text/text.jsx";
+import { CrossIcon, CheckIcon, ArrowLeftIcon } from "../../ui/icons/icons.jsx";
 import { useState } from "react";
 import { TelegramModal } from "../TelegramModal/TelegramModal.jsx";
 
