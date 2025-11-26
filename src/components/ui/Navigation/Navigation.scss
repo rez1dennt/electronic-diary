@@ -2,6 +2,11 @@
 @import "/src/styles/mixins";
 
 .navigation {
+	// ДОБАВЛЯЕМ CSS-переменную для базового размера
+	--navigation-size: 60px;
+	--navigation-size-mobile: clamp(30px, 15vw, 50px);
+	--navigation-size-small: clamp(44px, 14vw, 55px);
+	
 	position: fixed;
 	top: 40px;
 	z-index: 999;
@@ -9,7 +14,6 @@
 	min-width: fit-content;
 	
 	> .layout {
-		// УБИРАЕМ gap: 10px и заменяем на margin для контейнеров
 		display: flex;
 		align-items: center;
 	}
@@ -21,13 +25,13 @@
 		border-radius: 999px;
 		position: relative;
 		width: fit-content;
-		min-width: 60px;
-		min-height: 60px;
+		// ИСПОЛЬЗУЕМ переменную
+		min-width: var(--navigation-size);
+		min-height: var(--navigation-size);
 		overflow: hidden;
 		transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 		flex-shrink: 0;
 		
-		// ДОБАВЛЯЕМ адаптивный отступ между контейнерами
 		&:not(:last-child) {
 			margin-right: clamp(8px, 2vw, 10px);
 		}
@@ -47,12 +51,10 @@
 			
 			[data-theme="light"] & {
 				background-color: $white;
-				box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
 			}
 			
 			[data-theme="dark"] & {
 				background-color: $darkgrey;
-				box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
 			}
 		}
 		
@@ -109,18 +111,19 @@
 				transform: translateX(0) !important;
 			}
 			
-			// ИСПРАВЛЕНИЕ: Для неактивных контейнеров на ПК убираем сжатие
 			@media (min-width: 476px) {
+				// ИСПОЛЬЗУЕМ переменную
 				width: auto !important;
-				min-width: 60px !important;
+				min-width: var(--navigation-size) !important;
 				
 				.navigationItem.last-active {
 					width: auto !important;
-					min-width: 60px !important;
+					min-width: var(--navigation-size) !important;
 					padding: 10px !important;
 				}
 			}
 		}
+		
 		&.header__search {
 			width: auto !important;
 			flex: none !important;
@@ -128,7 +131,8 @@
 			
 			.navigationItem {
 				min-width: auto !important;
-				min-height: 60px !important;
+				// ИСПОЛЬЗУЕМ переменную
+				min-height: var(--navigation-size) !important;
 				padding: 10px 16px !important;
 				width: auto !important;
 				flex: none !important;
@@ -160,6 +164,11 @@
 // Мобильная версия - базовая (350px - 475px)
 @media (max-width: 475px) {
 	.navigation {
+		// ПЕРЕОПРЕДЕЛЯЕМ переменные для мобильных
+		--navigation-size: clamp(40px, 12vw, 50px); // УМЕНЬШИЛИ
+		--navigation-size-mobile: clamp(40px, 12vw, 50px); // УМЕНЬШИЛИ
+		--navigation-size-small: clamp(36px, 10vw, 44px); // УМЕНЬШИЛИ
+		
 		top: auto;
 		bottom: 20px;
 		width: 100vw !important;
@@ -173,11 +182,11 @@
 		}
 		
 		.navigationContainer {
-			min-width: clamp(50px, 15vw, 60px) !important;
-			min-height: clamp(50px, 15vw, 60px) !important;
+			// ИСПОЛЬЗУЕМ переменные
+			min-width: var(--navigation-size-mobile) !important;
+			min-height: var(--navigation-size-mobile) !important;
 			flex-shrink: 0;
 			
-			// ДОБАВЛЯЕМ отступы между контейнерами для диапазона 350-475px
 			&:not(:last-child) {
 				margin-right: clamp(6px, 1.5vw, 8px) !important;
 			}
@@ -203,12 +212,13 @@
 			&.header__search {
 				min-width: auto !important;
 				width: auto !important;
+				min-height: var(--navigation-size-mobile) !important;
 				flex: none !important;
 				margin-left: clamp(4px, 2vw, 8px) !important;
 				
 				.navigationItem {
 					min-width: auto !important;
-					min-height: clamp(50px, 15vw, 60px) !important;
+					min-height: var(--navigation-size-mobile) !important;
 					padding: clamp(8px, 2.5vw, 12px) clamp(12px, 3vw, 16px) !important;
 					width: auto !important;
 					flex: none !important;
@@ -228,7 +238,7 @@
 			
 			&:not(.active) {
 				.navigationItem.last-active {
-					min-width: clamp(50px, 15vw, 60px) !important;
+					min-width: var(--navigation-size-mobile) !important;
 					width: 100% !important;
 				}
 			}
@@ -241,8 +251,8 @@
 		.navigationItem {
 			flex-direction: column !important;
 			gap: 4px !important;
-			min-width: clamp(50px, 15vw, 60px) !important;
-			min-height: clamp(50px, 15vw, 60px) !important;
+			min-width: var(--navigation-size-mobile) !important;
+			min-height: var(--navigation-size-mobile) !important;
 			padding: clamp(8px, 2.5vw, 12px) !important;
 			
 			.text {
@@ -255,6 +265,7 @@
 				height: clamp(18px, 5vw, 20px) !important;
 			}
 		}
+		
 		.navigationContainer.active {
 			.navigationItem {
 				width: 50% !important;
@@ -274,8 +285,8 @@
 			.navigationItem.last-active {
 				display: flex !important;
 				padding: clamp(8px, 2.5vw, 12px) !important;
-				min-width: clamp(50px, 15vw, 60px) !important;
-				min-height: clamp(50px, 15vw, 60px) !important;
+				min-width: var(--navigation-size-mobile) !important;
+				min-height: var(--navigation-size-mobile) !important;
 				transform: scale(0.95);
 				width: 100% !important;
 				flex: 0 0 100% !important;
@@ -287,13 +298,17 @@
 // Очень маленькие экраны (до 350px)
 @media (max-width: 350px) {
 	.navigation {
+		// ПЕРЕОПРЕДЕЛЯЕМ переменные для очень маленьких экранов
+		--navigation-size: clamp(44px, 14vw, 55px);
+		--navigation-size-mobile: clamp(44px, 14vw, 55px);
+		--navigation-size-small: clamp(44px, 14vw, 55px);
+		
 		padding: 0 12px !important;
 		
 		.navigationContainer {
-			min-width: clamp(44px, 14vw, 55px) !important;
-			min-height: clamp(44px, 14vw, 55px) !important;
+			min-width: var(--navigation-size-small) !important;
+			min-height: var(--navigation-size-small) !important;
 			
-			// УМЕНЬШАЕМ отступы между контейнерами для очень маленьких экранов
 			&:not(:last-child) {
 				margin-right: clamp(4px, 1vw, 6px);
 			}
@@ -305,7 +320,7 @@
 				
 				.navigationItem {
 					min-width: auto !important;
-					min-height: clamp(44px, 14vw, 55px) !important;
+					min-height: var(--navigation-size-small) !important;
 					padding: clamp(6px, 2vw, 10px) clamp(10px, 2.5vw, 14px) !important;
 					
 					.text {
@@ -321,14 +336,14 @@
 			
 			&:not(.active) {
 				.navigationItem.last-active {
-					min-width: clamp(44px, 14vw, 55px) !important;
+					min-width: var(--navigation-size-small) !important;
 				}
 			}
 		}
 		
 		.navigationItem {
-			min-width: clamp(44px, 14vw, 55px) !important;
-			min-height: clamp(44px, 14vw, 55px) !important;
+			min-width: var(--navigation-size-small) !important;
+			min-height: var(--navigation-size-small) !important;
 			padding: clamp(6px, 2vw, 10px) !important;
 			
 			.text {
@@ -350,8 +365,8 @@
 		.navigationContainer:not(.active) {
 			.navigationItem.last-active {
 				padding: clamp(6px, 2vw, 10px) !important;
-				min-width: clamp(44px, 14vw, 55px) !important;
-				min-height: clamp(44px, 14vw, 55px) !important;
+				min-width: var(--navigation-size-small) !important;
+				min-height: var(--navigation-size-small) !important;
 			}
 		}
 	}
@@ -371,7 +386,7 @@
 	}
 }
 
-// Анимация подпрыгивания для обычных кнопок
+// Анимации остаются без изменений
 @keyframes buttonRelease {
 	0% {
 		transform: scale(0.92);
@@ -384,7 +399,6 @@
 	}
 }
 
-// Анимация подпрыгивания для маленьких кнопок
 @keyframes buttonReleaseSmall {
 	0% {
 		transform: scale(0.85);

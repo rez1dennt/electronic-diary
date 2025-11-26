@@ -6,6 +6,7 @@ export const MenuContainer = ({
     children,
     className = "",
     isClosing = false,
+    scroll = false,
     ...props
 }) => {
     const childrenArray = Children.toArray(children);
@@ -27,7 +28,7 @@ export const MenuContainer = ({
     });
     
     return (
-        <div className={`menuContainer ${isClosing ? 'menuContainer--closing' : ''} ${className}`.trim()} {...props}>
+        <div className={`menuContainer ${isClosing ? 'menuContainer--closing' : ''} ${className}`.trim()} data-scroll={scroll} {...props}>
             {enhancedChildren}
         </div>
     );
@@ -57,6 +58,7 @@ export const MenuItem = ({
             <Button
                 className="menuItem__button"
                 variant="border"
+                isWide={true}
                 onClick={handleClick}
                 data-position={position}
                 {...props}

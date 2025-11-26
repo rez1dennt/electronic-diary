@@ -98,7 +98,7 @@ export const ConnectableInput = forwardRef(({
     };
 
     return (
-        <UIComponent className={`input ${className}`} {...props}>
+        <UIComponent className={`input ${className}`} {...props} data-scroll="false">
             <UIComponent
                 className={`
                     input__field-wrapper

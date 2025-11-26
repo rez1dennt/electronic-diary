@@ -72,7 +72,6 @@ const UIComponent = (props) => {
 		noContentView,
 		dimmed,
 		borderRadiusVariant,
-		сд,
 		toggle,        // ← ДОБАВЬ ЭТУ СТРОКУ
 		active,        // ← ДОБАВЬ ЭТУ СТРОКУ
 		// Добавь сюда другие кастомные пропы, которые видишь в ошибках

@@ -69,3 +69,45 @@ export const LessonMenu = () => {
         </MenuContainer>
     );
 };
+
+export const FilterMenu = () => {
+    const [isFilterOpen, setIsFilterOpen] = useState(false);
+    const [isClosing, setIsClosing] = useState(false);
+
+    const handleClose = () => {
+        setIsClosing(true);
+        setTimeout(() => {
+            setIsFilterOpen(false);
+            setIsClosing(false);
+        }, 400);
+    };
+
+    const handleToggle = (open) => {
+        if (open === false) {
+            handleClose();
+        } else {
+            setIsFilterOpen(true);
+        }
+    };
+
+    return (
+        <MenuContainer className="mainContainer" isClosing={isClosing} scroll={true}>
+            {/* Основная кнопка */}
+            <MenuItem 
+                isOpen={isFilterOpen}
+                onToggle={handleToggle}
+            >
+                Фильтры
+            </MenuItem>
+
+            {/* Дополнительные кнопки - ВНУТРИ того же контейнера */}
+            {isFilterOpen && (
+                <>
+                    <MenuItem>Вся группа</MenuItem>
+                    <MenuItem>Только 1 п/г</MenuItem>
+                    <MenuItem>Только 2 п/г</MenuItem>
+                </>
+            )}
+        </MenuContainer>
+    );
+};

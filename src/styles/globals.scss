@@ -65,6 +65,9 @@
     --gap-header-and-content: 30px;
     --gap-header-and-content2: 15px;
     --gap-header-and-content3: 10px;
+    --padding-card: 35px;
+    --padding-button-default: 20px;
+    --padding-button-wide: 15px 25px;
 }
 
 @media (max-width: 768px) {
@@ -74,8 +77,9 @@
 
         --min-width-card-compact: 200px;
         --min-width-card-wide: 220px;
-        --min-height-card: 275px;
+        --min-height-card: 200px;
         --min-height-card-double: 200px;
+        --padding-card: 25px;
 
         --gap-content-panel: 160px;
 	}
@@ -89,7 +93,7 @@
 
 @media (max-width: 476px) {
 	:root {
-		--padding-content-side: 30px;
+		--padding-content-side: 20px;
         --padding-bottom-priorityView: 30px;
 	}
 }
