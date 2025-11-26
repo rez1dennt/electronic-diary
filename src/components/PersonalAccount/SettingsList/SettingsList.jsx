@@ -5,7 +5,7 @@ import { ContentView } from "../../ui/ContentView/ContentView.jsx";
 import { Layout } from "../../ui/layout/layout.jsx";
 import { Text } from "../../ui/text/text.jsx";
 import { useState } from "react";
-import ModalIntegration from "../../ModalIntegration/ModalIntegration.jsx";
+import ModalIntegration from "../../Modals/ModalIntegration/ModalIntegration.jsx";
 
 const SettingsList = () => {
 	const [isModalOpen, setIsModalOpen] = useState(false);

@@ -13,7 +13,7 @@ const grades = () => {
 
 		<ContentView orientation="vertical" gap="var(--gap-header-and-content)">
 			<Layout gap="10px" className="text__nowrap">
-				<Text variant="display" noContentView="true" dimmed="true" >Оценки за</Text>
+				<Text variant="display" noContentView="true" dimmed="true"  >Оценки за</Text>
 				<Input variant="display" noContentView="true">Сегодня</Input>
 			</Layout>
 
