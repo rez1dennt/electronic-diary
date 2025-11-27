@@ -53,6 +53,10 @@
         @include button-active;
     }
 
+    &--wide {
+        padding: var(--padding-button-wide);
+    }
+
     // Наследование для иконок
     & .icon {
         color: inherit;

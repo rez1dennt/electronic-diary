@@ -18,6 +18,7 @@ export const Button = ({
     isFloating = false,
     isNavigation = false,
     borderRadius = "default",
+    isWide = false,
     className = "",
     ...props
 
@@ -34,6 +35,7 @@ export const Button = ({
         active && "button--active",
         isFloating && "button--floating",
         isNavigation && "button--navigation",
+        isWide && "button--wide",
         className
     ].filter(Boolean).join(" ");
 

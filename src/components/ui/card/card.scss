@@ -38,6 +38,11 @@
         align-items: center;
         justify-content: space-between;
     }
+
+    &__border {
+        @include card-border;
+    }
+
     // Fill варианты
     &__fill {
 
@@ -111,17 +116,17 @@
         @include card-hover();
     }
 
+    &__vertical {
+        .card__title {
+            @include text-header;
+        }
+    }
+
 }
 @media (max-width: 768px) {
 	.card {
-		padding: 25px;
-
         &__vertical {
             width: calc(100vw - 2 * var(--padding-content-side))!important;
-
-            .card__title {
-                @include text-header;
-            }
         }
 	}
 }

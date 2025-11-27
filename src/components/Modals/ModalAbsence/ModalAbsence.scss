@@ -14,10 +14,14 @@
 @media (max-width: 545px) {
 	.modalAbsence {
 		&__pageCards {
-			display: grid !important;
-			gap: 16px;
+			display: flex !important;
+			flex-direction: row;
 			width: 100%;
-			grid-template-columns: repeat(auto-fit, minmax(240px, 1fr))!important;
+
+			.card {
+				min-width: 0 !important;
+				width: 100% !important;
+			}
 		}
 		
 	}

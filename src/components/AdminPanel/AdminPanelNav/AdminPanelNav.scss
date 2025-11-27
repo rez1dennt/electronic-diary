@@ -24,6 +24,11 @@
 	
 	}
 
+.floatKeyboard {
+	z-index: 1 !important;
+	padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
 @media(max-width: 475px) {
 	.AdminPanel__Nav {
 		margin-bottom: 30px !important;

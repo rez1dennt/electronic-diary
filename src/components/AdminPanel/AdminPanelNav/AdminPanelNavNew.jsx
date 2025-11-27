@@ -14,9 +14,12 @@ import { ConnectableInput } from "../../ui/InputConnected/InputConnected.jsx";
 import { InputSuggestionsProvider } from "../../ui/InputConnected/InputConnectedContext.jsx";
 import { SuggestionsContainer } from "../../ui/InputConnected/SuggestionsContainer.jsx";
 import { AdminKeyboard } from "../AdminKeyboard/AdminKeyboard.jsx";
+import { usePagedView, Pages } from "../../ui/PageView/PageView.jsx";
 
 
 export const AdminPanelNavNew = () => {
+
+	const pagedView = usePagedView(1);
 	const [students, setStudents] = useState([
 		{ id: 1, name: "Айсин Рамиль", group: "1 п/г", isAdmin: false },
 		{ id: 2, name: "Айсин Рамиль", group: "1 п/г", isAdmin: false },
@@ -153,7 +156,7 @@ export const AdminPanelNavNew = () => {
 	return (
 		<>
 			<InputSuggestionsProvider>
-				<ContentView>
+				<ContentView className="marginTop-is-default-padding">
 
 
 					<Layout orientation="vertical" className="no-content-view">
@@ -262,26 +265,27 @@ export const AdminPanelNavNew = () => {
 
 				</ContentView>
 
-				<FloatPanelView gap="30px" className="text__nowrap hide-on-desktop">
-					<ContentView orientation="vertical" gap="40px">
-						<Layout className="no-content-view" orientation="vertical" gap="15px">
-							<Layout orientation="horizontal" space_between={true} className="no-content-view">
-								<ConnectableInput id="student" placeholder="Поиск студента" variant="display"
-									suggestions={[
-										'Айсин Рамиль',
-										'Аникина дарья', 
-										'Архипова Полина'
-									]}></ConnectableInput>
+				<FloatPanelView gap="30px" className="text__nowrap hide-on-desktop floatKeyboard">
+					<Pages pagedView={pagedView}>
+						<ContentView orientation="vertical" gap="20px">
+							<Layout orientation="vertical" className="no-content-view" gap="15px">
+								<Layout orientation="horizontal" gap="15px" space_between={true}>
+									<ConnectableInput id="student" placeholder="Поиск студента" variant="display"
+										suggestions={[
+											'Айсин Рамиль',
+											'Аникина дарья', 
+											'Архипова Полина'
+										]}></ConnectableInput>
 
-								<Button variant="border" icon={<SelectIcon />} borderRadius="capsule" isFloating={true}/>
-							
+									<Button variant="border" icon={<SelectIcon />} borderRadius="capsule" isFloating={true} />
+								</Layout>
+
+								<SuggestionsContainer activeId="student" scroll="true" />
 							</Layout>
-							<SuggestionsContainer activeId="student" scroll="true" />
-						</Layout>
-						
-						<AdminKeyboard className="no-content-view"></AdminKeyboard>
 
-					</ContentView>
+							<AdminKeyboard/>
+						</ContentView>
+					</Pages>
 				</FloatPanelView>
 			</InputSuggestionsProvider>
 		</>

@@ -39,7 +39,7 @@
 	display: flex;
 	flex-direction: row;
 	border-radius: $border-radius-button;
-	padding: $padding-button;
+	padding: var(--padding-button-default);
 	text-align: center;
 	cursor: pointer;
 	font-family: $font-family;
@@ -48,6 +48,19 @@
 	height: fit-content;
 	border: none;
 	transition: all 0.1s ease-in;
+
+	-webkit-touch-callout: none;
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+    user-select: none;
+    cursor: pointer;
+
+	// АНИМАЦИЯ ТЫКАНИЯ ИЗ MENUITEM
+	&:active:not(:disabled) {
+		transform: scale(0.95);
+		transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 2) !important;
+	}
 
 	&:disabled {
 		cursor: default;
@@ -291,14 +304,14 @@
 
 @mixin card-base {
 	border-radius: $border-radius-card;
-	padding: $padding-card;
+	padding: var(--padding-card);
 	position: relative;
 	display: flex;
 	justify-content: space-between;
 	overflow: hidden;
 
 	.card__title {
-		@include text-display();
+		@include text-header();
 	}
 
 	.card__horizontal .card__additionalBlock {
@@ -340,6 +353,21 @@
 	.card__title,
 	.card__additionalBlock {
 		color: $colorText;
+
+		* {
+			color: inherit;
+		}
+	}
+}
+
+@mixin card-border() {
+	color: var(--color-page);
+	background: var(--background-page);
+	border: var(--color-border) 1px solid;
+
+	.card__title,
+	.card__additionalBlock {
+		color: var(--color-page);
 
 		* {
 			color: inherit;
