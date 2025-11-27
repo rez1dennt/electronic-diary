@@ -155,13 +155,13 @@ export const AdminPanelNavNew = () => {
 
 	return (
 		<>
-			<InputSuggestionsProvider>
-				<ContentView className="marginTop-is-default-padding">
+			<InputSuggestionsProvider >
+				<ContentView className="marginTop-is-default-padding  AdminPanelNavNew">
 
 
 					<Layout orientation="vertical" className="no-content-view">
 
-						<Layout className="hide-on-mobile text__nowrap" space_between={true} marginBottom="30px" align="end">
+						<Layout className="hide-on-mobile  text__nowrap" space_between={true} marginBottom="30px" align="end">
 							<Layout gap="10px">
 								<Button noContentView="true" variant="border" borderRadius="capsule"
 									onClick={startAddingStudent}
@@ -181,19 +181,19 @@ export const AdminPanelNavNew = () => {
 							</Button>
 						</Layout>
 
-						<Layout className="hide-on-desktop" space_between={true} marginBottom="30px">
+						<Layout className="hide-on-desktop " space_between={true} marginBottom="30px">
 							<Layout gap="10px">
-								<Button icon={<PlusIcon />} variant="border" isFloating="true"
+								<Button icon={<PlusIcon />} variant="border" isFloating="true" gap="0px"
 									onClick={startAddingStudent}
 									disabled={isAddingStudent}>
 
 								</Button>
-
-								<Button icon={<FileIcon />} variant="border" isFloating="true">
-
+								
+								<Button icon={<FileIcon />} variant="border" isFloating="true"  gap="0px" >
+								
 								</Button>
 
-								<Button icon={<UserIcon />} variant="border" isFloating="true">
+								<Button icon={<UserIcon />} variant="border" isFloating="true" gap="0px">
 
 								</Button>
 							</Layout>
@@ -236,36 +236,38 @@ export const AdminPanelNavNew = () => {
 								/>
 							))}
 						</CardView>
-						
-						<Layout orientation="vertical" gap="200px" marginTop="60px">
-							<Layout space_between={true} className="hide-on-mobile text__nowrap">
-								<Layout orientation="vertical" gap="15px" className="no-content-view">
-									<ConnectableInput id="student" placeholder="Поиск студента" variant="display"
-										suggestions={[
-											'Айсин Рамиль',
-											'Аникина дарья', 
-											'Архипова Полина'
-										]}></ConnectableInput>
-
-									<SuggestionsContainer activeId="student" scroll="true" />
+				
+							<Layout orientation="vertical" gap = "100px"  marginTop="60px">
+								<Layout space_between={true} className="hide-on-mobile text__nowrap">
+									<Layout orientation="vertical" gap="15px" className="no-content-view">
+										<ConnectableInput id="student" placeholder="Поиск студента" variant="display"
+										                  suggestions={[
+											                  'Айсин Рамиль',
+											                  'Аникина дарья',
+											                  'Архипова Полина'
+										                  ]}></ConnectableInput>
+										
+										<SuggestionsContainer activeId="student" scroll="true" />
+									</Layout>
+									
+									<Button variant="border" icon={<SelectIcon />} borderRadius="capsule">
+										Выбрать
+									</Button>
 								</Layout>
-
-								<Button variant="border" icon={<SelectIcon />} borderRadius="capsule">
-									Выбрать
-								</Button>
+								
+								<Layout className="hide-on-mobile text__nowrap">
+									<Button variant="border" icon={<ArrowLeftIcon />} borderRadius="capsule">
+										Назад
+									</Button>
+								</Layout>
 							</Layout>
-
-							<Layout className="hide-on-mobile text__nowrap">
-								<Button variant="border" icon={<ArrowLeftIcon />} borderRadius="capsule">
-									Назад
-								</Button>
-							</Layout>
-						</Layout>
+					
+						
 					</Layout>
 
 				</ContentView>
 
-				<FloatPanelView gap="30px" className="text__nowrap hide-on-desktop floatKeyboard">
+				<FloatPanelView gap="30px" className="text__nowrap hide-on-desktop floatKeyboard AdminPanelNavNew__float">
 					<Pages pagedView={pagedView}>
 						<ContentView orientation="vertical" gap="20px">
 							<Layout orientation="vertical" className="no-content-view" gap="15px">
@@ -277,7 +279,7 @@ export const AdminPanelNavNew = () => {
 											'Архипова Полина'
 										]}></ConnectableInput>
 
-									<Button variant="border" icon={<SelectIcon />} borderRadius="capsule" isFloating={true} />
+									<Button variant="border" icon={<SelectIcon />} borderRadius="capsule" isFloating={true} gap="0px" />
 								</Layout>
 
 								<SuggestionsContainer activeId="student" scroll="true" />

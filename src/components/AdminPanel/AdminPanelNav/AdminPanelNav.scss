@@ -46,3 +46,22 @@
 
 
 
+@media(max-width: 645px) {
+	
+	.AdminPanelNavNew__float {
+		display: flex !important;
+	}
+	
+	.AdminPanelNavNew {
+		.hide-on-mobile {
+			display: none !important;
+		}
+		
+		.hide-on-desktop {
+			display: flex !important;
+		}
+	}
+}
+
+
+

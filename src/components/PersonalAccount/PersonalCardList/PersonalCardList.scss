@@ -12,6 +12,8 @@
 	@media (max-width: 475px) {
 		.hide-on-mobile {
 			display: none !important;
+			margin-bottom: 0 !important;
+			margin-top: 0 !important;
 		}
 		
 		.PersonalCard__nav {

@@ -14,9 +14,12 @@ export const ModalLogin = ({
 	                           buttonText = "",
 	                           onButtonClick,
 	                           className = "",
-	                           type = "", // background модального окна
-	                           showButton = true, // показывать/скрывать кнопку
-	                           showCloseIcon = true  // показывать/скрывать крестик
+	                           type = "",
+	                           showButton = true,
+	                           showCloseIcon = true,
+	                           children,
+	                           descriptionColor = "inherit",
+	                           buttonVariant = "glass" // Добавляем пропс для variant кнопки
                            }) => {
 	
 	const handleButtonClick = () => {
@@ -27,23 +30,6 @@ export const ModalLogin = ({
 		}
 	};
 	
-	// Функция для обработки переносов
-	const renderDescription = () => {
-		if (typeof description === 'string' && description.includes('<br/>')) {
-			// Разбиваем строку по <br/> и рендерим каждую часть
-			const parts = description.split('<br/>');
-			return parts.map((part, index) => (
-				<Text key={index} variant="header">
-					{part}
-					{index < parts.length - 1 && <br />}
-				</Text>
-			));
-		}
-		
-		// Если нет <br/>, просто рендерим как есть
-		return <Text variant="header">{description}</Text>;
-	};
-	
 	return (
 		<Modal
 			className={`ModalLogin ModalLogin--${type} ${className}`}
@@ -52,24 +38,28 @@ export const ModalLogin = ({
 			space_between={true}
 		>
 			<ContentView orientation="vertical" space_between={true} style={{height: '100%'}}>
-
+				
 				{showCloseIcon && (
 					<Layout space_between={true}>
 						<CrossIcon onClick={onClose} color="inherit" style={{cursor: 'pointer'}} />
 					</Layout>
 				)}
 				
-				<div style={{flex: 1}}></div>
-				
 				<Layout orientation="vertical" gap="20px" style={{marginBottom: '20px'}}>
 					<Layout orientation="vertical" gap="10px">
 						<Text variant="display">{title}</Text>
-						{renderDescription()}
+						<Text
+							variant="header"
+							style={{ color: descriptionColor }}
+						>
+							{description}
+						</Text>
 					</Layout>
 					
-					{/* Кнопка рендерится только если showButton = true */}
+					{children}
+					
 					{showButton && (
-						<Button variant="glass" onClick={handleButtonClick}>
+						<Button variant={buttonVariant} onClick={handleButtonClick}>
 							{buttonText}
 						</Button>
 					)}
