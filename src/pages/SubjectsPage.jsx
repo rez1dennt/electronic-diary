@@ -114,7 +114,7 @@ const SubjectsPage = () => {
 			}
 		];
 
-		openContextMenu(e.clientX, e.clientY, menuItems, { textOnly: true });
+		openContextMenu(e.clientX, e.clientY, menuItems, { textOnly: false });
 	};
 
 	// Переключение выбора карточки

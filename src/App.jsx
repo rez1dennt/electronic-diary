@@ -11,25 +11,30 @@ import { Navigation } from "./components/ui/Navigation/Navigation.jsx";
 import { ContextMenuProvider } from "./components/ui/ContextMenu/ContextMenuProvider.jsx";
 import Settings from "./pages/Settings.jsx";
 import SubjectsPage from "./pages/SubjectsPage.jsx";
+import { NotificationProvider } from "./components/ui/NotificationView/NotificationProvider.jsx";
+import { NotificationsRenderer } from "./components/ui/NotificationView/NotificationRender.jsx";
 
 const AppContent = () => {
 	
 	return (
-		<ContextMenuProvider>
-			<ThemeProvider>
-				<Navigation />
+		<NotificationProvider>
+			<NotificationsRenderer/>
+			<ContextMenuProvider>
+				<ThemeProvider>
+					<Navigation />
+					
+					<Routes>
+						<Route path="/" element={<Home />} />
+						<Route path="/settings" element={<Settings />} />
+						<Route path="/subjectsPage" element={<SubjectsPage />} />
+						<Route path="/PersonalAccount" element={<PersonalAccount />} />
+						<Route path="/AdminPanel" element={<AdminPanel />} />
+						<Route path="/timetable" element={<TimeTable />} /> {/* ← Добавьте этот маршрут */}
+					</Routes>
 				
-				<Routes>
-					<Route path="/" element={<Home />} />
-					<Route path="/settings" element={<Settings />} />
-					<Route path="/subjectsPage" element={<SubjectsPage />} />
-					<Route path="/PersonalAccount" element={<PersonalAccount />} />
-					<Route path="/AdminPanel" element={<AdminPanel />} />
-					<Route path="/timetable" element={<TimeTable />} /> {/* ← Добавьте этот маршрут */}
-				</Routes>
-			
-			</ThemeProvider>
-		</ContextMenuProvider>
+				</ThemeProvider>
+			</ContextMenuProvider>
+		</NotificationProvider>
 	);
 };
 
