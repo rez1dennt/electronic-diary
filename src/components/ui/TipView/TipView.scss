@@ -1,0 +1,18 @@
+
+.tip-context-menu {
+    width: fit-content !important;
+    cursor:help !important;
+
+    > * {
+        cursor:help !important;
+    }
+
+    .text:has(span) {
+        display: flex !important;
+        flex-direction: column !important;
+    }
+}
+
+.tip-view {
+    cursor:help !important;
+}

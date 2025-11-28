@@ -14,6 +14,8 @@ import { SuggestionsContainer } from "../../ui/InputConnected/SuggestionsContain
 
 import { useState, useCallback } from "react";
 
+import TipView from "../../ui/TipView/TipView.jsx"
+
 const ModalAbsence = ({
 	                      className = "",
 	                      onClose,
@@ -30,6 +32,12 @@ const ModalAbsence = ({
 	const handleSelectChange = useCallback((selected) => {
 		setSelectedCards(selected);
 	}, []);
+
+	const infoMenuItems = [
+    {
+		label: "Официальный документ,\nподписанный вашими\n родителями или колледжем"
+		},
+	];
 	
 	// Исправление 2: Убрали булево значение active
 	return (
@@ -73,10 +81,18 @@ const ModalAbsence = ({
 							size="wide"
 							dimmedAdditionalText={true}
 						/>
+
+						
 						<CardStandart
 							title="По документу"
 							size="wide"
-							element={<InfoCircleIcon />}
+							element={
+							<TipView
+								menuItems={infoMenuItems}
+								menuOptions={{ textOnly: true }}
+								trigger="hover">
+								<InfoCircleIcon />
+							</TipView>}
 						/>
 					</CardView>
 				</Layout>
@@ -85,7 +101,7 @@ const ModalAbsence = ({
 					<InputSuggestionsProvider>
 						<Layout orientation="vertical" gap="10px">
 							<Layout gap="10px">
-								<Text variant="display">с</Text>
+								<Text variant="display" dimmed={true}>с</Text>
 								<ConnectableInput
 									variant="display"
 									placeholder="Сегодня"
@@ -101,7 +117,7 @@ const ModalAbsence = ({
 						{selectedCards.includes("card-1") && ( // или "card-0" в зависимости от реализации CardView
 							<Layout orientation="vertical" gap="10px">
 								<Layout gap="10px">
-									<Text variant="display">до</Text>
+									<Text variant="display" dimmed={true}>до</Text>
 									<ConnectableInput
 										variant="display"
 										placeholder="день.месяц.год"
