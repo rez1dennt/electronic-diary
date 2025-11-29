@@ -1,9 +1,9 @@
 import "./App.scss";
-import { BrowserRouter as Router, Routes, Route, useLocation } from "react-router-dom";
+import { BrowserRouter as Router, Routes, Route, } from "react-router-dom";
 
 import { AdminPanel } from "./pages/AdminPanel.jsx";
 import Home from "./pages/Home.jsx";
-import ListOfSubjects from "./pages/SubjectsPage.jsx";
+
 import PersonalAccount from "./pages/PersonalAccount.jsx";
 import TimeTable from "./pages/TimeTable.jsx" // ← Добавьте этот импорт
 import { ThemeProvider } from "./components/ui/themeContext/themeContext.jsx";
