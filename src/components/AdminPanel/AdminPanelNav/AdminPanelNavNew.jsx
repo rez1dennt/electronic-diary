@@ -134,17 +134,15 @@ export const AdminPanelNavNew = () => {
 		openContextMenu(e.clientX, e.clientY, menuItems);
 	};
 
-	// Обработчик контекстного меню для пустой области
 	const handleEmptyContextMenu = (e) => {
 		e.preventDefault();
 
-		console.log("Empty area context menu");
 
 		const menuItems = [
 			{
 				label: "Добавить студента",
 				onClick: () => {
-					console.log("Menu click - add student");
+		
 					startAddingStudent();
 				}
 			}

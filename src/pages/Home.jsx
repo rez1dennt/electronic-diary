@@ -50,7 +50,7 @@ const Home = () => {
 	return (
 		<>
 			<PriorityView priorityItems={priorityData} />
-			
+			<Button onClick={() => openModal('fileName')}>открыть</Button>
 			<ModalManager
 				activeModal={activeModal}
 				modalProps={modalProps}
