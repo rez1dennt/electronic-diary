@@ -107,7 +107,7 @@ export const CardStandart = ({
 }
 
 
-export const CardGrade = ({ grade = '', subject, tip, ...props }) => {
+export const CardGrade = ({ grade = '', subject, tip, date="", ...props}) => {
 	const gradeMap = {
 		'5': { title: 'Отлично', color: 'green' },
 		'4': { title: 'Хорошо', color: 'orange' },
