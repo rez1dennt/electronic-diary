@@ -1,0 +1,30 @@
+@use "../../../styles/variables.scss" as *;
+
+.modalAutorization {
+    .text__dimmed {
+        mix-blend-mode: multiply;
+    }
+
+    [data-theme="dark"] & {
+        .text__dimmed {
+            mix-blend-mode: screen;
+        }
+    }
+
+    @media (max-width: 475px) {
+        max-height: none;
+        height: 100vh;
+        top: 0;
+        border-radius: 0;
+        padding-bottom: var(--padding-content-side);
+
+        .contentView {
+            justify-content: space-between !important;
+            height: 100%;
+        }
+
+        &::before {
+            border-radius: 0;
+        }
+    }
+}

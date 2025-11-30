@@ -40,6 +40,11 @@
         &::placeholder {
             opacity: 0.1;
             color: inherit;
+            mix-blend-mode: multiply;
+
+            [data-theme="dark"] & {
+                mix-blend-mode: screen;
+            }
         }
 
         &__caption {
@@ -77,7 +82,11 @@
         line-height: $line-height; // Такая же высота строки
         opacity: 0.1 !important;
 
+        mix-blend-mode: multiply;
 
+        [data-theme="dark"] & {
+            mix-blend-mode: screen;
+        }
     }
 
     &__toggle-visibility {

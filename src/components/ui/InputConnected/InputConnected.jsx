@@ -1,11 +1,11 @@
 import UIComponent from "../UIComponent/UIComponent";
 import { Text } from "../text/text";
-
 import React, { useState, useRef, useEffect, forwardRef } from 'react';
 import { useInputSuggestions } from "./InputConnectedContext";
 
 export const ConnectableInput = forwardRef(({
     id,
+    value: externalValue,
     onChange,
     placeholder = "",
     type = "text",
@@ -14,7 +14,6 @@ export const ConnectableInput = forwardRef(({
     suggestions = [],
     onSuggestionSelect,
     variant = "body",
-    children,
     className = "",
     ...props
 }, ref) => {
@@ -27,38 +26,40 @@ export const ConnectableInput = forwardRef(({
 
     const { registerInput, unregisterInput, updateInput, inputs } = useInputSuggestions();
 
-    const initial = (typeof children === "string" ? children : "") || "";
-    const ctxValue = inputs[id]?.value ?? initial;
-    const [value, setValue] = useState(ctxValue);
+    const ctxValue = inputs[id]?.value ?? '';
+    const displayValue = externalValue !== undefined ? externalValue : ctxValue;
 
     // регистрируем в контексте
     useEffect(() => {
         if (!id) return;
-        registerInput(id, { value, suggestions, isFocused: false });
+        registerInput(id, { value: displayValue, suggestions, isFocused: false });
         return () => unregisterInput(id);
     }, [id]);
 
-    // обновление при изменении в контексте (например после выбора подсказки)
+    // Синхронизируем с внешним значением
     useEffect(() => {
-        const v = inputs[id]?.value;
-        if (v !== undefined && v !== value) {
-            setValue(v);
-            onChange?.({ target: { value: v } });
+        if (externalValue !== undefined && externalValue !== ctxValue) {
+            updateInput(id, { value: externalValue });
+        }
+    }, [externalValue]);
+
+    // ✅ Слушаем изменения из контекста (при выборе подсказки)
+    useEffect(() => {
+        const currentValue = inputs[id]?.value;
+        if (currentValue !== undefined && currentValue !== displayValue) {
+            // Вызываем onChange когда значение меняется через контекст
+            onChange?.({ target: { value: currentValue } });
+            setShowAutoComplete(false);
+            setAutoCompleteText("");
         }
     }, [inputs[id]?.value]);
 
-    // обновление списка подсказок
-    useEffect(() => {
-        updateInput(id, { suggestions });
-    }, [suggestions]);
-
     const handleChange = (e) => {
         const newValue = e.target.value;
-        setValue(newValue);
         updateInput(id, { value: newValue });
         onChange?.(e);
 
-        // автодополнение (серый текст)
+        // автодополнение
         if (suggestions.length > 0 && newValue) {
             const match = suggestions.find(s => s.toLowerCase().startsWith(newValue.toLowerCase()));
             if (match && match !== newValue) {
@@ -89,8 +90,9 @@ export const ConnectableInput = forwardRef(({
     const handleKeyDown = (e) => {
         if (e.key === 'Tab' && showAutoComplete) {
             e.preventDefault();
-            setValue(autoCompleteText);
-            updateInput(id, { value: autoCompleteText });
+            const newValue = autoCompleteText;
+            updateInput(id, { value: newValue });
+            onChange?.({ target: { value: newValue } });
             setShowAutoComplete(false);
             setAutoCompleteText("");
         }
@@ -116,7 +118,7 @@ export const ConnectableInput = forwardRef(({
                 <input
                     ref={localRef}
                     type={type === "password" ? (isMasked ? "password" : "text") : type}
-                    value={value}
+                    value={displayValue}
                     onChange={handleChange}
                     onFocus={handleFocus}
                     onBlur={handleBlur}
