@@ -4,7 +4,7 @@ import { Layout } from "../layout/layout.jsx";
 import { Text } from "../text/text.jsx";
 import { ChevronDownIcon } from "../icons/icons.jsx";
 
-const ContextMenu = ({
+export const ContextMenu = ({
 	                     x,
 	                     y,
 	                     items = [],

@@ -3,19 +3,18 @@ import { Button } from "../components/ui/button/button.jsx";
 import { CardStandart } from "../components/ui/card/card.jsx";
 import { CardView } from "../components/ui/cardView/cardView.jsx";
 import { ContentView } from "../components/ui/ContentView/ContentView.jsx";
-import { ArrowLeftIcon, CheckIcon, HamburgerIcon, SelectIcon } from "../components/ui/icons/icons.jsx";
+import { ArrowLeftIcon, CheckIcon,  SelectIcon } from "../components/ui/icons/icons.jsx";
 import { Layout } from "../components/ui/layout/layout.jsx";
-import { Text } from "../components/ui/text/text.jsx";
 import "../components/ListSubjects/SubjectsPage.scss";
 import { useContextMenu } from "../components/ui/ContextMenu/ContextMenuProvider.jsx";
-import { HelperMenu, LessonMenu, FilterMenu } from "../components/GradesPage/Menus/Menus.jsx";
+import { HelperMenu,  FilterMenu } from "../components/GradesPage/Menus/Menus.jsx";
 import { GradesKeyboard } from "../components/GradesPage/Keyboard/Keyboard.jsx";
 import { FloatPanelView } from "../components/ui/FloatPanelView/FloatPanelView.jsx";
 import { usePagedView, Pages, Dots } from "../components/ui/PageView/PageView.jsx"
 import { InputSuggestionsProvider } from "../components/ui/InputConnected/InputConnectedContext.jsx";
 import { SuggestionsContainer } from "../components/ui/InputConnected/SuggestionsContainer.jsx";
 import { ConnectableInput } from "../components/ui/InputConnected/InputConnected.jsx"
-import { Input } from "../components/ui/Input/Input.jsx"
+
 import { useMediaQuery } from "../components/ui/mediaHook/mediaHook.jsx";
 import { useNavigate } from "react-router-dom";
 
