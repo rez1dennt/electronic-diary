@@ -176,7 +176,7 @@ const SmartSearchInput = ({
     );
 };
 
-const Grades = ({ isFullscreen = false, onClose }) => {
+const Grades = ({ isFullscreen = false }) => {
     const [allGrades] = useState(mockGradesData);
     const [filteredGrades, setFilteredGrades] = useState([]);
     const [currentFilter, setCurrentFilter] = useState("");
@@ -216,7 +216,7 @@ const Grades = ({ isFullscreen = false, onClose }) => {
             const allSearchVariants = [];
             
             // Добавляем все варианты поиска для дат
-            for (const [isoDate, dateInfo] of dateSearchMap.entries()) {
+            for (const [ dateInfo] of dateSearchMap.entries()) {
                 allSearchVariants.push(...dateInfo.search);
             }
             
@@ -264,7 +264,7 @@ const Grades = ({ isFullscreen = false, onClose }) => {
             // Объединяем все (максимум 10 подсказок)
             const limitedSuggestions = [
                 ...basicDates,
-                ...recentDates, 
+                ...recentDates,
                 ...topSubjects,
                 ...randomTypes
             ].slice(0, 10);
@@ -370,8 +370,7 @@ const Grades = ({ isFullscreen = false, onClose }) => {
             }
         }
         
-        console.log('Найдено оценок:', filtered.length);
-        console.log('Критерий поиска:', info);
+       
         setFilteredGrades(filtered);
         setSearchInfo(info);
     };
@@ -386,7 +385,7 @@ const Grades = ({ isFullscreen = false, onClose }) => {
     };
 
     const handleSuggestionSelect = (selectedValue) => {
-        console.log('Выбрана подсказка:', selectedValue);
+      
         setCurrentFilter(selectedValue);
     };
 
