@@ -246,7 +246,7 @@ const ContextMenu = ({
 				>
 					<Layout className="contextMenu__item_label" gap="15px">
 						{item.icon && <span className="contextMenu__item_icon">{item.icon}</span>}
-						<Text variant="title">{item.label}</Text>
+						<Text variant="subtitle">{item.label}</Text>
 					</Layout>
 					
 					{item.children && (

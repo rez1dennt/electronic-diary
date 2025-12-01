@@ -12,7 +12,7 @@ const DropdownMenu = ({
     isSubmenu = false,
     onValueChange,
     initialValue,
-    textVariant = "header",
+    textVariant = "title",
     textDimmed = true,
     ...props
 }) => {

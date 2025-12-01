@@ -6,6 +6,7 @@ import { Toggle } from "../components/ui/Toggle/Toggle"
 import DropdownMenu from "../components/ui/DropdownMenu/DropdownMenu"
 import { CardStandart } from "../components/ui/card/card"
 import { useTheme } from "../components/ui/themeContext/themeContext"
+import { CardView } from "../components/ui/cardView/cardView"
 
 const Settings = () => {
 
@@ -33,27 +34,27 @@ const Settings = () => {
 				<Layout orientation="vertical" className="page__gap_standart">
 					<Layout orientation="vertical">
 						<Text variant="display" dimmed={true}>Уведомления</Text>
-						<Text  variant="header" dimmed={true}>Выберите какие уведомления вам стоит присылать в ботах</Text>
+						<Text  variant="title" dimmed={true}>Выберите какие уведомления вам стоит присылать в ботах</Text>
 					</Layout>
 					
 					<PanelView>
 						<Layout space_between={true}>
-							<Text variant="header">Изменения</Text>
+							<Text variant="title">Изменения</Text>
 							<Toggle></Toggle>
 						</Layout>
 
 						<Layout space_between={true}>
-							<Text variant="header">Новая оценка</Text>
+							<Text variant="title">Новая оценка</Text>
 							<Toggle></Toggle>
 						</Layout>
 
 						<Layout space_between={true}>
-							<Text variant="header">Советы</Text>
+							<Text variant="title">Советы</Text>
 							<Toggle></Toggle>
 						</Layout>
 
 						<Layout space_between={true}>
-							<Text variant="header">Дедлайны</Text>
+							<Text variant="title">Дедлайны</Text>
 							<Toggle></Toggle>
 						</Layout>
 					</PanelView>
@@ -62,28 +63,33 @@ const Settings = () => {
 				<Layout orientation="vertical" className="page__gap_standart">
 					<Layout orientation="vertical">
 						<Text variant="display" dimmed={true}>Внешний вид</Text>
-						<Text variant="header" dimmed={true}>Кастомизируйте внешний вид приложения</Text>
+						<Text variant="title" dimmed={true}>Кастомизируйте внешний вид приложения</Text>
 					</Layout>
 					
 					<PanelView>
 
 						<Layout space_between={true}>
-							<Text variant="header">Тема</Text>
+							<Text variant="title">Тема</Text>
 
 							<DropdownMenu items={themes} initialValue={theme} onValueChange={handleThemeChange}>
 							</DropdownMenu>
 						</Layout>
 
 						<Layout space_between={true}>
-							<Text variant="header">Язык</Text>
+							<Text variant="title">Язык</Text>
 
 							<DropdownMenu items={languages}>
-								<Text variant="header" dimmed={true}>Русский</Text>
+								<Text variant="title" dimmed={true}>Русский</Text>
 							</DropdownMenu>
 						</Layout>
 
 						<Layout space_between={true}>
-							<Text  variant="header">Оценки словами</Text>
+							<Text  variant="title">Оценки словами</Text>
+							<Toggle ></Toggle>
+						</Layout>
+
+						<Layout space_between={true}>
+							<Text  variant="title">Анимации</Text>
 							<Toggle ></Toggle>
 						</Layout>
 					</PanelView>
@@ -91,15 +97,15 @@ const Settings = () => {
 					<PanelView>
 
 						<Layout space_between={true}>
-							<Text variant="header">Размер шрифта</Text>
+							<Text variant="title">Размер шрифта</Text>
 
 							<DropdownMenu>
-								<Text variant="header" dimmed={true}>По умолчанию</Text>
+								<Text variant="title" dimmed={true}>По умолчанию</Text>
 							</DropdownMenu>
 						</Layout>
 
 						<Layout space_between={true}>
-							<Text variant="header">Повышенный контраст</Text>
+							<Text variant="title">Повышенный контраст</Text>
 							<Toggle></Toggle>
 						</Layout>
 					</PanelView>
@@ -108,12 +114,12 @@ const Settings = () => {
 				<Layout orientation="vertical" className="page__gap_standart">
 					<Layout orientation="vertical">
 						<Text variant="display" dimmed={true}>Эксперементальное</Text>
-						<Text variant="header" dimmed={true}>Нам важно тестировать новые функции</Text>
+						<Text variant="title" dimmed={true}>Нам важно тестировать новые функции</Text>
 					</Layout>
 					
 					<PanelView>
 						<Layout space_between={true}>
-							<Text variant="header">ИИ-помощник</Text>
+							<Text variant="title">ИИ-помощник</Text>
 							<Toggle></Toggle>
 						</Layout>
 					</PanelView>
@@ -122,10 +128,13 @@ const Settings = () => {
 				<Layout orientation="vertical" className="page__gap_standart">
 					<Layout orientation="vertical">
 						<Text variant="display" dimmed={true}>Поддержка</Text>
-						<Text variant="header" dimmed={true}>Мы готовы вам помочь в любое время</Text>
+						<Text variant="title" dimmed={true}>Мы готовы вам помочь в любое время</Text>
 					</Layout>
 					
-					<CardStandart title="Обучение" orientation="vertical" toggle={true}></CardStandart>
+					<CardView orientation="vertical">
+						<CardStandart title="Обучение" toggle={true}></CardStandart>
+						<CardStandart title="Нам на кофе" toggle={true}></CardStandart>
+					</CardView>
 				</Layout>
 
 			</Layout>

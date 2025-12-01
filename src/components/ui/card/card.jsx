@@ -1,3 +1,4 @@
+// card.jsx - УПРОЩЕННАЯ ВЕРСИЯ
 import { useTheme } from "../themeContext/themeContext";
 import { useCardView } from "../cardView/cardView";
 import { Layout } from "../layout/layout";
@@ -5,127 +6,141 @@ import { Text } from "../text/text";
 import "./card.scss";
 import UIComponent from "../UIComponent/UIComponent";
 
-// BASE
-
-/*
-
-variant =>
-	fill
-	gradient
-	transparent
-
-colorScheme => (from variables.scss)
-	green;
-	red:;
-	blue;
-	yellow;
-	orange;
-	purple;
-	black;
-	darkgrey;
-	white;
-	gray;
-	dark-bg;
-
-	and more...
-
-orientation =>
-	horizontal
-	vertical
-
-size =>
-	compact
-	wide
-	auto
-	double
-*/
-
+// Базовый компонент карточки
 export const CardBase = ({
-	title,
-	children,
-	theme,
-	variant = "fill",
-	ai = false,
-	colorScheme = "default",
-	orientation,
-	size = "compact",
-	active = false,
-	className = "",
-	toggle=false,
-	...props
+    title,
+    children,
+    theme,
+    variant = "fill",
+    colorScheme = "default",
+    orientation,
+    size = "compact",
+    active = false,
+    className = "",
+    toggle = false,
+    disabled = false,
+    onClick,
+    id,
+    ...props
 }) => {
-	const { globalTheme } = useTheme();
-	const currentTheme = theme || globalTheme;
-	const { orientation: parentOrientation } = useCardView();
-	const finalOrientation = orientation || parentOrientation || "horizontal";
+    const { globalTheme } = useTheme();
+    const { orientation: parentOrientation } = useCardView();
 
-	return (
-		<UIComponent
-			as="button"
-			className={`card card__${variant} card__${variant}__${colorScheme} card__${finalOrientation} ${active ? 'card__active' : ''} ${toggle ? 'card__toggle' : ''} card__${size} ${className}`}
-			{...props}
-			data-theme={currentTheme}
-			data-active={active} // ✅ Исправлено: используем data- атрибут вместо активного
-		>
-			{typeof title === "string" ? (
-				<Text variant="display" className="card__title">
-					{title}
-				</Text>
-			) : (
-				title
-			)}
-			<div className="card__additionalBlock">{children}</div>
-		</UIComponent>
-	)
-}
+    const currentTheme = theme || globalTheme;
+    const finalOrientation = orientation || parentOrientation || "horizontal";
+    
+    // Карточка интерактивна если есть onClick или она toggle
+    const isInteractive = !disabled && (onClick || toggle);
 
-// VARIANTS
+    // Формируем классы
+    const cardClasses = [
+        'card',
+        `card__${variant}`,
+        `card__${variant}__${colorScheme}`,
+        `card__${finalOrientation}`,
+        `card__${size}`,
+        isInteractive && 'card__toggle',
+        disabled && 'card__disabled',
+        active && 'card__active',
+        className,
+    ].filter(Boolean).join(' ');
 
+    return (
+        <UIComponent
+            as={isInteractive ? "button" : "div"}
+            className={cardClasses}
+            onClick={isInteractive ? onClick : undefined}
+            disabled={disabled}
+            data-theme={currentTheme}
+            data-card-id={id}
+            {...props}
+        >
+            {typeof title === "string" ? (
+                <Text variant="title" className="card__title">
+                    {title}
+                </Text>
+            ) : (
+                title
+            )}
+            <div className="card__additionalBlock">
+                {children}
+            </div>
+        </UIComponent>
+    );
+};
+
+// Стандартная карточка с дополнительным контентом
 export const CardStandart = ({
-	title,
-	additionalText,
-	tip,
-	element,
-
-	className = "",
-	dimmedTip = true,           // ← true = opacity: 0.5
-	dimmedAdditionalText = false,
-	...props
+    title,
+    additionalText,
+    tip,
+    element,
+    className = "",
+    dimmedTip = true,
+    dimmedAdditionalText = false,
+    ...props
 }) => {
+    return (
+        <CardBase
+            title={title}
+            {...props}
+            className={`cardStandart ${className}`}
+        >
+            <Layout space_between={true}>
+                <Layout orientation="vertical" gap="5px">
+                    {tip && (
+                        <Text
+                            variant="caption"
+                            style={{ opacity: dimmedTip ? 0.5 : 1 }}
+                        >
+                            {tip}
+                        </Text>
+                    )}
+                    {additionalText && (
+                        <Text
+                            variant="body-large"
+                            style={{ opacity: dimmedAdditionalText ? 0.5 : 1 }}
+                        >
+                            {additionalText}
+                        </Text>
+                    )}
+                </Layout>
+                {element}
+            </Layout>
+        </CardBase>
+    );
+};
 
-	return (
-		<CardBase title={title} {...props} className={`cardGrade ${className}`}>
-			<Layout space_between={true}>
-				<Layout orientation="vertical" gap="5px">
-					<Text variant="caption" style={{ opacity: dimmedTip ? 0.5 : 1 }}>{tip}</Text>
-					<Text variant="title" style={{ opacity: dimmedAdditionalText ? 0.5 : 1 }}>{additionalText}</Text>
-				</Layout>
-				{element}
-			</Layout>
-		</CardBase>
-	)
-}
+// Карточка для оценок
+export const CardGrade = ({
+    grade = '',
+    subject,
+    tip,
+    date = "",
+    ...props
+}) => {
+    const gradeMap = {
+        '5': { title: 'Отлично', color: 'green' },
+        '4': { title: 'Хорошо', color: 'orange' },
+        '3': { title: 'Тройка', color: 'yellow' },
+        '2': { title: 'Плохо', color: 'red' },
+        'н': { title: 'Не был', color: 'red' },
+        '': { title: 'Нет оценки', color: 'default' },
+        'з': { title: 'Зачёт', color: 'green' },
+        'нз': { title: 'Незачёт', color: 'red' },
+        'б': { title: 'Болеет', color: 'blue' },
+        'у': { title: 'Отсутствует', color: 'purple' }
+    };
 
+    const gradeInfo = gradeMap[grade] || { title: grade, color: 'default' };
 
-export const CardGrade = ({ grade = '', subject, tip, date="", ...props}) => {
-	const gradeMap = {
-		'5': { title: 'Отлично', color: 'green' },
-		'4': { title: 'Хорошо', color: 'orange' },
-		'3': { title: 'Тройка', color: 'yellow' },
-		'2': { title: 'Плохо', color: 'red' },
-		'н': { title: 'Не был', color: 'red' },
-		'': { title: 'Нет оценки', color: 'default' },
-		'з': { title: 'Зачёт', color: 'green' },
-		'нз': { title: 'Незачёт', color: 'red' },
-		'б': { title: 'Болеет', color: 'blue' },
-		'у': { title: 'Отсуствует', color: 'purple' }
-	};
-
-	const gradeInfo = gradeMap[grade] || { title: grade, color: 'default' };
-
-	return (
-
-		<CardStandart title={gradeInfo.title} additionalText={subject} tip={tip}
-			colorScheme={gradeInfo.color} {...props}></CardStandart>
-	)
+    return (
+        <CardStandart
+            title={gradeInfo.title}
+            additionalText={subject}
+            tip={tip}
+            colorScheme={gradeInfo.color}
+            {...props}
+        />
+    );
 }

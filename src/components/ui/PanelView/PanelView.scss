@@ -2,9 +2,9 @@
 
 .panelView {
 	min-width: 600px;
-    padding: $padding-card;
-    border-radius: $border-radius-card;
-    gap: $gap-panelView;
+    padding: var(--padding-card);
+    border-radius: var(--border-radius-card);
+    gap: var(--gap-panelView);
 	width: auto;
     min-width: fit-content;
     
@@ -25,11 +25,4 @@
     }
 	
 	
-}
-
-
-@media(max-width: 768px) {
-    .panelView {
-        padding: 25px;
-    }
 }

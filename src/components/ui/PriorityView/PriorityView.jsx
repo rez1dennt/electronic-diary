@@ -21,7 +21,7 @@ export const PriorityBase = ({
             {...props}
         >
             <Layout orientation="vertical">
-                <Text variant="header" dimmed="true">
+                <Text variant="title" dimmed="true">
                     {tip}
                 </Text>
 
@@ -42,7 +42,6 @@ export const PriorityView = (props) => {
         priorityItems = [],
         // Вытаскиваем пропсы для Layout которые могут переопределяться
         orientation = "vertical", 
-        theme = "dark",
         ...layoutProps // остальные пропсы для Layout
     } = props;
 
@@ -59,7 +58,6 @@ export const PriorityView = (props) => {
             <Layout
                 orientation={orientation}
                 className={`priorityView priorityView__${currentColor} ${className}`}
-                theme={theme}
                 {...layoutProps}>
                 <Pages pagedView={pagedView}>
                     {priorityItems.map((item, index) => (

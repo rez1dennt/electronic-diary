@@ -11,6 +11,8 @@ import { SuggestionsContainer } from "../../ui/InputConnected/SuggestionsContain
 import { Button } from "../../ui/button/button";
 import { useState, useEffect, useMemo } from "react";
 
+import { CardFlip } from "../../ui/card/cardFlip";
+
 // Функции для работы с датами
 const getCurrentWeekDates = () => {
     const today = new Date();
@@ -394,28 +396,20 @@ const Grades = ({ isFullscreen = false, onClose }) => {
 
     return (
         <InputSuggestionsProvider>
-            <ContentView 
-                orientation="vertical" 
-                gap="calc(var(--gap-header-and-content) - 0.2em)"
-                fullWidth={isFullscreen}
-            >
-                <Layout orientation="vertical" gap="0.5em" className="no-content-view">
-                    
-                    <Layout gap="10px" className="text__nowrap">
-                        <Text variant="display" noContentView="true" dimmed="true">Оценки за</Text>
-                        <SmartSearchInput 
-                            id={isFullscreen ? "grades-filter-fullscreen" : "grades-filter"}
-                            variant="display" 
-                            noContentView="true"
-                            suggestions={suggestions}
-                            value={currentFilter}
-                            onChange={handleInputChange}
-                            onSuggestionSelect={handleSuggestionSelect}
-                            placeholder="что угодно"
-                        />
-                    </Layout>
-                    <SuggestionsContainer scroll={true} activeId={isFullscreen ? "grades-filter-fullscreen" : "grades-filter"} />
+            <Layout orientation="vertical" className="no-content-view" gap="var(--gap-header-and-content)">
+                <Layout orientation="vertical" className="text__nowrap">
+                    <Text variant="title" dimmed="true">5 отметок</Text>
+                    <SmartSearchInput 
+                        id={isFullscreen ? "grades-filter-fullscreen" : "grades-filter"}
+                        variant="display" 
+                        suggestions={suggestions}
+                        value={currentFilter}
+                        onChange={handleInputChange}
+                        onSuggestionSelect={handleSuggestionSelect}
+                        placeholder="Найти отметки"
+                    />
                 </Layout>
+                <SuggestionsContainer marginTop="calc(var(--gap-header-and-content) / -2)" scroll={true} activeId={isFullscreen ? "grades-filter-fullscreen" : "grades-filter"} />
 
                 {/* Информация о поиске */}
                 {isFullscreen && searchInfo && (
@@ -428,14 +422,17 @@ const Grades = ({ isFullscreen = false, onClose }) => {
                     scroll={!isFullscreen} 
                     orientation="horizontal"
                     fullWidth={isFullscreen}
+                    toggle={true}
                 >
                     {displayedGrades.map(grade => (
-                        <CardGrade 
+                        <CardFlip 
                             key={grade.id}
                             grade={grade.grade}
                             subject={grade.subject}
-                            tip={grade.tip}
                             date={formatDate(grade.date)}
+                            lessonType={grade.tip}
+                            attendance="80"
+                            averageScore="4.2"
                         />
                     ))}
                     
@@ -452,7 +449,7 @@ const Grades = ({ isFullscreen = false, onClose }) => {
                         </Layout>
                     )}
                 </CardView>
-            </ContentView>
+            </Layout>
         </InputSuggestionsProvider>
     );
 }

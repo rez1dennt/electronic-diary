@@ -6,29 +6,15 @@
         --color-#{$name}: #{$value};
     }
 
-    // Colors
-    // --color-green: #{$green};
-    // --color-red: #{$red};
-    // --color-blue: #{$blue};
-    // --color-yellow: #{$yellow};
-    // --color-orange: #{$orange};
-    // --color-purple: #{$purple};
-    --color-black: #{$black};
-    --color-darkgrey: #{$darkgrey};
+    --color-black: #1c1c1c;
+    --color-darkgrey: #191919;
     --color-darkgrey-rgb: 25, 25, 25;
 
-    --color-white: #{$white};
+    --color-white: #FAFAFA;
     --color-white-rgb: 250,250,250;
     --color-gray: #{$gray};
     --color-lightGray: #{$lightGray};
     --color-dark-bg: #{$dark-bg};
-
-    // --color-mutedGreen: #{$mutedGreen};
-    // --color-mutedRed: #{$mutedRed};
-    // --color-mutedBlue: #{$mutedBlue};
-    // --color-mutedYellow: #{$mutedYellow};
-    // --color-mutedOrange: #{$mutedOrange};
-    // --color-mutedPurple: #{$mutedPurple};
 
     --color-light-theme: #ffffff;
     --color-dark-theme: #000;
@@ -56,18 +42,21 @@
     --padding-content-side: 280px;
     --padding-bottom-priorityView: 50px;
 
-    --min-width-card-compact: 240px;
+    --min-width-card-compact: 210px;
     --min-width-card-wide: 280px;
-    --min-height-card: 330px;
-    --min-height-card-double: 260px;
+    --min-height-card: 210px;
+    --min-height-card-double: 310px;
 
     --gap-content-panel: 150px;
-    --gap-header-and-content: 30px;
+    --gap-header-and-content: 20px;
     --gap-header-and-content2: 15px;
     --gap-header-and-content3: 10px;
-    --padding-card: 35px;
+
+    --padding-card: 25px;
     --padding-button-default: 20px;
     --padding-button-wide: 15px 25px;
+
+    --gap-panelView: 30px;
 }
 
 @media (max-width: 768px) {
@@ -75,11 +64,11 @@
 		--padding-content-side: 30px;
         --padding-bottom-priorityView: 40px;
 
-        --min-width-card-compact: 200px;
+        --min-width-card-compact: 180px;
         --min-width-card-wide: 220px;
-        --min-height-card: 200px;
-        --min-height-card-double: 200px;
-        --padding-card: 25px;
+        --min-height-card: 180px;
+        --min-height-card-double: 250px;
+        --padding-card: 20px;
 
         --gap-content-panel: 160px;
 	}
@@ -95,6 +84,8 @@
 	:root {
 		--padding-content-side: 20px;
         --padding-bottom-priorityView: 30px;
+
+        --gap-panelView: 30px;
 	}
 }
 
