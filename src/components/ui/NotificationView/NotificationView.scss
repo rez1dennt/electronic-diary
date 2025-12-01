@@ -1,0 +1,101 @@
+@use "../../../styles/variables.scss" as *;
+@use "../../../styles/mixins.scss" as *;
+
+.notification-render-view {
+    position: fixed;
+    top: 40px;
+    right: var(--padding-content-side);
+    z-index: 99999;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+
+    @media (max-width: 475px) {
+        right: 20px;
+        left: 20px;
+        align-items: center;
+    }
+}
+
+.notification {
+    position: relative;
+    width: fit-content;
+    padding: calc(var(--padding-card) - 10px) var(--padding-card);
+    background-color: var(--background-contextMenu);
+    border-radius: 24px;
+    border: 1px solid var(--color-border);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.05);
+    
+    // Начальное состояние (до появления)
+    transform: translateY(-60px) scale(1);
+    filter: blur(2px);
+    opacity: 0;
+    
+    // Transition для плавного появления и нажатия
+    transition: all 0.48s cubic-bezier(0.18, 0.85, 0.25, 1.2),
+                transform  0.48s cubic-bezier(0.18, 0.85, 0.25, 1.1);
+    
+    // Видимое состояние
+    &.visible {
+        transform: translateY(0px) scale(1);
+        filter: blur(0px);
+        opacity: 1;
+    }
+    
+    // Исчезновение - ДОЛЖНО БЫТЬ ПОСЛЕ .visible
+    &.exiting {
+        transform: translateY(-60px) scale(1) !important;
+        filter: blur(2px) !important;
+        opacity: 0 !important;
+    }
+
+    // Плавное нажатие (только для видимых и не исчезающих)
+    &:active:not(.exiting) {
+        transform: scale(0.96);
+    }
+
+    .text {
+        @include text-title();
+    }
+
+    // ============================================================
+    //                        AI УВЕДОМЛЕНИЕ
+    // ============================================================
+    &.ai {
+        position: relative;
+        overflow: hidden;
+        border-color: rgba(180, 140, 255, 0.22);
+        box-shadow: 0 4px 60px 0 rgba(134, 36, 208, 0.02), 0 4px 15px 0 rgba(255, 79, 36, 0.02);
+        
+        &::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: 24px;
+            opacity: 0;
+            background: linear-gradient(153deg, #f4eefe 0%, #fdf1ed 51.92%, #fafaed 100%);
+            z-index: -1;
+            transition: all 0.75s ease-out 0.15s;
+        }
+
+        &.visible::before {
+            opacity: 1;
+        }
+
+        // Для исчезающего AI убираем градиент
+        &.exiting::before {
+            opacity: 0 !important;
+            transition: opacity 0.3s ease-out;
+        }
+
+        .text {
+            color: var(--color-aiText) !important;
+        }
+        
+        // Плавное нажатие для AI
+        &:active:not(.exiting) {
+            transform: scale(0.96);
+        }
+    }
+}
