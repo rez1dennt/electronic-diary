@@ -1,12 +1,10 @@
 import "./Input.scss";
 import UIComponent from "../UIComponent/UIComponent";
 import { Text } from "../text/text";
-
 import React, { useState, useRef, forwardRef } from 'react';
 
-// code
-
 export const Input = forwardRef(({
+    value, // ✅ используем value вместо children
     onChange,
     placeholder = "",
     type = "text",
@@ -14,9 +12,7 @@ export const Input = forwardRef(({
     error = false,
     suggestions = [],
     onSuggestionSelect,
-
     variant = "body",
-    children,
     className = "",
     ...props
 }, ref) => {
@@ -80,7 +76,6 @@ export const Input = forwardRef(({
                     ${disabled ? 'input__field-wrapper--disabled' : ''}
                 `}
             >
-                {/* Автодополнение как подсказка */}
                 {showAutoComplete && (
                     <Text 
                         variant={variant}
@@ -90,11 +85,10 @@ export const Input = forwardRef(({
                     </Text>
                 )}
                 
-                {/* РЕАЛЬНЫЙ INPUT для ввода */}
                 <input
                     ref={localRef}
                     type={type === "password" ? (isMasked ? "password" : "text") : type}
-                    value={children}
+                    value={value} // ✅ используем value
                     onChange={handleChange}
                     onFocus={() => setIsFocused(true)}
                     onBlur={() => {
@@ -107,7 +101,6 @@ export const Input = forwardRef(({
                     className={`input__field input__field__${variant}`}
                 />
                 
-                {/* Кнопка показа/скрытия пароля */}
                 {type === "password" && value && (
                     <button
                         type="button"

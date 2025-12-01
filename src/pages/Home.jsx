@@ -8,6 +8,9 @@ import {ModalManager} from "../components/Modals/ModalManager/ModalManager.jsx";
 import {Button} from "../components/ui/button/button.jsx";
 import {Layout} from "../components/ui/layout/layout.jsx";
 import {PriorityView} from "../components/ui/PriorityView/PriorityView.jsx";
+import ModalAutorizationIntoApp from "../components/Modals/ModalAutorization/ModalAutorizationIntoApp.jsx";
+
+import { useState } from 'react';
 
 const Home = () => {
 	const { activeModal, modalProps, openModal, closeModal } = UseModal();
@@ -46,16 +49,22 @@ const Home = () => {
 	const handleOpenAbsence = () => {
 		openModal('absence');
 	}
+
+	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 	
 	return (
 		<>
 			<PriorityView priorityItems={priorityData} />
-			<Button onClick={() => openModal('fileName')}>открыть</Button>
+			<Button onClick={() => openModal('loading')}>открыть</Button>
+			<Button onClick={() => setIsAuthModalOpen(true)}>open 2</Button>
 			<ModalManager
 				activeModal={activeModal}
 				modalProps={modalProps}
 				onClose={closeModal}
 			/>
+
+			<ModalAutorizationIntoApp open={isAuthModalOpen}
+                onClose={() => setIsAuthModalOpen(false)}></ModalAutorizationIntoApp>
 			
 			<Layout orientation="vertical" gap="var(--gap-content-panel)" marginTop="var(--gap-content-panel)">
 				<Grades />

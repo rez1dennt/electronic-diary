@@ -9,7 +9,7 @@
 	
 	position: fixed;
 	top: 40px;
-	z-index: 999;
+	z-index: 101;
 	padding: 0 var(--padding-content-side);
 	min-width: fit-content;
 	
@@ -17,6 +17,37 @@
 		display: flex;
 		align-items: center;
 	}
+
+	// &::before {
+	// 	content: '';
+	// 	position: fixed;
+	// 	bottom: 0;
+	// 	left: 0;
+	// 	width: 100vw;
+	// 	height: 15vh;
+		
+	// 	backdrop-filter: blur(20px);
+	// 	-webkit-backdrop-filter: blur(20px);
+
+	// 	/* ВАЖНО: без фона, всё делает маска */
+	// 	background: transparent;
+
+	// 	/* Маска для постепенного появления blur */
+	// 	-webkit-mask-image: linear-gradient(
+	// 		to top,
+	// 		rgba(0, 0, 0, 1) 10%,     /* 100% blur */
+	// 		rgba(0, 0, 0, 0) 100%    /* 0% blur */
+	// 	);
+	// 	mask-image: linear-gradient(
+	// 		to top,
+	// 		rgba(0, 0, 0, 1) 10%,
+	// 		rgba(0, 0, 0, 0) 100%
+	// 	);
+
+	// 	z-index: -1;
+	// 	pointer-events: none;
+	// }
+
 	
 	.navigationContainer {
 		backdrop-filter: blur($blur);

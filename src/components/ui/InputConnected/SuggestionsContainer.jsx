@@ -3,7 +3,7 @@ import { useInputSuggestions } from "./InputConnectedContext";
 import { MenuContainer, MenuItem } from "../MenuButton/menuButton";
 import { Layout } from "../layout/layout";
 
-export const SuggestionsContainer = ({ activeId, maxItems = 10, className = "", scroll= false }) => {
+export const SuggestionsContainer = ({ activeId, maxItems = 10, className = "", scroll = false, ...props }) => {
     const { inputs, selectSuggestion } = useInputSuggestions();
     const data = inputs[activeId];
 
@@ -16,11 +16,16 @@ export const SuggestionsContainer = ({ activeId, maxItems = 10, className = "", 
 
     if (!filtered.length) return null;
 
+    // ✅ Обработчик выбора подсказки
+    const handleSuggestionClick = (suggestion) => {
+        selectSuggestion(activeId, suggestion);
+    };
+
     return (
-        <Layout className={className} scroll={scroll}>
+        <Layout className={className} scroll={scroll} {...props}>
             <MenuContainer level={0}>
                 {filtered.slice(0, maxItems).map((s, i) => (
-                    <MenuItem key={i} onClick={() => selectSuggestion(activeId, s)}>
+                    <MenuItem key={i} onClick={() => handleSuggestionClick(s)}>
                         {s}
                     </MenuItem>
                 ))}

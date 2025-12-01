@@ -57,7 +57,7 @@
 	background: var(--background-contextMenu);
 	width: fit-content !important;
 	padding: 0.7em;
-	z-index: 9999;
+	z-index: 100;
 	gap: 0em;
 	box-shadow: 0 15px 40px 0 rgba(0, 0, 0, 0.05);
 	transition: all 0.15s ease;
@@ -331,5 +331,20 @@
 	
 	&.layout {
 		width: auto;
+	}
+}
+
+
+@media (max-width: 475px) {
+	.contextMenu {
+		padding: 0.6em !important;
+
+		&__item {
+			padding: 0.5em 0.7em;
+		}
+
+		.text {
+			font-size: 18px;
+		}
 	}
 }
