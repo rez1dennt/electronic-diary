@@ -9,34 +9,34 @@ export const ContextMenuProvider = ({ children }) => {
 		x: 0,
 		y: 0,
 		items: [],
-		options: {} // ← добавляем опции
+		options: {}
 	});
-	
+
 	const openContextMenu = useCallback((x, y, items, options = {}) => {
 		setMenuState({
 			isOpen: true,
 			x,
 			y,
 			items,
-			options // ← передаем опции
+			options
 		});
 	}, []);
-	
+
 	const closeContextMenu = useCallback(() => {
 		setMenuState(prev => ({ ...prev, isOpen: false }));
 	}, []);
-	
+
 	return (
 		<ContextMenuContext.Provider value={{ openContextMenu, closeContextMenu }}>
 			{children}
-			
+
 			{menuState.isOpen && (
 				<ContextMenu
 					x={menuState.x}
 					y={menuState.y}
 					items={menuState.items}
 					onClose={closeContextMenu}
-					{...menuState.options} // ← передаем опции в ContextMenu
+					{...menuState.options}
 				/>
 			)}
 		</ContextMenuContext.Provider>

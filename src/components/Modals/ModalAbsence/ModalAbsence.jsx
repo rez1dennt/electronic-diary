@@ -12,6 +12,8 @@ import { ConnectableInput } from "../../ui/InputConnected/InputConnected.jsx";
 import { SuggestionsContainer } from "../../ui/InputConnected/SuggestionsContainer.jsx";
 import { useState, useCallback } from "react";
 
+import TipView from "../../ui/TipView/TipView.jsx"
+
 const ModalAbsence = ({
 	                      open = false, // Добавляем пропс open для управления видимостью
 	                      onClose,
@@ -29,6 +31,12 @@ const ModalAbsence = ({
 	const handleSelectChange = useCallback((selected) => {
 		setSelectedCards(selected);
 	}, []);
+
+	const infoMenuItems = [
+    {
+		label: "Официальный документ,\nподписанный вашими\n родителями или колледжем"
+		},
+	];
 	
 
 	
@@ -78,10 +86,18 @@ const ModalAbsence = ({
 							size="wide"
 							dimmedAdditionalText={true}
 						/>
+
+						
 						<CardStandart
 							title="По документу"
 							size="wide"
-							element={<InfoCircleIcon />}
+							element={
+							<TipView
+								menuItems={infoMenuItems}
+								menuOptions={{ textOnly: true }}
+								trigger="hover">
+								<InfoCircleIcon />
+							</TipView>}
 						/>
 					</CardView>
 				</Layout>
@@ -90,7 +106,7 @@ const ModalAbsence = ({
 					<InputSuggestionsProvider>
 						<Layout orientation="vertical" gap="10px">
 							<Layout gap="10px">
-								<Text variant="display">с</Text>
+								<Text variant="display" dimmed={true}>с</Text>
 								<ConnectableInput
 									variant="display"
 									placeholder="Сегодня"
@@ -105,7 +121,7 @@ const ModalAbsence = ({
 						{selectedCards.length > 0 && (
 							<Layout orientation="vertical" gap="10px">
 								<Layout gap="10px">
-									<Text variant="display">до</Text>
+									<Text variant="display" dimmed={true}>до</Text>
 									<ConnectableInput
 										variant="display"
 										placeholder="день.месяц.год"
