@@ -3,9 +3,10 @@
 
 .modalAbsence {
 	&__pageCards {
-		& > * {
+		.card {
+			min-width: 0 !important;
+			max-width: none !important;
 			width: 100% !important;
-	
 		}
 	}
 }
@@ -18,10 +19,7 @@
 			flex-direction: row;
 			width: 100%;
 
-			.card {
-				min-width: 0 !important;
-				width: 100% !important;
-			}
+			
 		}
 		
 	}

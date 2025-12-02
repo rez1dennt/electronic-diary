@@ -12,7 +12,7 @@ export const Button = ({
     onClick,
     textColor,
     type = "button",
-    variantText = "title",
+    variantText = "subtitle",
     gap = "var(--gap-button-default)",
     active = false,
     isFloating = false,

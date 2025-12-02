@@ -43,18 +43,16 @@
 	text-align: center;
 	cursor: pointer;
 	font-family: $font-family;
-	font-size: 20px;
-	font-weight: 400;
 	height: fit-content;
 	border: none;
 	transition: all 0.1s ease-in;
 
 	-webkit-touch-callout: none;
-    -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-    user-select: none;
-    cursor: pointer;
+	-webkit-user-select: none;
+	-moz-user-select: none;
+	-ms-user-select: none;
+	user-select: none;
+	cursor: pointer;
 
 	// АНИМАЦИЯ ТЫКАНИЯ ИЗ MENUITEM
 	&:active:not(:disabled) {
@@ -72,63 +70,63 @@
 @mixin button-variant($type: primary) {
 	@if $type ==primary {
 		[data-theme="light"] & {
-			color: $white;
-			background: $black;
+			color: var(--color-white);
+			background: var(--color-black);
 
 			&.button--active:active:not(:disabled) {
-				color: $white;
-				background: $black;
+				color: var(--color-white);
+				background: var(--color-black);
 			}
 
 			&:hover:not(:disabled) {
-				background: darken($black, $amount-hover-button);
+				filter: brightness(0.9);
 			}
 
 			&:active:not(:disabled) {
-				background: lighten($black, $amount-hover-button) !important;
+				filter: brightness(1.1);
 			}
 		}
 
 		[data-theme="dark"] & {
-			color: $black;
-			background: $white;
+			color: var(--color-black);
+			background: var(--color-white);
 			border: $lightGray 1px solid;
 
 			&:hover:not(:disabled) {
-				background: darken($white, $amount-hover-button);
+				filter: brightness(0.9);
 			}
 
 			&:active:not(:disabled) {
-				background: darken($white, $amount-active-button);
+				filter: brightness(1.1);
 			}
 		}
 	}
 
 	@else if $type ==transparent {
 		[data-theme="light"] & {
-			color: $black;
+			color: var(--color-black);
 			background: transparent;
 		}
 
 		[data-theme="dark"] & {
-			color: $white;
+			color: var(--color-white);
 			background: transparent;
 		}
 
 		&:disabled {
 			[data-theme="light"] & {
-				color: rgba($black, $opacity-disabled);
+				color: rgba(var(--color-black), $opacity-disabled);
 			}
 
 			[data-theme="dark"] & {
-				color: rgba($white, $opacity-disabled);
+				color: rgba(var(--color-white), $opacity-disabled);
 			}
 		}
 	}
 
 	@else if $type ==glass {
 		[data-theme="light"] & {
-			color: $black;
+			color: var(--color-black);
 			background: $background-button-light-glass;
 			border: $border-button-light-glass 1px solid;
 			mix-blend-mode: multiply;
@@ -143,7 +141,7 @@
 		}
 
 		[data-theme="dark"] & {
-			color: $white;
+			color: var(--color-white);
 			background: $background-button-dark-glass;
 			border: $border-button-dark-glass 1px solid;
 			mix-blend-mode: screen;
@@ -162,11 +160,11 @@
 		border: var(--color-border) 1px solid;
 
 		[data-theme="light"] & {
-			color: $black;
+			color: var(--color-black);
 			background: transparent;
 
 			&:hover:not(:disabled) {
-				background: $white !important;
+				background: var(--color-white) !important;
 			}
 
 			&:active:not(:disabled) {
@@ -175,7 +173,7 @@
 		}
 
 		[data-theme="dark"] & {
-			color: $white;
+			color: var(--color-white);
 			background: transparent;
 
 			&:hover:not(:disabled) {
@@ -215,12 +213,12 @@
 
 	@else if $type ==default {
 		[data-theme="light"] & {
-			color: $black;
-			background: $white;
+			color: var(--color-black);
+			background: var(--color-white);
 			border: var(--color-border) 1px solid;
 
 			&:hover:not(:disabled):not(.button--active) {
-				background: darken($white, $amount-hover-button);
+				filter: brightness(0.9);
 			}
 
 			&:active:not(:disabled) {
@@ -230,12 +228,12 @@
 
 		[data-theme="dark"] & {
 			color: white;
-			background: darken($black, 1%);
+			filter: brightness(0.9);
 			border: var(--color-border) 1px solid;
 
 			&:hover:not(:disabled):not(.button--active) {
-				background: $black;
-				
+				background: var(--color-black);
+
 			}
 
 			&:active:not(:disabled) {
@@ -290,18 +288,19 @@
 	border: transparent 1px solid;
 
 	[data-theme="light"] & {
-		color: $white !important;
-		background: $black !important;
+		color: var(--color-white) !important;
+		background: var(--color-black) !important;
 	}
 
 	[data-theme="dark"] & {
-		color: $black !important;
-		background: $white !important;
+		color: var(--color-black) !important;
+		background: var(--color-white) !important;
 	}
 }
 
 // CARD
 
+// Базовые миксины для карточек
 @mixin card-base {
 	border-radius: $border-radius-card;
 	padding: var(--padding-card);
@@ -310,56 +309,136 @@
 	justify-content: space-between;
 	overflow: hidden;
 
+	transition: transform 0.2s ease-out,
+		background-color 0.15s ease-out,
+		border-color 0.15s ease-out;
+
 	.card__title {
-		@include text-header();
+		transition: color 0.15s ease-out;
 	}
 
-	.card__horizontal .card__additionalBlock {
-		width: 100%;
+	&.card__horizontal {
+		flex-direction: column;
+
+		.card__additionalBlock {
+			width: 100%;
+		}
+	}
+
+	&.card__vertical {
+		align-items: center;
+		flex-direction: row;
+		min-height: 0 !important;
+		height: fit-content;
+		max-width: $cardHorizontal-min-width-default !important;
+		justify-content: space-between !important;
+
+		.card__title {
+			@include text-title;
+			width: fit-content;
+		}
+
+		.card__additionalBlock {
+			width: fit-content;
+		}
 	}
 
 	.card__additionalBlock {
-
 		* {
 			margin-top: auto;
+			transition: color 0.15s ease-out;
 		}
 	}
 }
 
 @mixin card-size-compact {
+	width: var(--min-width-card-compact);
+	height: var(--min-height-card);
+
 	min-width: var(--min-width-card-compact);
 	min-height: var(--min-height-card);
 }
 
 @mixin card-size-wide {
-	min-width: var(--min-width-card-wide);
-	min-height: var(--min-height-card);
+	width: var(--min-width-card-wide);
+	height: var(--min-height-card);
 }
 
 @mixin card-size-double {
-	min-width: calc(var(--min-width-card-compact) * 2 + 10px);
-	min-height: var(--min-height-card-double);
-
-	@media (max-width: 475px) {
-		min-width: fit-content;
-		width: 100%;
-	}
+	width: var(--min-width-card-compact);
+	height: var(--min-height-card-double);
 }
 
-@mixin card-fill($colorBackground, $colorText) {
-	color: $colorText;
-	background: $colorBackground;
+// Цветовая заливка (без hover эффектов)
+@mixin card-fill-color($colorBack, $colorText, $colorDimmedText) {
+	background: $colorBack !important;
+	color: $colorText !important;
+	border: var(--color-border) 1px solid !important;
 
-	.card__title,
-	.card__additionalBlock {
-		color: $colorText;
+	.card__title {
+		color: $colorText !important;
 
 		* {
 			color: inherit;
 		}
 	}
+
+	.card__additionalBlock {
+		color: $colorDimmedText !important;
+
+		* {
+			color: inherit;
+		}
+	}
+
+	&.card__toggle:hover:not(.card__active) {
+		border-color: color-mix(in srgb, $colorText, transparent 80%) !important;
+	}
+
 }
 
+// Градиентная заливка
+@mixin card-fill($colorBackground, $colorBackground2, $colorTextTitle, $colorTextTip) {
+	color: $colorTextTitle !important;
+	border: var(--color-border) 1px solid !important;
+
+	background:
+		linear-gradient(191deg, transparent 35%, color-mix(in srgb, $colorBackground, transparent 40%) 80%),
+		linear-gradient(120deg, transparent 40%, color-mix(in srgb, $colorBackground2, transparent 40%) 80%),
+		var(--color-card);
+
+	.card__title {
+		color: $colorTextTitle !important;
+
+		* {
+			color: inherit;
+		}
+	}
+
+	.card__additionalBlock {
+		color: $colorTextTip !important;
+		mix-blend-mode: multiply;
+
+		[data-theme="dark"] & {
+			mix-blend-mode: screen !important;
+		}
+
+		* {
+			color: inherit;
+		}
+	}
+
+	// Блокируем hover для градиентных карточек
+	&.card__toggle:hover:not(.card__active) {
+		background:
+			linear-gradient(191deg, transparent 35%, color-mix(in srgb, $colorBackground, transparent 40%) 80%),
+			linear-gradient(120deg, transparent 40%, color-mix(in srgb, $colorBackground2, transparent 40%) 80%),
+			var(--color-card) !important;
+		border-color: color-mix(in srgb, $colorTextTitle, transparent 80%) !important;
+	}
+}
+
+// Карточка с бордером
 @mixin card-border() {
 	color: var(--color-page);
 	background: var(--background-page);
@@ -375,14 +454,17 @@
 	}
 }
 
+// Градиентная карточка
 @mixin card-gradient($colorBackground, $colorText) {
+	position: relative;
+	overflow: hidden;
 
 	// Фон зависит от темы приложения
 	[data-theme="light"] & {
-		background: $white;
+		background: var(--color-white);
 
 		.card__title {
-			color: $black;
+			color: var(--color-black);
 		}
 	}
 
@@ -390,7 +472,7 @@
 		background: $darkgrey;
 
 		.card__title {
-			color: $white;
+			color: var(--color-white);
 		}
 	}
 
@@ -414,38 +496,89 @@
 		right: 0;
 		height: 70%;
 		background: linear-gradient(to top, $colorBackground 0%, transparent 100%);
+		border-radius: inherit;
 		z-index: 1;
-		opacity: 50%;
+		opacity: 0.3;
+
+		[data-theme="dark"] & {
+			opacity: 0.5;
+		}
+	}
+
+	.card__title {
+		position: relative;
+		z-index: 2;
 	}
 }
 
+// Hover эффект для интерактивных карточек
 @mixin card-hover() {
 	cursor: pointer !important;
 
 	&:hover:not(.card__active) {
 
-		// ← добавляем :not(.card__active)
-		[data-theme="light"] & {
-			@include card-fill(var(--color-gray2), $black);
-		}
+		// Только для border и gradient вариантов
+		&.card__border,
+		&[class*="card__gradient__"] {
+			[data-theme="light"] & {
+				background-color: color-mix(in srgb, var(--color-card), var(--color-gray2) 10%);
+			}
 
-		[data-theme="dark"] & {
-			@include card-fill(var(--color-gray2), $white);
+			[data-theme="dark"] & {
+				background-color: color-mix(in srgb, var(--color-card), var(--color-white) 8%);
+			}
 		}
+	}
+
+	&:active {
+		transform: scale(0.98);
+		transition-duration: 0.1s;
 	}
 }
 
+// Active состояние
 @mixin card-active() {
 
 	&,
-	&:hover,
 	&:active {
+
+		// Для всех типов карточек
 		[data-theme="light"] & {
-			@include card-fill($darkgrey, $white);
+			background-color: var(--color-black) !important;
+			border-color: var(--color-black) !important;
+
+			// Принудительно задаем цвета текста
+			color: var(--color-white) !important;
+
+			.card__title,
+			.card__additionalBlock,
+			.card__additionalBlock * {
+				color: var(--color-white) !important;
+			}
+
+			// Скрываем градиент в active состоянии
+			&::before {
+				opacity: 0 !important;
+			}
 		}
 
 		[data-theme="dark"] & {
-			@include card-fill($white, $black);
+			background-color: var(--color-white) !important;
+			border-color: var(--color-white) !important;
+
+			// Принудительно задаем цвета текста
+			color: var(--color-black) !important;
+
+			.card__title,
+			.card__additionalBlock,
+			.card__additionalBlock * {
+				color: var(--color-black) !important;
+			}
+
+			// Скрываем градиент в active состоянии
+			&::before {
+				opacity: 0 !important;
+			}
 		}
 	}
 }
@@ -502,41 +635,30 @@
 
 // PRIORITY_VIEW
 
-@mixin priorityView-base {
-	width: 100%;
-	height: auto;
-	min-height: 80vh;
-	max-height: max-content;
-	padding-bottom: var(--padding-bottom-priorityView);
-	padding-top: 30vh;
-	overflow: hidden;
-	justify-content: flex-end;
-	align-items: center;
-	gap: 40px;
-
-	.paged-view__pages,
-	.paged-view__dots {
-		align-items: start;
-		width: 100%;
-	}
-
-	&[data-theme="dark"] {
-		color: $white;
-	}
-
-	.priorityBase {
-		gap: 30px;
-	}
-}
-
 @mixin priorityView-default {
-	background: $darkgrey;
+	background: var(--color-white);
+	border: 1px solid var(--color-border);
+	overflow: hidden;
+
+	[data-theme="dark"] & {
+		background: var(--color-darkgrey);
+		border-color: color-mix(in srgb, var(--color-border), transparent 30%);
+	}
 }
 
-@mixin priorityView-gradient($colorBackground) {
-	position: relative;
+@mixin priorityView-gradient($colorBackground, $colorBackground2, $colorTitle, $colorTip) {
+	color: $colorTitle !important;
+	border: var(--color-border) 1px solid !important;
 
-	// Градиент
+	.paged-view__dot__active {
+		background-color: $colorTitle !important;
+	}
+
+	.text__dimmed {
+		opacity: 0.5 !important;
+	}
+
+	// ДВА ГРАДИЕНТА ИЗ ДВУХ ВЕРХНИХ УГЛОВ, КОТОРЫЕ ВСТРЕЧАЮТСЯ
 	&::before {
 		content: "";
 		position: absolute;
@@ -544,35 +666,114 @@
 		bottom: 0;
 		left: 0;
 		right: 0;
-		height: 100%;
-		background: linear-gradient(to top, $colorBackground 0%, transparent 100%);
-		z-index: 0;
-		opacity: 15%;
+
+		// Градиент из левого верхнего угла
+		background:
+			radial-gradient(circle at -20% -20%,
+				color-mix(in srgb, $colorBackground, transparent 20%) 0%,
+				color-mix(in srgb, $colorBackground, transparent 40%) 20%,
+				transparent 70%),
+			radial-gradient(circle at 100% 0%,
+				color-mix(in srgb, $colorBackground2, transparent 20%) 0%,
+				color-mix(in srgb, $colorBackground2, transparent 40%) 30%,
+				transparent 70%);
+
+		z-index: -1;
+		opacity: 0.8; // Делаем более видимым
 		pointer-events: none;
+		border-radius: inherit;
+
+		[data-theme="dark"] & {
+			opacity: 0.7;
+		}
 	}
 }
 
+@mixin priorityView-base {
+	position: relative;
+	height: auto;
+	min-height: 520px;
+	max-height: max-content;
+	padding-bottom: var(--padding-bottom-priorityView);
+	overflow: hidden;
+	justify-content: flex-end;
+	align-items: center;
+	gap: 40px;
+	z-index: 1;
+	padding: var(--padding-card) !important;
+	border-radius: $border-radius-card;
+
+	.paged-view__pages,
+	.paged-view__dots {
+		align-items: start;
+		width: 100%;
+	}
+
+	.priorityBase {
+		gap: 30px;
+		position: relative;
+		z-index: 2; // Контент выше фона
+	}
+
+	// Улучшенные отступы для контента
+	.card__title,
+	.priorityBase__title {
+		margin-bottom: 8px;
+	}
+
+	.card__additionalBlock,
+	.priorityBase__subtitle {
+		margin-top: 4px;
+	}
+
+	[data-theme="dark"] & {
+		.paged-view__dot:active {
+			box-shadow: 0 0 8px color-mix(in srgb, white, transparent 50%);
+		}
+
+		.button--glass {
+			mix-blend-mode: screen !important;
+		}
+	}
+
+}
 
 // TEXT
 
+// 1. МЕЛКИЙ ТЕКСТ (подписи, метки, microcopy)
 @mixin text-caption {
-	font-size: clamp(12px, 3.5vw, 14px);
+	font-size: clamp(12px, 2.8vw, 13px);
 }
 
+@mixin text-small {
+	font-size: clamp(13px, 3vw, 14px);
+}
+
+// 2. ОСНОВНОЙ ТЕКСТ (body, параграфы)
 @mixin text-body {
-	font-size: clamp(14px, 3.5vw, 16px);
+	font-size: clamp(14px, 3.2vw, 16px);
+}
+
+@mixin text-body-large {
+	font-size: clamp(16px, 3.5vw, 18px);
+}
+
+// 3. ЗАГОЛОВКИ СРЕДНЕГО УРОВНЯ
+@mixin text-subtitle {
+	font-size: clamp(16px, 3.8vw, 18px);
 }
 
 @mixin text-title {
-	font-size: clamp(16px, 3.5vw, 20px);
+	font-size: clamp(18px, 4.2vw, 22px);
 }
 
+// 4. КРУПНЫЕ ЗАГОЛОВКИ
 @mixin text-header {
-	font-size: clamp(20px, 3.5vw, 25px);
+	font-size: clamp(20px, 5vw, 20px);
 }
 
 @mixin text-display {
-	font-size: clamp(25px, 3.5vw, 30px);
+	font-size: clamp(20px, 6vw, 22px);
 }
 
 @mixin text-underline-dotted {
@@ -583,188 +784,4 @@
 	text-decoration-thickness: 0.07em;
 	/* 7% */
 	text-underline-offset: 0.18em;
-}
-
-
-// Миксины для кнопок
-@mixin button-black {
-	border-radius: $border-radius-button;
-	padding: $padding-button;
-	font-size: 20px;
-	text-align: center;
-	color: $white;
-	background: $black;
-	border: none;
-	cursor: pointer;
-	font-family: $font-family;
-
-	&:disabled {
-		background: $darkgrey;
-	}
-}
-
-@mixin button-white {
-	border-radius: $border-radius-button;
-	padding: $padding-button;
-	background: $white;
-	font-size: 20px;
-	text-align: center;
-	color: $black;
-	border: 1px solid #ededed;
-	cursor: pointer;
-	font-family: $font-family;
-}
-
-@mixin button-transparent {
-	border-radius: $border-radius-button;
-	padding: $padding-button;
-	font-size: 20px;
-	text-align: center;
-	color: $black;
-	background: transparent;
-	border: none;
-	cursor: pointer;
-	font-family: $font-family;
-
-	&:disabled {
-		border: 1px solid #1f1f1f;
-		color: $white;
-	}
-}
-
-@mixin button-transparent-icon {
-	border-radius: $border-radius-button;
-	padding: $padding-button;
-	border: 1px solid #f2f2f2;
-	background: transparent;
-	cursor: pointer;
-	font-family: $font-family;
-}
-
-@mixin btn-gradient {
-	border: 1px solid #ebdfee;
-	border-radius: $border-radius-btn;
-	padding: $padding-btn;
-	box-shadow: 0 4px 60px 0 rgba(134, 36, 208, 0.05),
-		0 4px 15px 0 rgba(255, 79, 36, 0.05);
-	background: #fff linear-gradient(153deg,
-			rgba(134, 36, 208, 0.1) 0%,
-			rgba(213, 132, 103, 0.1) 51.92%,
-			rgba(246, 222, 33, 0.1) 100%);
-	font-size: 18px;
-	color: #5c0f42;
-	cursor: pointer;
-	font-family: $font-family;
-
-	&:hover {
-		background: #fff linear-gradient(153deg,
-				rgba(134, 36, 208, 0.2) 0%,
-				rgba(213, 132, 103, 0.2) 51.92%,
-				rgba(246, 222, 33, 0.2) 100%);
-	}
-}
-
-@mixin btn-black {
-	border: 1px solid #2d2d2f;
-	border-radius: $border-radius-btn;
-	padding: $padding-btn;
-	background: $darkgrey;
-	font-size: 18px;
-	color: $white;
-	cursor: pointer;
-	font-family: $font-family;
-
-	&:hover {
-		background: #2c2c2d;
-	}
-}
-
-@mixin btn-green {
-	border: 1px solid #f2f2f2;
-	border-radius: $border-radius-btn;
-	padding: $padding-btn;
-	font-size: 18px;
-	color: $green;
-	background: #f4ffee;
-	cursor: pointer;
-	font-family: $font-family;
-
-	&:hover {
-		background: #edffe4;
-	}
-}
-
-@mixin btn-text-transparent {
-	border: 1px solid #f2f2f2;
-	border-radius: $border-radius-btn;
-	padding: $padding-btn;
-	background: $white;
-	font-size: 18px;
-	color: $gray;
-	cursor: pointer;
-	font-family: $font-family;
-
-	&:hover {
-		background: $black;
-		color: $white;
-	}
-}
-
-// Миксины для карточек
-@mixin card-default {
-	border: 1px solid $white;
-	border-radius: $border-radius-button;
-	padding: $padding-card;
-	min-width: 190px;
-	min-height: 275px;
-}
-
-// @mixin card-gradient {
-// 	border: 1px solid #ebdfee;
-// 	border-radius: $border-radius-button;
-// 	padding: $padding-card;
-// 	min-width: 190px;
-// 	min-height: 275px;
-// 	background: #fff linear-gradient(153deg,
-// 			rgba(134, 36, 208, 0.1) 0%,
-// 			rgba(213, 132, 103, 0.1) 51.92%,
-// 			rgba(246, 222, 33, 0.1) 100%);
-// }
-
-@mixin card-photo {
-	border: 1px solid $white;
-	border-radius: $border-radius-button;
-	padding: $padding-card;
-	min-width: 190px;
-	min-height: 200px;
-}
-
-// Миксины для инпутов
-@mixin input-placeholder {
-	font-size: 40px;
-	text-decoration: underline;
-	text-decoration-skip-ink: none;
-	color: #e6e6e6;
-	font-family: $font-family;
-}
-
-@mixin input-text {
-	font-size: 40px;
-	text-decoration: underline;
-	text-decoration-skip-ink: none;
-	color: $black;
-	font-family: $font-family;
-}
-
-@mixin input-autoComplete {
-	font-size: 40px;
-	text-decoration: underline;
-	text-decoration-skip-ink: none;
-	color: $white;
-	font-family: $font-family;
-}
-
-@mixin header-button-bg {
-	backdrop-filter: blur(25px);
-	background: rgba(161, 161, 161, 0.1);
 }

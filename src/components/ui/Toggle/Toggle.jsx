@@ -25,7 +25,7 @@ export const Toggle = ({
             type="button"
             role="switch"
             aria-checked={isChecked}
-            className={`toggle ${isChecked ? 'toggle__checked' : ''} ${disabled ? 'toggle__disabled' : ''} toggle__${size} ${className}`}
+            className={`Toggle ${isChecked ? 'Toggle__checked' : ''} ${disabled ? 'Toggle__disabled' : ''} Toggle__${size} ${className}`}
             onClick={handleToggle}
             disabled={disabled}
             display="flex"
@@ -33,8 +33,8 @@ export const Toggle = ({
             cursor={disabled ? "not-allowed" : "pointer"}
             {...props}
         >
-            <UIComponent className="toggle__track">
-                <UIComponent className="toggle__thumb" />
+            <UIComponent className="Toggle__track">
+                <UIComponent className="Toggle__thumb" />
             </UIComponent>
         </UIComponent>
     );

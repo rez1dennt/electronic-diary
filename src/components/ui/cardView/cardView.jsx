@@ -1,133 +1,168 @@
-import "./cardView.scss";
-import {
-	createContext,
-	useContext,
-	useState,
-	useEffect,
-	cloneElement,
-	Children,
-	useMemo,
-} from "react";
+// cardView.jsx
+import React, { createContext, useContext, useCallback, useMemo } from "react";
 import { Layout } from "../layout/layout";
+import "./cardView.scss";
 
-export const CardViewContext = createContext();
+// Контекст для карточек
+const CardViewContext = createContext({
+    orientation: "horizontal",
+    selectMode: null,
+    toggleMode: false
+});
 
-export const useCardView = () => {
-	const context = useContext(CardViewContext);
-	return context || {};
-};
+// Хук для использования контекста
+export const useCardView = () => useContext(CardViewContext);
 
+// Основной компонент CardView
 export const CardView = ({
-	orientation = "horizontal",
-	select,
-	onSelectChange,
-	children,
-	toggle = false,
-	className = "",
-	...props
+    orientation = "horizontal",
+    select,
+    onSelectChange,
+    children,
+    toggle = false,
+    className = "",
+    selected = [],
+    ...props
 }) => {
-	// --- 1. Собираем все children в массив
-	const childrenArray = useMemo(() => Children.toArray(children), [children]);
+    // Обработчик клика по карточке
+    const handleCardClick = useCallback((cardId, originalOnClick) => {
+        // Вызываем оригинальный обработчик если есть
+        originalOnClick?.();
 
-	// --- 2. Определяем "активные по умолчанию"
-	const defaultSelected = useMemo(() => {
-		const activeIds = childrenArray
-			.map((child, index) => {
-				if (
-					child &&
-					typeof child === "object" &&
-					"type" in child &&
-					child.props?.active
-				) {
-					return child.props?.id || `card-${index}`;
-				}
-				return null;
-			})
-			.filter(Boolean);
+        // Если есть режим выбора
+        if (select && onSelectChange) {
+            const isSelected = Array.isArray(selected) 
+                ? selected.includes(cardId) 
+                : selected === cardId;
 
-		if (select === "single") {
-			// Если single — оставляем только первый активный
-			return activeIds.length > 0 ? [activeIds[0]] : [];
-		}
+            let newSelection;
 
-		return activeIds; // multi — все активные
-	}, [childrenArray, select]);
+            if (select === "multi") {
+                // Множественный выбор
+                const currentSelection = Array.isArray(selected) ? selected : [];
+                newSelection = isSelected
+                    ? currentSelection.filter(id => id !== cardId)
+                    : [...currentSelection, cardId];
+            } else {
+                // Одиночный выбор
+                const currentSelection = Array.isArray(selected) ? selected : [];
+                
+                if (toggle) {
+                    // В режиме toggle проверяем, чтобы всегда была выбрана хотя бы одна карточка
+                    if (currentSelection.length === 1 && currentSelection[0] === cardId) {
+                        // Если пытаемся снять единственную выбранную - ничего не меняем
+                        newSelection = currentSelection;
+                    } else {
+                        // Иначе выбираем новую карточку
+                        newSelection = [cardId];
+                    }
+                } else {
+                    // Обычный выбор - можно снять
+                    newSelection = isSelected ? [] : [cardId];
+                }
+            }
 
-	// --- 3. Стейт выбранных
-	const [selected, setSelected] = useState(defaultSelected);
+            // Гарантируем, что при toggle массив не будет пустым
+            if (toggle && select === "single" && (!newSelection || newSelection.length === 0)) {
+                // Если все же получился пустой массив (на всякий случай), оставляем текущий выбор
+                newSelection = Array.isArray(selected) && selected.length > 0 ? selected : [cardId];
+            }
 
-	// --- 4. Сообщаем наружу о дефолтном выборе
-	useEffect(() => {
-		if (defaultSelected.length) {
-			onSelectChange?.(defaultSelected);
-		}
-	}, [defaultSelected]);
+            onSelectChange(newSelection);
+        }
+    }, [select, onSelectChange, selected, toggle]);
 
-	// --- 5. Клонируем карточки
-	const childrenWithSelect = useMemo(() => {
-		const validChildren = childrenArray.filter(
-			(child) => child && typeof child === "object" && "type" in child
-		);
+    // Клонируем children с добавлением свойств
+    const clonedChildren = useMemo(() => {
+        if (!children) return null;
 
-		if (validChildren.length === 0) return null;
+        return React.Children.map(children, (child, index) => {
+            if (!React.isValidElement(child)) return child;
 
-		return validChildren.map((child, index) => {
-			const id = child.props?.id || `card-${index}`;
-			const isActive = selected.includes(id);
+            const cardId = child.props.id || `card-${index}`;
+            
+            // Определяем активное состояние
+            let isActive = false;
+            
+            if (select) {
+                // Режим выбора - проверяем массив selected
+                isActive = Array.isArray(selected) 
+                    ? selected.includes(cardId) 
+                    : selected === cardId;
+            } else {
+                // Без режима выбора - используем пропс из карточки
+                isActive = child.props.active || false;
+            }
 
-			return cloneElement(child, {
-				id,
-				// Передаем active в зависимости от режима
-				active: toggle ? false : isActive,
-				// 👇 Передаем toggle=true только если есть select (любой)
-				toggle: !!select, // будет true если select есть, false если нет
-				onClick: (e) => {
-					child.props?.onClick?.(e);
+            // Собираем новые пропсы
+            const newProps = {
+                id: cardId,
+                orientation: child.props.orientation || orientation,
+                active: isActive,
+                toggle: toggle // Всегда передаем toggle если включен
+            };
 
-					if (select) {
-						let newSelected = [];
+            // Добавляем обработчик клика если есть режим выбора или у карточки есть свой onClick
+            if (select || child.props.onClick) {
+                newProps.onClick = (e) => {
+                    // Сначала вызываем оригинальный обработчик карточки
+                    child.props.onClick?.(e);
+                    
+                    // Затем вызываем обработчик из CardView (если есть режим выбора)
+                    if (select) {
+                        handleCardClick(cardId, () => {});
+                    }
+                };
+            }
 
-						if (select === "multi") {
-							newSelected = selected.includes(id)
-								? selected.filter((el) => el !== id)
-								: [...selected, id];
-						} else if (select === "single") {
-							if (toggle) {
-								// Toggle режим: можно снять выделение
-								if (selected.includes(id)) {
-									newSelected = [];
-								} else {
-									newSelected = [id];
-								}
-							} else {
-								// Стандартный режим: нельзя снять последнюю выбранную
-								const isCurrentlySelected = selected.includes(id);
-								if (isCurrentlySelected && selected.length === 1) {
-									newSelected = selected;
-								} else {
-									newSelected = [id];
-								}
-							}
-						}
+            return React.cloneElement(child, newProps);
+        });
+    }, [children, orientation, select, selected, toggle, handleCardClick]);
 
-						setSelected(newSelected);
-						onSelectChange?.(newSelected);
-					}
-				},
-				key: id,
-			});
-		});
-	}, [childrenArray, selected, select, onSelectChange, toggle]);
+    // Контекстные значения
+    const contextValue = useMemo(() => ({
+        orientation,
+        selectMode: select,
+        toggleMode: toggle
+    }), [orientation, select, toggle]);
 
-	return (
-		<CardViewContext.Provider value={{ orientation }}>
-			<Layout
-				className={`cardView cardView__${orientation} ${select ? "cardView__selectable" : ""} ${className}`.trim()}
-				orientation={orientation}
-				{...props}
-			>
-				{childrenWithSelect}
-			</Layout>
-		</CardViewContext.Provider>
-	);
+    const viewClasses = [
+        'cardView',
+        `cardView__${orientation}`,
+        select && 'cardView__selectable',
+        toggle && 'cardView__toggle',
+        className
+    ].filter(Boolean).join(' ');
+
+    // Убедимся, что при toggle и пустом selected выбираем первую карточку
+    const ensureSelection = useMemo(() => {
+        if (toggle && select === "single" && (!selected || selected.length === 0) && children) {
+            const firstChild = React.Children.toArray(children)[0];
+            if (firstChild && React.isValidElement(firstChild)) {
+                const firstCardId = firstChild.props.id || "card-0";
+                return [firstCardId];
+            }
+        }
+        return selected;
+    }, [toggle, select, selected, children]);
+
+    // Если нужно инициализировать выбор, вызываем onSelectChange
+    useMemo(() => {
+        if (toggle && select === "single" && ensureSelection.length > 0 && 
+            (!selected || selected.length === 0) && onSelectChange) {
+            onSelectChange(ensureSelection);
+        }
+    }, [toggle, select, ensureSelection, selected, onSelectChange]);
+
+    return (
+        <CardViewContext.Provider value={contextValue}>
+            <Layout
+                className={viewClasses}
+                orientation={orientation}
+                {...props}
+            >
+                {clonedChildren}
+            </Layout>
+        </CardViewContext.Provider>
+    );
 };

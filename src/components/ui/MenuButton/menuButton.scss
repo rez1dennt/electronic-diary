@@ -49,11 +49,11 @@
         padding: 15px 20px;
         
         // Капсульная форма по умолчанию для одиночных кнопок
-        border-radius: 2em !important;
+        border-radius: 3em !important;
         
         // Основной элемент при открытии
         .menuItem--open &[data-position="single"] {
-            border-radius: 2em 10px 10px 2em !important;
+            border-radius: 3em 10px 10px 3em !important;
             transform: scale(1.02);
         }
         
@@ -69,12 +69,12 @@
 .menuContainer.mainContainer:has(.menuItem--open) {
     // Первая кнопка в группе
     .menuItem:first-child > .menuItem__button {
-        border-radius: 2em 10px 10px 2em !important;
+        border-radius: 3em 10px 10px 3em !important;
     }
     
     // Последняя кнопка в группе
     .menuItem:last-child > .menuItem__button {
-        border-radius: 10px 2em 2em 10px !important;
+        border-radius: 10px 3em 3em 10px !important;
     }
     
     // Средние кнопки в группе
@@ -90,7 +90,7 @@
     
     // Первый элемент
     &[data-position="first"] {
-        border-radius: 2em 10px 10px 2em !important;
+        border-radius: 3em 10px 10px 3em !important;
     }
 
     
@@ -101,10 +101,10 @@
     
     // Одиночная кнопка
     &[data-position="single"] {
-        border-radius: 2em !important;
+        border-radius: 3em !important;
         
         .menuItem--open & {
-            border-radius: 2em 10px 10px 2em !important;
+            border-radius: 3em 10px 10px 3em !important;
         }
     }
 }

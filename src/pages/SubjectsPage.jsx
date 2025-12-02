@@ -31,13 +31,13 @@ const SubjectsPage = () => {
 
 	// Данные карточек
 	const cardsData = [
-		{ id: 1, title: "Айсин Рамиль", additionalText: "1 п/г" },
-		{ id: 2, title: "Айсин Рамиль", additionalText: "1 п/г" },
-		{ id: 3, title: "Айсин Рамиль", additionalText: "1 п/г" },
-		{ id: 4, title: "Айсин Рамиль", additionalText: "1 п/г" },
-		{ id: 5, title: "Айсин Рамиль", additionalText: "1 п/г" },
-		{ id: 6, title: "Айсин Рамиль", additionalText: "1 п/г" },
-		{ id: 7, title: "Айсин Рамиль", additionalText: "1 п/г" },
+		{ id: 1, title: "Айсин Рамиль", additionalText: "1 п/г", color: "green" },
+		{ id: 2, title: "Айсин Рамиль", additionalText: "1 п/г", color: "yellow" },
+		{ id: 3, title: "Айсин Рамиль", additionalText: "1 п/г", color: "red" },
+		{ id: 4, title: "Айсин Рамиль", additionalText: "1 п/г", color: "default" },
+		{ id: 5, title: "Айсин Рамиль", additionalText: "1 п/г", color: "orange" },
+		{ id: 6, title: "Айсин Рамиль", additionalText: "1 п/г", color: "blue" },
+		{ id: 7, title: "Айсин Рамиль", additionalText: "1 п/г", color: "purple" },
 	];
 
 	// Обработчик контекстного меню для карточки
@@ -293,10 +293,10 @@ const SubjectsPage = () => {
 								title={card.title}
 								additionalText={card.additionalText}
 								active={selectedCards.has(card.id)}
-								toggle={shouldShowToggle}
+								toggle={true}
 								onClick={() => toggleCardSelection(card.id)}
 								onContextMenu={(e) => handleCardContextMenu(e, card)}
-								colorScheme={selectedCards.has(card.id) ? "white" : "default"}
+								colorScheme={card.color}
 
 								style={{ cursor: 'context-menu' }}
 							/>

@@ -206,9 +206,13 @@
 		}
 
 		&:not([class*="color-"]):hover::before {
-			background-color: var(--color-border);
+			background-color: var(--color-white);
 			opacity: 1;
 			transform: translate(-50%, 0) scale(1);
+
+			[data-theme="dark"] & {
+				background-color: var(--color-border);
+			}
 		}
 		
 		// Цвета текста элементов по умолчанию

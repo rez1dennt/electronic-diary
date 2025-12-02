@@ -227,7 +227,7 @@ export const AdminPanelNavNew = () => {
 									tip={student.isAdmin ? "Администратор" : "Студент"}
 									element={student.isAdmin ? <CrownIcon size="small" /> : null}
 									dimmedTip={!student.isAdmin}
-									colorScheme={student.isAdmin ? "blue" : "default"}
+									colorScheme={student.isAdmin ? "purple" : "default"}
 									onContextMenu={(e) => handleStudentContextMenu(e, student)}
 									style={{ cursor: 'context-menu' }}
 								/>

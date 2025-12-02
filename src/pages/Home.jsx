@@ -9,8 +9,10 @@ import {Button} from "../components/ui/button/button.jsx";
 import {Layout} from "../components/ui/layout/layout.jsx";
 import {PriorityView} from "../components/ui/PriorityView/PriorityView.jsx";
 import ModalAutorizationIntoApp from "../components/Modals/ModalAutorization/ModalAutorizationIntoApp.jsx";
+import { Text } from "../components/ui/text/text.jsx";
 
 import { useState } from 'react';
+import { ContentView } from "../components/ui/ContentView/ContentView.jsx";
 
 const Home = () => {
 	const { activeModal, modalProps, openModal, closeModal } = UseModal();
@@ -26,13 +28,6 @@ const Home = () => {
 					onClick={() => openModal('absence')}
 				>
 					Открыть больничный
-				</Button>
-				<Button
-					variant="glass"
-					borderRadiusVariant="capsule"
-					onClick={() => openModal('absence', { type: 'simple' })}
-				>
-					Просто отсутствую
 				</Button>
 			</Layout>,
 			color: "blue"
@@ -53,10 +48,22 @@ const Home = () => {
 	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
 	
 	return (
-		<>
-			<PriorityView priorityItems={priorityData} />
-			<Button onClick={() => openModal('loading')}>открыть</Button>
-			<Button onClick={() => setIsAuthModalOpen(true)}>open 2</Button>
+		<>	<ContentView orientation="vertical" gap="var(--gap-content-panel)">
+				<Layout orientation="vertical" gap="var(--gap-header-and-content)">
+					<Text variant="display" noContentView="true" dimmed="true">Важное</Text>
+					<PriorityView priorityItems={priorityData} />
+				</Layout>
+				{/* <Button onClick={() => openModal('loading')}>открыть</Button>
+				<Button onClick={() => setIsAuthModalOpen(true)}>open 2</Button> */}
+				
+				<Grades />
+				<HomeTimeTable/>
+				<HomeWork />
+				<Notifications />
+			
+				<HomeFooter onOpenAbsence={handleOpenAbsence} />
+			</ContentView>
+
 			<ModalManager
 				activeModal={activeModal}
 				modalProps={modalProps}
@@ -64,16 +71,8 @@ const Home = () => {
 			/>
 
 			<ModalAutorizationIntoApp open={isAuthModalOpen}
-                onClose={() => setIsAuthModalOpen(false)}></ModalAutorizationIntoApp>
-			
-			<Layout orientation="vertical" gap="var(--gap-content-panel)" marginTop="var(--gap-content-panel)">
-				<Grades />
-				<HomeTimeTable/>
-				<HomeWork />
-				<Notifications />
-			
-				<HomeFooter onOpenAbsence={handleOpenAbsence} />
-			</Layout>
+				onClose={() => setIsAuthModalOpen(false)}>
+			</ModalAutorizationIntoApp>
 		</>
 	)
 }

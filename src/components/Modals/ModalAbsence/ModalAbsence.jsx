@@ -10,14 +10,14 @@ import { ContentView } from "../../ui/ContentView/ContentView.jsx"
 import { InputSuggestionsProvider } from "../../ui/InputConnected/InputConnectedContext.jsx";
 import { ConnectableInput } from "../../ui/InputConnected/InputConnected.jsx";
 import { SuggestionsContainer } from "../../ui/InputConnected/SuggestionsContainer.jsx";
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo, useEffect } from "react";
 
 import TipView from "../../ui/TipView/TipView.jsx"
 
 const ModalAbsence = ({
-	                      open = false, // Добавляем пропс open для управления видимостью
+	                      open = false,
 	                      onClose,
-	                      type = 'sick', // Добавляем пропс type для кастомизации
+	                      type = 'sick',
 	                      className = "",
 	                      ...props
                       }) => {
@@ -26,11 +26,26 @@ const ModalAbsence = ({
 		onClose?.();
 	};
 	
-	const [selectedCards, setSelectedCards] = useState([]);
+	// Инициализируем с выбранной первой карточкой
+	const [selectedCards, setSelectedCards] = useState(["card-sick"]);
+	
+	// Если нужно сбрасывать выбор при открытии/закрытии
+	useEffect(() => {
+		if (open) {
+			// При открытии модалки выбираем первую карточку
+			setSelectedCards(["card-sick"]);
+		}
+	}, [open]);
 	
 	const handleSelectChange = useCallback((selected) => {
+		console.log('Selected cards:', selected);
 		setSelectedCards(selected);
 	}, []);
+
+	// Проверяем, выбрана ли вторая карточка
+	const isSecondCardSelected = useMemo(() => {
+		return selectedCards.includes("card-document");
+	}, [selectedCards]);
 
 	const infoMenuItems = [
     {
@@ -38,14 +53,14 @@ const ModalAbsence = ({
 		},
 	];
 	
+	console.log('Current selection:', selectedCards, 'isSecondCardSelected:', isSecondCardSelected);
 
-	
 	return (
 		<Modal
 			className={`modalAbsence ${className}`}
 			space_between={true}
-			open={open} // Добавляем управление видимостью
-			onClose={onClose} // Добавляем обработчик закрытия
+			open={open}
+			onClose={onClose}
 			{...props}
 		>
 			<ContentView orientation="vertical" space_between={true}>
@@ -73,24 +88,27 @@ const ModalAbsence = ({
 						</Button>
 					</Layout>
 					
-				
-					
 					<CardView
 						className="modalAbsence__pageCards"
 						select="single"
 						onSelectChange={handleSelectChange}
+						selected={selectedCards} // Передаем выбранные карточки
+						toggle={true}
 					>
 						<CardStandart
+							id="card-sick"
 							title="Болеет"
 							additionalText="По справке"
-							size="wide"
+							size="double"
 							dimmedAdditionalText={true}
+							// Убираем active={true} - это теперь управляется через CardView
 						/>
 
 						
 						<CardStandart
+							id="card-document"
 							title="По документу"
-							size="wide"
+							size="double"
 							element={
 							<TipView
 								menuItems={infoMenuItems}
@@ -118,7 +136,7 @@ const ModalAbsence = ({
 							<SuggestionsContainer activeId="date1" />
 						</Layout>
 						
-						{selectedCards.length > 0 && (
+						{isSecondCardSelected && (
 							<Layout orientation="vertical" gap="10px">
 								<Layout gap="10px">
 									<Text variant="display" dimmed={true}>до</Text>
