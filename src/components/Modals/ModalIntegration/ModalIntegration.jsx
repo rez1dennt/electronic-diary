@@ -73,14 +73,12 @@ const ModalIntegration = ({
 				</Layout>
 				
 				{/* Прокручиваемый контент */}
-				<div className="modal-integration__content">
-					<Layout orientation="vertical" gap="30px">
+				<div  className="modal-integration__content ">
+					<Layout  orientation="vertical" gap="30px">
 						<Layout orientation="vertical" gap="10px">
 							<Layout orientation="vertical" gap="20px">
 								<Text variant="header" color="gray">Сообщения</Text>
-								<CardView orientation="vertical" gap="15px">
-							
-									
+								<CardView className="TimeTable__stretch" orientation="vertical" gap="15px">
 										<CardStandart
 											style={{ cursor: 'pointer' }}
 											title="неумные"
@@ -103,7 +101,7 @@ const ModalIntegration = ({
 							{/* Домашние задания */}
 							<Layout orientation="vertical" gap="15px">
 								<Text variant="header" color="gray">Домашние задания</Text>
-								<CardView orientation="vertical">
+								<CardView className="TimeTable__stretch" orientation="vertical">
 									{/* Эта карточка тоже без клика */}
 									<CardStandart
 										title="ВДО-21"

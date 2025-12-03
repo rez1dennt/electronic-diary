@@ -8,7 +8,7 @@
 }
 
 
-@media (max-width: 475px) {
+
 	@media (max-width: 475px) {
 		.hide-on-mobile {
 			display: none !important;
@@ -20,6 +20,15 @@
 			grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 		}
 	}
+
+
+@media (max-width: 494px) {
+	.PersonalCard__wrapper {
+		.card__compact {
+			width: 100% !important;
+		}
+	}
+	
 }
 
 

@@ -64,7 +64,7 @@ export const TelegramModal = ({
 				</Layout>
 			</Layout>
 			
-			<CardView orientation="vertical" gap="30px">
+			<CardView className="TimeTable__stretch" orientation="vertical" gap="30px">
 				<CardStandart title="неумные" additionalText="Удалить" />
 				<CardStandart title="Telegram" additionalText="@neunmie" />
 				<PanelView>

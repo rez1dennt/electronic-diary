@@ -45,7 +45,7 @@ const ModalTimeTable = ({
 					</Layout>
 				</Layout>
 				
-				<CardView orientation="vertical" gap="30px">
+				<CardView  className="TimeTable__stretch" orientation="vertical" gap="30px">
 					<CardBase title="Каждая неделя" orientation="vertical">
 						<Layout>
 							<Text variant="title">14 пар</Text>

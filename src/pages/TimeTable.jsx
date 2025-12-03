@@ -7,6 +7,7 @@ import {TimeTableWeek} from "../components/TimeTablePage/TimeTableWeek/TimeTable
 import { useState } from "react";
 
 
+
 const TimetablePage = () => {
 	
 	const [isPreviewOpen, setIsPreviewOpen] = useState(false);
