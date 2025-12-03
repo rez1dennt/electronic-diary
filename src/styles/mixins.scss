@@ -330,7 +330,7 @@
 		flex-direction: row;
 		min-height: 0 !important;
 		height: fit-content;
-		max-width: $cardHorizontal-min-width-default !important;
+		width: 60% !important;
 		justify-content: space-between !important;
 
 		.card__title {
