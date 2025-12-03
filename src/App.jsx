@@ -5,7 +5,7 @@ import { AdminPanel } from "./pages/AdminPanel.jsx";
 import Home from "./pages/Home.jsx";
 
 import PersonalAccount from "./pages/PersonalAccount.jsx";
-import TimeTable from "./pages/TimeTable.jsx" // ← Добавьте этот импорт
+import TimeTable from "./pages/TimeTable.jsx"
 import { ThemeProvider } from "./components/ui/themeContext/themeContext.jsx";
 import { Navigation } from "./components/ui/Navigation/Navigation.jsx";
 import { ContextMenuProvider } from "./components/ui/ContextMenu/ContextMenuProvider.jsx";

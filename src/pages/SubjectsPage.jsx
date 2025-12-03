@@ -166,7 +166,8 @@ const SubjectsPage = () => {
 					        isFloating={true} disabled={false}>
 					</Button>
 		</Layout>
-				<Layout space_between={true} scroll={true}> <FilterMenu/>
+				<Layout space_between={true} scroll={true}>
+					<FilterMenu/>
 				</Layout>
 			</Layout>
 			<Layout
@@ -176,7 +177,7 @@ const SubjectsPage = () => {
 			borderRadius="capsule" isWide={true} variant={getButtonVariant()}
 			onClick={isSelectMode || selectedCards.size > 0 ? toggleSelectAll : toggleSelectMode}>{getSelectButtonText()}
 					</Button>
-			<FilterMenu onSelectGroup={setGroupFilter}/>
+					<FilterMenu onSelectGroup={setGroupFilter}/>
 					<HelperMenu/>
 				</Layout>
 			
@@ -191,7 +192,7 @@ const SubjectsPage = () => {
 			/>
 		</Layout>
 			
-			<CardView marginBottom="30px" orientation={orientation} scroll={scroll}>
+			<CardView  marginBottom="30px" orientation={orientation} scroll={scroll}>
 				{cardsData
 					.filter(card =>
 						(groupFilter === "all" || card.additionalText === groupFilter) &&

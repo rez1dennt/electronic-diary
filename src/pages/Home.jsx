@@ -53,8 +53,8 @@ const Home = () => {
 					<Text variant="display" noContentView="true" dimmed="true">Важное</Text>
 					<PriorityView priorityItems={priorityData} />
 				</Layout>
-				{/* <Button onClick={() => openModal('loading')}>открыть</Button>
-				<Button onClick={() => setIsAuthModalOpen(true)}>open 2</Button> */}
+				{/* <Button onClick={() => openModal('loading')}>открыть</Button>*/}
+				{/*<Button onClick={() => setIsAuthModalOpen(true)}>open 2</Button> */}
 				
 				<Grades />
 				<HomeTimeTable/>

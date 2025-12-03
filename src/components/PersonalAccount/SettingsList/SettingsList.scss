@@ -1,10 +1,8 @@
 @import "/src/styles/variables";
 
 
+	.SettingsList__nav {
+		flex-wrap: wrap;
+	}
 
-.SettingsList__nav {
-	display: grid !important;
-	grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)) !important;
-	gap: 16px !important;
-	width: 100% !important;
-}
+
