@@ -1,4 +1,5 @@
-import {useState, useCallback} from "react";
+import {useState, useCallback, useMemo} from "react";
+import {AdminKeyboard} from "../components/AdminPanel/AdminKeyboard/AdminKeyboard.jsx";
 import {Button} from "../components/ui/button/button.jsx";
 import {CardStandart} from "../components/ui/card/card.jsx";
 import {CardView} from "../components/ui/cardView/cardView.jsx";
@@ -14,7 +15,6 @@ import {usePagedView, Pages, Dots} from "../components/ui/PageView/PageView.jsx"
 import {InputSuggestionsProvider} from "../components/ui/InputConnected/InputConnectedContext.jsx";
 import {SuggestionsContainer} from "../components/ui/InputConnected/SuggestionsContainer.jsx";
 import {ConnectableInput} from "../components/ui/InputConnected/InputConnected.jsx"
-
 import {useMediaQuery} from "../components/ui/mediaHook/mediaHook.jsx";
 import {useNavigate} from "react-router-dom";
 
@@ -40,7 +40,6 @@ const SubjectsPage = () => {
 		{id: 6, title: "Ахметов Данич", additionalText: "1 п/г", color: "blue", grade: null},
 		{id: 7, title: "Шмыгалев Ваня", additionalText: "2 п/г", color: "purple", grade: null},
 	]);
-	
 	
 	const handleCardContextMenu = (e, card) => {
 		e.preventDefault();
@@ -81,7 +80,6 @@ const SubjectsPage = () => {
 		
 		openContextMenu(e.clientX, e.clientY, menuItems, {textOnly: false});
 	};
-	
 	
 	const updateCardGrade = (cardId, gradeLabel, gradeColor) => {
 		setCardsData(prev =>
@@ -125,97 +123,161 @@ const SubjectsPage = () => {
 		return "primary";
 	};
 	
+	const filteredSuggestions = useMemo(() => {
+		return [...new Set(
+			cardsData.map(c => c.title)
+				.filter(title => title.toLowerCase().includes(searchQuery.toLowerCase()))
+		)];
+	}, [searchQuery, cardsData]);
+	
 	const navigate = useNavigate();
 	const handleBack = () => navigate("/PersonalAccount");
 	
-	
 	return (
-		<InputSuggestionsProvider> <ContentView orientation="vertical" className="marginTop-is-default-padding"> <Layout
-			className="hide-on-mobile" orientation="vertical" gap="20px"> <Layout space_between={true}> <Button
-			onClick={handleBack} borderRadius="capsule" variant="border" isWide={true} icon={<ArrowLeftIcon/>}>Назад</Button>
-			<Button borderRadius="capsule" variant="border" isWide={true} icon={<CheckIcon/>}>Сохранить</Button> </Layout>
-			<Layout orientation="vertical" gap="10px" padding="var(--padding-card)" marginBottom="var(--padding-card)">
-				<Layout orientation="vertical" gap="15px"> <ConnectableInput id="date" placeholder="день.месяц.год"
-				                                                             variant="display"
-				                                                             suggestions={['Сегодня', 'Вчера', 'Понедельник', 'Вторник']}></ConnectableInput>
-					<SuggestionsContainer activeId="date"/>
+		<InputSuggestionsProvider>
+			<ContentView orientation="vertical" className="marginTop-is-default-padding">
+				<Layout className="hide-on-mobile" orientation="vertical" gap="20px">
+					<Layout space_between={true}>
+						<Button onClick={handleBack} borderRadius="capsule" variant="border" isWide={true} icon={<ArrowLeftIcon/>}>Назад</Button>
+						<Button borderRadius="capsule" variant="border" isWide={true} icon={<CheckIcon/>}>Сохранить</Button>
+					</Layout>
+					<Layout orientation="vertical" gap="10px" padding="var(--padding-card)" marginBottom="var(--padding-card)">
+						<Layout orientation="vertical" gap="15px">
+							<ConnectableInput
+								id="date"
+								placeholder="день.месяц.год"
+								variant="display"
+								suggestions={['Сегодня', 'Вчера', 'Понедельник', 'Вторник']}
+							/>
+							<SuggestionsContainer activeId="date"/>
+						</Layout>
+						<Layout orientation="vertical" gap="15px">
+							<ConnectableInput
+								id="lesson"
+								placeholder="Лекция"
+								variant="display"
+								suggestions={['Лекция', 'Практика', 'Тест', 'Самостоятельная', 'Экзамен']}
+							/>
+							<SuggestionsContainer activeId="lesson"/>
+						</Layout>
+						<Layout orientation="vertical" gap="15px">
+							<ConnectableInput
+								id="subject"
+								placeholder="Название предмета"
+								variant="display"
+								suggestions={['Элементы высшей математики', 'Архитектура баз данных', 'Компьютерные сети', 'Операционные системы']}
+							/>
+							<SuggestionsContainer activeId="subject"/>
+						</Layout>
+					</Layout>
 				</Layout>
-				<Layout orientation="vertical" gap="15px">
+				
+				<Layout className="hide-on-desktop no-content-view" orientation="vertical" gap="10px" marginBottom="20px">
+					<Layout space_between={true}>
+						<Button onClick={handleBack} icon={<ArrowLeftIcon/>} variant="border" isFloating={true} isNavigation={true}/>
+						<Button icon={<CheckIcon/>} variant="border" isFloating={true} disabled={false}/>
+					</Layout>
+					<Layout space_between={true} scroll={true}>
+						<FilterMenu/>
+					</Layout>
+				</Layout>
+				
+				<Layout className="hide-on-mobile" orientation="vertical" marginBottom="15px" gap="15px">
+					<Layout gap="10px">
+						<Button
+							borderRadius="capsule" isWide={true} variant={getButtonVariant()}
+							onClick={isSelectMode || selectedCards.size > 0 ? toggleSelectAll : toggleSelectMode}>{getSelectButtonText()}
+						</Button>
+						<FilterMenu onSelectGroup={setGroupFilter}/>
+						<HelperMenu/>
+					</Layout>
+					
 					<ConnectableInput
-						id="lesson" placeholder="Лекция" variant="display"
-						suggestions={['Лекция', 'Практика', 'Тест', 'Самостоятельная', 'Экзамен']}>
-					</ConnectableInput>
-				<SuggestionsContainer activeId="lesson"/>
+						id="student"
+						placeholder="Поиск студента"
+						variant="display"
+						value={searchQuery}  // убрал "|| ''"
+						onChange={(e) => setSearchQuery(e.target.value)}
+						suggestions={filteredSuggestions} // useMemo
+	
+					/>
 				</Layout>
-				<Layout orientation="vertical" gap="15px">
-				<ConnectableInput
-							id="subject" placeholder="Название предмета" variant="display"
-							suggestions={['Элементы высшей математики', 'Архитектура баз данных', 'Компьютерные сети', 'Операционные системы']}>
-				</ConnectableInput>
-				<SuggestionsContainer activeId="subject"/>
-				</Layout>
-			</Layout>
-		</Layout>
-			<Layout
-			className="hide-on-desktop no-content-view" orientation="vertical" gap="10px" marginBottom="20px">
-				<Layout
-			space_between={true}> <Button onClick={handleBack} icon={<ArrowLeftIcon/>} variant="border" isFloating={true}
-		                                isNavigation={true}>
-				</Button>
-					<Button icon={<CheckIcon/>} variant="border"
-					        isFloating={true} disabled={false}>
-					</Button>
-		</Layout>
-				<Layout space_between={true} scroll={true}>
-					<FilterMenu/>
-				</Layout>
-			</Layout>
-			<Layout
-			className="hide-on-mobile" orientation="vertical" marginBottom="15px" gap="15px">
-				<Layout gap="10px">
-					<Button
-			borderRadius="capsule" isWide={true} variant={getButtonVariant()}
-			onClick={isSelectMode || selectedCards.size > 0 ? toggleSelectAll : toggleSelectMode}>{getSelectButtonText()}
-					</Button>
-					<FilterMenu onSelectGroup={setGroupFilter}/>
-					<HelperMenu/>
-				</Layout>
-			
-			
-			<ConnectableInput
-				type="text"
-				placeholder="Поиск студента"
-				value={searchQuery}
-				onChange={(e) => setSearchQuery(e.target.value)}
-				className="student-search-input"
-				variant="display"
-			/>
-		</Layout>
-			
-			<CardView  marginBottom="30px" orientation={orientation} scroll={scroll}>
-				{cardsData
-					.filter(card =>
-						(groupFilter === "all" || card.additionalText === groupFilter) &&
-						card.title.toLowerCase().includes(searchQuery.toLowerCase())
-					)
-					.map(card => (
-						<CardStandart
-							key={card.id}
-							title={card.title}
-							additionalText={card.grade ? card.grade.label : card.additionalText}
-							active={selectedCards.has(card.id)}
-							toggle={true}
-							onClick={() => toggleCardSelection(card.id)}
-							onContextMenu={(e) => handleCardContextMenu(e, card)}
-							colorScheme={card.grade ? card.grade.color : card.color}
-							style={{cursor: 'context-menu'}}
-						/>
-					))
-				}
-			</CardView>
-			
-			{/* FloatPanelView и остальной код остаётся без изменений */}
-		</ContentView>
+				
+				<CardView marginBottom="30px" orientation={orientation} scroll={scroll}>
+					{cardsData
+						.filter(card =>
+							(groupFilter === "all" || card.additionalText === groupFilter) &&
+							card.title.toLowerCase().includes(searchQuery.toLowerCase())
+						)
+						.map(card => (
+							<CardStandart
+								key={card.id}
+								title={card.title}
+								additionalText={card.grade ? card.grade.label : card.additionalText}
+								active={selectedCards.has(card.id)}
+								toggle={true}
+								onClick={() => toggleCardSelection(card.id)}
+								onContextMenu={(e) => handleCardContextMenu(e, card)}
+								colorScheme={card.grade ? card.grade.color : card.color}
+								style={{cursor: 'context-menu'}}
+							/>
+						))
+					}
+				</CardView>
+				
+				<FloatPanelView gap="40px" className="text__nowrap hide-on-desktop">
+					<Pages pagedView={pagedView}>
+						<ContentView orientation="vertical" gap="30px">
+							<Layout orientation="vertical" gap="15px" className="no-content-view">
+								<ConnectableInput
+									id="student"
+									placeholder="Поиск студента"
+									variant="display"
+									value={searchQuery || ""}
+									onChange={(e) => setSearchQuery(e.target.value)}
+									suggestions={filteredSuggestions}
+									
+								/>
+								<SuggestionsContainer activeId="student" scroll={true} />
+							</Layout>
+							
+							<Layout orientation="vertical" gap="15px" className="no-content-view">
+								<ConnectableInput id="lesson" placeholder="Лекция" variant="display"
+								                  suggestions={['Лекция','Практика','Тест','Самостоятельная','Экзамен']}
+								/>
+								<SuggestionsContainer activeId="lesson" scroll={true} />
+							</Layout>
+							
+							<Layout orientation="vertical" gap="15px" className="no-content-view">
+								<ConnectableInput id="date" placeholder="день.месяц.год" variant="display"
+								                  suggestions={['Сегодня','Вчера','Понедельник','Вторник']}
+								/>
+								<SuggestionsContainer activeId="date" scroll={true} />
+							</Layout>
+						</ContentView>
+						
+						<ContentView orientation="vertical" gap="20px">
+							<Layout orientation="vertical" className="no-content-view" gap="15px">
+								<Layout orientation="horizontal" gap="15px" space_between={true}>
+									<ConnectableInput
+										id="student"
+										placeholder="Поиск студента"
+										variant="display"
+										value={searchQuery}  // убрал "|| ''"
+										onChange={(e) => setSearchQuery(e.target.value)}
+										suggestions={filteredSuggestions} // useMemo
+										
+									/>
+									<Button variant="border" icon={<SelectIcon />} borderRadius="capsule" isFloating={true} />
+								</Layout>
+								<SuggestionsContainer activeId="student" scroll="true" />
+							</Layout>
+							<GradesKeyboard />
+						</ContentView>
+					</Pages>
+					<Dots pagedView={pagedView} />
+				</FloatPanelView>
+			</ContentView>
 		</InputSuggestionsProvider>
 	);
 };
