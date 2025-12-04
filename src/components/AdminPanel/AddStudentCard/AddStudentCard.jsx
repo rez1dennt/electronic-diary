@@ -1,4 +1,4 @@
-import { useState } from "react";
+
 import { CardBase } from "../../ui/card/card.jsx";
 import { Button } from "../../ui/button/button.jsx";
 import { CrossIcon, CheckIcon, ChevronDownIcon } from "../../ui/icons/icons.jsx";
@@ -15,8 +15,8 @@ export const AddStudentCard = ({
                                }) => {
 
 	const groups = [
-		{ label: "1 п/г", onClick: () => console.log("Edit"), value: "first"},
-		{ label: "2 п/г", onClick: () => console.log("Edit"), value: "second"}
+		{ label: "1 п/г", value: "first"},
+		{ label: "2 п/г", value: "second"}
 	]
 	
 	return (

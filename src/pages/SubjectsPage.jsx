@@ -1,29 +1,40 @@
-import {useState, useCallback, useMemo} from "react";
-import {AdminKeyboard} from "../components/AdminPanel/AdminKeyboard/AdminKeyboard.jsx";
+import {useState, useMemo} from "react";
+
 import {Button} from "../components/ui/button/button.jsx";
-import {CardStandart} from "../components/ui/card/card.jsx";
-import {CardView} from "../components/ui/cardView/cardView.jsx";
 import {ContentView} from "../components/ui/ContentView/ContentView.jsx";
-import {ArrowLeftIcon, CheckIcon, SelectIcon} from "../components/ui/icons/icons.jsx";
+import {ArrowLeftIcon, CheckIcon} from "../components/ui/icons/icons.jsx";
 import {Layout} from "../components/ui/layout/layout.jsx";
-import "../components/ListSubjects/SubjectsPage.scss";
+import "../components/SubjectsPage/SubjectsPage.scss";
 import {useContextMenu} from "../components/ui/ContextMenu/ContextMenuProvider.jsx";
 import {HelperMenu, FilterMenu} from "../components/GradesPage/Menus/Menus.jsx";
-import {GradesKeyboard} from "../components/GradesPage/Keyboard/Keyboard.jsx";
-import {FloatPanelView} from "../components/ui/FloatPanelView/FloatPanelView.jsx";
-import {usePagedView, Pages, Dots} from "../components/ui/PageView/PageView.jsx"
+import SubjectsList from "../components/SubjectsPage/SubjectsList.jsx";
+import SubjectsFloatPanel from "../components/SubjectsPage/SubjectsFloatPanel.jsx";
+import {usePagedView} from "../components/ui/PageView/PageView.jsx"
 import {InputSuggestionsProvider} from "../components/ui/InputConnected/InputConnectedContext.jsx";
 import {SuggestionsContainer} from "../components/ui/InputConnected/SuggestionsContainer.jsx";
 import {ConnectableInput} from "../components/ui/InputConnected/InputConnected.jsx"
 import {useMediaQuery} from "../components/ui/mediaHook/mediaHook.jsx";
 import {useNavigate} from "react-router-dom";
 
+import {Text} from "../components/ui/text/text.jsx";
+import SubjectsControls from "../components/SubjectsPage/SubjectsControls.jsx";
+import {
+	createUpdateCardGrade,
+	createHandleCardContextMenu,
+	createToggleCardSelection,
+	createToggleSelectAll,
+	createToggleSelectMode,
+	computeFilteredSuggestions,
+	createHandleSelectGrade
+} from "../components/SubjectsPage/handlers.js";
+import "../components/SubjectsPage/SubjectsPage.scss";
+
 const SubjectsPage = () => {
 	const [selectedCards, setSelectedCards] = useState(new Set());
 	const [isSelectMode, setIsSelectMode] = useState(false);
 	const {openContextMenu} = useContextMenu();
 	const pagedView = usePagedView(2);
-	
+
 	const [groupFilter, setGroupFilter] = useState("all");
 	const [searchQuery, setSearchQuery] = useState("");
 	
@@ -41,94 +52,16 @@ const SubjectsPage = () => {
 		{id: 7, title: "Шмыгалев Ваня", additionalText: "2 п/г", color: "purple", grade: null},
 	]);
 	
-	const handleCardContextMenu = (e, card) => {
-		e.preventDefault();
-		e.stopPropagation();
-		
-		const grades = [
-			{label: "Отлично", color: "green"},
-			{label: "Хорошо", color: "yellow"},
-			{label: "Тройка", color: "orange"},
-			{label: "Плохо", color: "red"}
-		];
-		
-		const absences = [
-			{label: "Не был", color: "red"},
-			{label: "Болеет", color: "blue"},
-			{label: "По документу", color: "purple"}
-		];
-		
-		const menuItems = [
-			{
-				label: "Отметка",
-				children: grades.map(g => ({
-					label: g.label,
-					color: g.color,
-					onClick: () => updateCardGrade(card.id, g.label, g.color)
-				}))
-			},
-			{
-				label: "Отсутствие",
-				children: absences.map(a => ({
-					label: a.label,
-					color: a.color,
-					onClick: () => updateCardGrade(card.id, a.label, a.color)
-				}))
-			},
-			{label: "Экзамен", onClick: () => updateCardGrade(card.id, "Экзамен", "default")}
-		];
-		
-		openContextMenu(e.clientX, e.clientY, menuItems, {textOnly: false});
-	};
+	const updateCardGrade = createUpdateCardGrade(setCardsData);
+	const handleCardContextMenu = createHandleCardContextMenu(openContextMenu, updateCardGrade);
+	const toggleCardSelectionFactory = createToggleCardSelection(setSelectedCards, setIsSelectMode);
+	const toggleCardSelection = (cardId) => toggleCardSelectionFactory(cardId, isSelectMode);
+	const toggleSelectAll = createToggleSelectAll(selectedCards, cardsData, setSelectedCards, setIsSelectMode);
+	const toggleSelectMode = createToggleSelectMode(isSelectMode, setSelectedCards, setIsSelectMode);
+	const filteredSuggestions = useMemo(() => computeFilteredSuggestions(cardsData, searchQuery), [cardsData, searchQuery]);
+	const handleSelectGrade = createHandleSelectGrade(setCardsData, selectedCards);
 	
-	const updateCardGrade = (cardId, gradeLabel, gradeColor) => {
-		setCardsData(prev =>
-			prev.map(card =>
-				card.id === cardId ? {...card, grade: {label: gradeLabel, color: gradeColor}} : card
-			)
-		);
-	};
 	
-	const toggleCardSelection = useCallback((cardId) => {
-		if (!isSelectMode) setIsSelectMode(true);
-		setSelectedCards(prev => {
-			const newSelected = new Set(prev);
-			if (newSelected.has(cardId)) newSelected.delete(cardId);
-			else newSelected.add(cardId);
-			return newSelected;
-		});
-	}, [isSelectMode]);
-	
-	const toggleSelectAll = useCallback(() => {
-		if (selectedCards.size === cardsData.length) setSelectedCards(new Set());
-		else setSelectedCards(new Set(cardsData.map(c => c.id)));
-		setIsSelectMode(true);
-	}, [selectedCards.size, cardsData]);
-	
-	const toggleSelectMode = useCallback(() => {
-		if (isSelectMode) {
-			setSelectedCards(new Set());
-			setIsSelectMode(false);
-		} else setIsSelectMode(true);
-	}, [isSelectMode]);
-	
-	const getSelectButtonText = () => {
-		if (!isSelectMode || selectedCards.size === 0) return `Выбрать`;
-		if (selectedCards.size === cardsData.length) return "Снять всех";
-		return `Выбрать ${selectedCards.size}`;
-	};
-	
-	const getButtonVariant = () => {
-		if (!isSelectMode && selectedCards.size === 0) return "border";
-		return "primary";
-	};
-	
-	const filteredSuggestions = useMemo(() => {
-		return [...new Set(
-			cardsData.map(c => c.title)
-				.filter(title => title.toLowerCase().includes(searchQuery.toLowerCase()))
-		)];
-	}, [searchQuery, cardsData]);
 	
 	const navigate = useNavigate();
 	const handleBack = () => navigate("/PersonalAccount");
@@ -178,105 +111,40 @@ const SubjectsPage = () => {
 						<Button icon={<CheckIcon/>} variant="border" isFloating={true} disabled={false}/>
 					</Layout>
 					<Layout space_between={true} scroll={true}>
-						<FilterMenu/>
-					</Layout>
-				</Layout>
-				
-				<Layout className="hide-on-mobile" orientation="vertical" marginBottom="15px" gap="15px">
-					<Layout gap="10px">
-						<Button
-							borderRadius="capsule" isWide={true} variant={getButtonVariant()}
-							onClick={isSelectMode || selectedCards.size > 0 ? toggleSelectAll : toggleSelectMode}>{getSelectButtonText()}
-						</Button>
 						<FilterMenu onSelectGroup={setGroupFilter}/>
-						<HelperMenu/>
 					</Layout>
-					
-					<ConnectableInput
-						id="student"
-						placeholder="Поиск студента"
-						variant="display"
-						value={searchQuery}  // убрал "|| ''"
-						onChange={(e) => setSearchQuery(e.target.value)}
-						suggestions={filteredSuggestions} // useMemo
-	
-					/>
 				</Layout>
 				
-				<CardView marginBottom="30px" orientation={orientation} scroll={scroll}>
-					{cardsData
-						.filter(card =>
-							(groupFilter === "all" || card.additionalText === groupFilter) &&
-							card.title.toLowerCase().includes(searchQuery.toLowerCase())
-						)
-						.map(card => (
-							<CardStandart
-								key={card.id}
-								title={card.title}
-								additionalText={card.grade ? card.grade.label : card.additionalText}
-								active={selectedCards.has(card.id)}
-								toggle={true}
-								onClick={() => toggleCardSelection(card.id)}
-								onContextMenu={(e) => handleCardContextMenu(e, card)}
-								colorScheme={card.grade ? card.grade.color : card.color}
-								style={{cursor: 'context-menu'}}
-							/>
-						))
-					}
-				</CardView>
+				<SubjectsControls
+					isSelectMode={isSelectMode}
+					selectedCards={selectedCards}
+					cardsData={cardsData}
+					toggleSelectAll={toggleSelectAll}
+					toggleSelectMode={toggleSelectMode}
+					setGroupFilter={setGroupFilter}
+					searchQuery={searchQuery}
+					setSearchQuery={setSearchQuery}
+					filteredSuggestions={filteredSuggestions}
+				/>
+			
+				<SubjectsList
+		 			cardsData={cardsData}
+		 			groupFilter={groupFilter}
+		 			searchQuery={searchQuery}
+		 			orientation={orientation}
+		 			scroll={scroll}
+		 			selectedCards={selectedCards}
+		 			toggleCardSelection={toggleCardSelection}
+		 			handleCardContextMenu={handleCardContextMenu}
+		 		/>
 				
-				<FloatPanelView gap="40px" className="text__nowrap hide-on-desktop">
-					<Pages pagedView={pagedView}>
-						<ContentView orientation="vertical" gap="30px">
-							<Layout orientation="vertical" gap="15px" className="no-content-view">
-								<ConnectableInput
-									id="student"
-									placeholder="Поиск студента"
-									variant="display"
-									value={searchQuery || ""}
-									onChange={(e) => setSearchQuery(e.target.value)}
-									suggestions={filteredSuggestions}
-									
-								/>
-								<SuggestionsContainer activeId="student" scroll={true} />
-							</Layout>
-							
-							<Layout orientation="vertical" gap="15px" className="no-content-view">
-								<ConnectableInput id="lesson" placeholder="Лекция" variant="display"
-								                  suggestions={['Лекция','Практика','Тест','Самостоятельная','Экзамен']}
-								/>
-								<SuggestionsContainer activeId="lesson" scroll={true} />
-							</Layout>
-							
-							<Layout orientation="vertical" gap="15px" className="no-content-view">
-								<ConnectableInput id="date" placeholder="день.месяц.год" variant="display"
-								                  suggestions={['Сегодня','Вчера','Понедельник','Вторник']}
-								/>
-								<SuggestionsContainer activeId="date" scroll={true} />
-							</Layout>
-						</ContentView>
-						
-						<ContentView orientation="vertical" gap="20px">
-							<Layout orientation="vertical" className="no-content-view" gap="15px">
-								<Layout orientation="horizontal" gap="15px" space_between={true}>
-									<ConnectableInput
-										id="student"
-										placeholder="Поиск студента"
-										variant="display"
-										value={searchQuery}  // убрал "|| ''"
-										onChange={(e) => setSearchQuery(e.target.value)}
-										suggestions={filteredSuggestions} // useMemo
-										
-									/>
-									<Button variant="border" icon={<SelectIcon />} borderRadius="capsule" isFloating={true} />
-								</Layout>
-								<SuggestionsContainer activeId="student" scroll="true" />
-							</Layout>
-							<GradesKeyboard />
-						</ContentView>
-					</Pages>
-					<Dots pagedView={pagedView} />
-				</FloatPanelView>
+				<SubjectsFloatPanel
+					pagedView={pagedView}
+					searchQuery={searchQuery}
+					setSearchQuery={setSearchQuery}
+					filteredSuggestions={filteredSuggestions}
+					handleSelectGrade={handleSelectGrade}
+				/>
 			</ContentView>
 		</InputSuggestionsProvider>
 	);

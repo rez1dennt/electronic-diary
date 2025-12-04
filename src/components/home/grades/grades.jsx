@@ -245,8 +245,11 @@ const Grades = ({ isFullscreen = false }) => {
         }
     }, [currentFilter, dateSearchMap, allGrades]);
 
-    // Функция фильтрации
-    const filterGrades = useMemo(() => (filterValue) => {
+    // Улучшенная функция фильтрации
+    const filterGrades = (filterValue) => {
+      
+        
+        // ЕСЛИ ПУСТО - ПОКАЗЫВАЕМ ВСЕ ОЦЕНКИ
         if (!filterValue.trim()) {
             setFilteredGrades(allGrades);
             setSearchInfo("Все оценки");
@@ -331,7 +334,7 @@ const Grades = ({ isFullscreen = false }) => {
         
         setFilteredGrades(filtered);
         setSearchInfo(info);
-    }, [allGrades, dateSearchMap]);
+    }
 
     // Применение фильтра при изменении currentFilter
     useEffect(() => {

@@ -38,7 +38,7 @@ const ModalAbsence = ({
 	}, [open]);
 	
 	const handleSelectChange = useCallback((selected) => {
-		console.log('Selected cards:', selected);
+	
 		setSelectedCards(selected);
 	}, []);
 
@@ -53,7 +53,7 @@ const ModalAbsence = ({
 		},
 	];
 	
-	console.log('Current selection:', selectedCards, 'isSecondCardSelected:', isSecondCardSelected);
+
 
 	return (
 		<Modal

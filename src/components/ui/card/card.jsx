@@ -16,6 +16,7 @@ export const CardBase = ({
     orientation,
     size = "compact",
     active = false,
+	shake = false,
     className = "",
     toggle = false,
     disabled = false,
@@ -42,6 +43,7 @@ export const CardBase = ({
         isInteractive && 'card__toggle',
         disabled && 'card__disabled',
         active && 'card__active',
+	      shake && 'card__shake',
         className,
     ].filter(Boolean).join(' ');
 
@@ -80,6 +82,7 @@ export const CardStandart = ({
     dimmedAdditionalText = false,
     ...props
 }) => {
+	
     return (
         <CardBase
             title={title}
@@ -97,12 +100,18 @@ export const CardStandart = ({
                         </Text>
                     )}
                     {additionalText && (
-                        <Text
-                            variant="body-large"
-                            style={{ opacity: dimmedAdditionalText ? 0.5 : 1 }}
-                        >
-                            {additionalText}
-                        </Text>
+                        typeof additionalText === 'string' ? (
+                            <Text
+                                variant="body"
+                                style={{ opacity: dimmedAdditionalText ? 0.5 : 1 }}
+                            >
+                                {additionalText}
+                            </Text>
+                        ) : (
+                            <div style={{ opacity: dimmedAdditionalText ? 0.5 : 1 }}>
+                                {additionalText}
+                            </div>
+                        )
                     )}
                 </Layout>
                 {element}
@@ -116,7 +125,6 @@ export const CardGrade = ({
     grade = '',
     subject,
     tip,
-    date = "",
     ...props
 }) => {
     const gradeMap = {
