@@ -13,8 +13,12 @@ import Settings from "./pages/Settings.jsx";
 import SubjectsPage from "./pages/SubjectsPage.jsx";
 import { NotificationProvider } from "./components/ui/NotificationView/NotificationProvider.jsx";
 import { NotificationsRenderer } from "./components/ui/NotificationView/NotificationRender.jsx";
+import { ScrollProvider } from "./hooks/ScrollContext.jsx";
+import {useScrollRestoration} from "./hooks/useScrollRestoration.jsx";
 
 const AppContent = () => {
+	// Если скролл внутри контейнера с overflow, передай селектор, например '#page-container'
+	useScrollRestoration(); // или useScrollRestorationFull("#page-container");
 	
 	return (
 		<NotificationProvider>
@@ -22,16 +26,14 @@ const AppContent = () => {
 			<ContextMenuProvider>
 				<ThemeProvider>
 					<Navigation />
-					
 					<Routes>
 						<Route path="/" element={<Home />} />
 						<Route path="/settings" element={<Settings />} />
 						<Route path="/subjectsPage" element={<SubjectsPage />} />
 						<Route path="/PersonalAccount" element={<PersonalAccount />} />
 						<Route path="/AdminPanel" element={<AdminPanel />} />
-						<Route path="/timetable" element={<TimeTable />} /> {/* ← Добавьте этот маршрут */}
+						<Route path="/timetable" element={<TimeTable />} />
 					</Routes>
-				
 				</ThemeProvider>
 			</ContextMenuProvider>
 		</NotificationProvider>
@@ -40,7 +42,9 @@ const AppContent = () => {
 
 const App = () => (
 	<Router>
-		<AppContent />
+		<ScrollProvider>
+			<AppContent />
+		</ScrollProvider>
 	</Router>
 );
 
