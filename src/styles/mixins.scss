@@ -763,6 +763,10 @@
 	font-size: clamp(16px, 3.8vw, 18px);
 }
 
+@mixin text-subtitle2 {
+	font-size: clamp(18px, 3.8vw, 20px);
+}
+
 @mixin text-title {
 	font-size: clamp(18px, 4.2vw, 22px);
 }

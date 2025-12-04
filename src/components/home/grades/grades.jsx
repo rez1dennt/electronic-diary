@@ -11,7 +11,9 @@ import { SuggestionsContainer } from "../../ui/InputConnected/SuggestionsContain
 import { Button } from "../../ui/button/button";
 import { useState, useEffect, useMemo } from "react";
 
-import { CardFlip } from "../../ui/card/cardFlip";
+// Замените на корректный импорт
+import { CardFlip } from "../../ui/card/CardFlip"; 
+// Или используйте CardGrade вместо CardFlip
 
 // Функции для работы с датами
 const getCurrentWeekDates = () => {
@@ -50,7 +52,6 @@ const formatDate = (dateString) => {
     });
 };
 
-// Улучшенный формат для поиска и подсказок
 const formatDateForSearch = (dateString) => {
     const date = new Date(dateString);
     const today = new Date();
@@ -60,38 +61,29 @@ const formatDateForSearch = (dateString) => {
     const todayStr = today.toISOString().split('T')[0];
     const yesterdayStr = yesterday.toISOString().split('T')[0];
 
-    const weekDayShort = date.toLocaleDateString('ru-RU', { weekday: 'short' }); // "пт"
-    const weekDayFull = date.toLocaleDateString('ru-RU', { weekday: 'long' });   // "пятница"
+    const weekDayShort = date.toLocaleDateString('ru-RU', { weekday: 'short' });
+    const weekDayFull = date.toLocaleDateString('ru-RU', { weekday: 'long' });
     const dayNumber = date.getDate();
     const monthLong = date.toLocaleDateString('ru-RU', { month: 'long' });
     const monthShort = date.toLocaleDateString('ru-RU', { month: 'short' });
     const monthNumber = String(date.getMonth() + 1).padStart(2, '0');
     const year = date.getFullYear();
 
-    // Все варианты для поиска — всегда!
     const searchVariants = [
-        // Дни недели
         weekDayShort,
         weekDayFull,
-
-        // Даты
         `${dayNumber}`,
         `${dayNumber}.${monthNumber}`,
         `${dayNumber}.${monthNumber}.${year}`,
         `${dayNumber} ${monthShort}`,
         `${dayNumber} ${monthLong}`,
         `${dayNumber} ${monthLong} ${year}`,
-
-        // Альтернативы
         `${dayNumber}/${monthNumber}`,
         `${monthNumber}.${dayNumber}`,
-
-        // Специальные псевдонимы
         'сегодня', 'today',
         'вчера', 'yesterday'
     ];
 
-    // Но display может быть "Сегодня" или "Вчера"
     let display;
     if (dateString === todayStr) {
         display = 'Сегодня';
@@ -111,36 +103,22 @@ const formatDateForSearch = (dateString) => {
 // Тестовые данные
 const currentWeekDates = getCurrentWeekDates();
 const mockGradesData = [
-    // Понедельник
     { id: 1, grade: "5", subject: "Математика", tip: "Алгебра", date: currentWeekDates[0], type: "lecture" },
     { id: 2, grade: "4", subject: "Физика", tip: "Механика", date: currentWeekDates[0], type: "practice" },
-    
-    // Вторник
     { id: 3, grade: "5", subject: "Информатика", tip: "Программирование", date: currentWeekDates[1], type: "lab" },
     { id: 4, grade: "", subject: "Химия", tip: "Органическая химия", date: currentWeekDates[1], type: "seminar" },
-    
-    // Среда
     { id: 5, grade: "3", subject: "Биология", tip: "Генетика", date: currentWeekDates[2], type: "lecture" },
     { id: 6, grade: "4", subject: "Математика", tip: "Геометрия", date: currentWeekDates[2], type: "practice" },
-    
-    // Четверг
     { id: 7, grade: "5", subject: "Литература", tip: "Русская классика", date: currentWeekDates[3], type: "seminar" },
     { id: 8, grade: "4", subject: "Физика", tip: "Электричество", date: currentWeekDates[3], type: "lab" },
-    
-    // Пятница
     { id: 9, grade: "5", subject: "Английский", tip: "Грамматика", date: currentWeekDates[4], type: "practice" },
     { id: 10, grade: "", subject: "История", tip: "XX век", date: currentWeekDates[4], type: "lecture" },
-    
-    // Суббота
     { id: 11, grade: "3", subject: "Химия", tip: "Неорганическая", date: currentWeekDates[5], type: "practice" },
     { id: 12, grade: "4", subject: "Физкультура", tip: "Баскетбол", date: currentWeekDates[5], type: "practice" },
-    
-    // Воскресенье
     { id: 13, grade: "5", subject: "Информатика", tip: "Базы данных", date: currentWeekDates[6], type: "lab" },
     { id: 14, grade: "4", subject: "Математика", tip: "Матан", date: currentWeekDates[6], type: "lecture" },
 ];
 
-// Улучшенный компонент для поиска с умными подсказками
 const SmartSearchInput = ({ 
     id, 
     value, 
@@ -155,12 +133,15 @@ const SmartSearchInput = ({
     const handleChange = (e) => {
         const newValue = e.target.value;
         setLocalValue(newValue);
-        onChange(e);
+        onChange?.(e);
     };
 
     const handleSuggestionSelect = (selectedValue) => {
         setLocalValue(selectedValue);
-        onSuggestionSelect(selectedValue);
+        // Передаем событие для корректной работы с ConnectableInput
+        onSuggestionSelect?.({
+            target: { value: selectedValue }
+        });
     };
 
     return (
@@ -180,25 +161,24 @@ const SmartSearchInput = ({
 
 const Grades = ({ isFullscreen = false }) => {
     const [allGrades] = useState(mockGradesData);
-    const [filteredGrades, setFilteredGrades] = useState([]);
+    const [filteredGrades, setFilteredGrades] = useState(allGrades);
     const [currentFilter, setCurrentFilter] = useState("");
-    const [searchInfo, setSearchInfo] = useState("");
+    const [searchInfo, setSearchInfo] = useState("Все оценки");
 
-    // Создаем карту для быстрого поиска по датам
+    // Мемоизация карты дат
     const dateSearchMap = useMemo(() => {
         const map = new Map();
         
         allGrades.forEach(grade => {
-            const dateInfo = formatDateForSearch(grade.date);
             if (!map.has(grade.date)) {
-                map.set(grade.date, dateInfo);
+                map.set(grade.date, formatDateForSearch(grade.date));
             }
         });
         
         return map;
-    }, [allGrades]);
+    }, []); // Пустой массив зависимостей, так как allGrades неизменен
 
-    // Улучшенная генерация подсказок
+    // Генерация подсказок
     const suggestions = useMemo(() => {
         const allSubjects = [...new Set(allGrades.map(item => item.subject))];
         
@@ -213,34 +193,26 @@ const Grades = ({ isFullscreen = false }) => {
             return typeMap[item.type] || item.type;
         }))];
 
-        // Если есть текст в поиске - показываем ВСЕ варианты для фильтрации
         if (currentFilter.trim()) {
             const allSearchVariants = [];
             
-            // Добавляем все варианты поиска для дат
-            for (const [ dateInfo] of dateSearchMap.entries()) {
+            for (const [, dateInfo] of dateSearchMap) {
                 allSearchVariants.push(...dateInfo.search);
             }
             
-            // Добавляем предметы и типы работ
             const allOptions = [
                 ...allSearchVariants,
                 ...allSubjects,
                 ...allTypes
             ];
             
-            // Фильтруем по текущему запросу
             const lowerFilter = currentFilter.toLowerCase();
             const filtered = allOptions.filter(option => 
                 option.toLowerCase().includes(lowerFilter)
             );
             
-            // Убираем дубликаты и возвращаем
             return [...new Set(filtered)];
         } else {
-            // ЕСЛИ ПОИСК ПУСТОЙ - показываем ограниченный набор подсказок
-            
-            // 1. Сегодня и Вчера
             const today = new Date().toISOString().split('T')[0];
             const yesterday = new Date();
             yesterday.setDate(yesterday.getDate() - 1);
@@ -250,20 +222,18 @@ const Grades = ({ isFullscreen = false }) => {
             if (dateSearchMap.has(today)) basicDates.push('Сегодня');
             if (dateSearchMap.has(yesterdayStr)) basicDates.push('Вчера');
             
-            // 2. 3 ближайшие даты с оценками (кроме сегодня/вчера)
-            const datesWithGrades = [...dateSearchMap.keys()].filter(date => 
-                date !== today && date !== yesterdayStr
-            ).sort((a, b) => new Date(b) - new Date(a)).slice(0, 3);
+            const datesWithGrades = [...dateSearchMap.keys()]
+                .filter(date => date !== today && date !== yesterdayStr)
+                .sort((a, b) => new Date(b) - new Date(a))
+                .slice(0, 3);
             
-            const recentDates = datesWithGrades.map(date => formatDateForSearch(date).display);
+            const recentDates = datesWithGrades.map(date => 
+                formatDateForSearch(date).display
+            );
             
-            // 3. Первые 3 предмета
             const topSubjects = allSubjects.slice(0, 3);
-            
-            // 4. 2 случайных типа работ
             const randomTypes = [...allTypes].sort(() => Math.random() - 0.5).slice(0, 2);
             
-            // Объединяем все (максимум 10 подсказок)
             const limitedSuggestions = [
                 ...basicDates,
                 ...recentDates,
@@ -273,13 +243,10 @@ const Grades = ({ isFullscreen = false }) => {
             
             return limitedSuggestions;
         }
-    }, [allGrades, dateSearchMap, currentFilter]);
+    }, [currentFilter, dateSearchMap, allGrades]);
 
-    // Улучшенная функция фильтрации
-    const filterGrades = (filterValue) => {
-        console.log('Фильтруем по:', filterValue);
-        
-        // ЕСЛИ ПУСТО - ПОКАЗЫВАЕМ ВСЕ ОЦЕНКИ
+    // Функция фильтрации
+    const filterGrades = useMemo(() => (filterValue) => {
         if (!filterValue.trim()) {
             setFilteredGrades(allGrades);
             setSearchInfo("Все оценки");
@@ -290,7 +257,6 @@ const Grades = ({ isFullscreen = false }) => {
         let filtered = [];
         let info = "";
 
-        // Карта для поиска по типам работ
         const typeMap = {
             'лекция': 'lecture',
             'лек': 'lecture',
@@ -305,7 +271,7 @@ const Grades = ({ isFullscreen = false }) => {
             'проект': 'project'
         };
 
-        // 1. Проверяем специальные случаи (сегодня/вчера)
+        // Специальные случаи
         if (lowerFilter === "сегодня" || lowerFilter === "today") {
             const today = new Date().toISOString().split('T')[0];
             filtered = allGrades.filter(item => item.date === today);
@@ -316,13 +282,10 @@ const Grades = ({ isFullscreen = false }) => {
             const yesterdayStr = yesterday.toISOString().split('T')[0];
             filtered = allGrades.filter(item => item.date === yesterdayStr);
             info = `Оценки за вчера`;
-        } 
-        // 2. Проверяем поиск по дате (самый приоритетный после сегодня/вчера)
-        else {
+        } else {
             let matchedDate = null;
             
-            // Ищем в карте дат
-            for (const [isoDate, dateInfo] of dateSearchMap.entries()) {
+            for (const [isoDate, dateInfo] of dateSearchMap) {
                 if (dateInfo.search.some(searchTerm => 
                     searchTerm.toLowerCase().includes(lowerFilter)
                 )) {
@@ -335,7 +298,6 @@ const Grades = ({ isFullscreen = false }) => {
                 filtered = allGrades.filter(item => item.date === matchedDate);
                 info = `Дата: ${formatDateForSearch(matchedDate).display}`;
             } else {
-                // 3. Проверяем предметы
                 const matchedSubjects = allGrades.filter(item => 
                     item.subject.toLowerCase().includes(lowerFilter)
                 ).map(item => item.subject);
@@ -348,7 +310,6 @@ const Grades = ({ isFullscreen = false }) => {
                     );
                     info = `Предмет: ${uniqueSubjects.join(', ')}`;
                 } else {
-                    // 4. Проверяем типы работ
                     const matchedTypeKey = Object.keys(typeMap).find(type => 
                         lowerFilter.includes(type)
                     );
@@ -357,38 +318,34 @@ const Grades = ({ isFullscreen = false }) => {
                         const matchedType = typeMap[matchedTypeKey];
                         filtered = allGrades.filter(item => item.type === matchedType);
                         info = `Тип: ${matchedTypeKey}`;
+                    } else if (/[1-5]/.test(filterValue)) {
+                        filtered = allGrades.filter(item => item.grade === filterValue);
+                        info = `Оценка: ${filterValue}`;
                     } else {
-                        // 5. Поиск по оценке
-                        if (/[1-5]/.test(filterValue)) {
-                            filtered = allGrades.filter(item => item.grade === filterValue);
-                            info = `Оценка: ${filterValue}`;
-                        } else {
-                            // 6. НИЧЕГО НЕ НАЙДЕНО
-                            filtered = [];
-                            info = "Не найдено";
-                        }
+                        filtered = [];
+                        info = "Ничего не найдено";
                     }
                 }
             }
         }
         
-       
         setFilteredGrades(filtered);
         setSearchInfo(info);
-    };
+    }, [allGrades, dateSearchMap]);
 
+    // Применение фильтра при изменении currentFilter
     useEffect(() => {
         filterGrades(currentFilter);
-    }, [currentFilter, allGrades]);
+    }, [currentFilter, filterGrades]);
 
     const handleInputChange = (e) => {
         const value = e.target.value;
         setCurrentFilter(value);
     };
 
-    const handleSuggestionSelect = (selectedValue) => {
-      
-        setCurrentFilter(selectedValue);
+    const handleSuggestionSelect = (e) => {
+        const value = e.target.value;
+        setCurrentFilter(value);
     };
 
     const displayedGrades = isFullscreen ? filteredGrades : filteredGrades.slice(0, 4);
@@ -408,9 +365,12 @@ const Grades = ({ isFullscreen = false }) => {
                         placeholder="Найти отметки"
                     />
                 </Layout>
-                <SuggestionsContainer marginTop="calc(var(--gap-header-and-content) / -2)" scroll={true} activeId={isFullscreen ? "grades-filter-fullscreen" : "grades-filter"} />
+                <SuggestionsContainer 
+                    marginTop="calc(var(--gap-header-and-content) / -2)" 
+                    scroll={true} 
+                    activeId={isFullscreen ? "grades-filter-fullscreen" : "grades-filter"} 
+                />
 
-                {/* Информация о поиске */}
                 {isFullscreen && searchInfo && (
                     <Text variant="small" dimmed>
                         {searchInfo} • Найдено: {filteredGrades.length}
@@ -421,21 +381,21 @@ const Grades = ({ isFullscreen = false }) => {
                     scroll={!isFullscreen} 
                     orientation="horizontal"
                     fullWidth={isFullscreen}
-                    toggle={true}
                 >
                     {displayedGrades.map(grade => (
-                        <CardFlip 
+                        // Используйте корректный компонент
+                        <CardFlip
                             key={grade.id}
                             grade={grade.grade}
+                            date={formatDateForSearch(grade.date).display}
                             subject={grade.subject}
-                            date={formatDate(grade.date)}
                             lessonType={grade.tip}
-                            attendance="80"
+                            attendance="80%"
                             averageScore="4.2"
                         />
                     ))}
                     
-                    {/* Сообщение если нет оценок (только когда есть фильтр) */}
+                    {/* Показываем сообщение только при активном поиске и отсутствии результатов */}
                     {currentFilter.trim() && filteredGrades.length === 0 && (
                         <Layout orientation="vertical" alignItems="center" gap="10px" padding="20px">
                             <Text variant="body" dimmed>Нет оценок по запросу "{currentFilter}"</Text>

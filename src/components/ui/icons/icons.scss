@@ -80,6 +80,14 @@
     &__purple {
         color: $purple;
     }
+
+    &__gray {
+        color: var(--color-gray);
+    }
+
+    &__gray2 {
+        color: var(--color-gray2);
+    }
 }
 
 .arrow-icon-up {
