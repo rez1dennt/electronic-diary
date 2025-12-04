@@ -1,3 +1,8 @@
+.card .card__additionalBlock * {
+   gap: 15px !important
+}
+
+
 @media (max-width: 400px) {
 	.SubjectsPage__button {
 		justify-content: center;
