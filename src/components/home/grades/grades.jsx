@@ -277,7 +277,7 @@ const Grades = ({ isFullscreen = false }) => {
 
     // Улучшенная функция фильтрации
     const filterGrades = (filterValue) => {
-        console.log('Фильтруем по:', filterValue);
+      
         
         // ЕСЛИ ПУСТО - ПОКАЗЫВАЕМ ВСЕ ОЦЕНКИ
         if (!filterValue.trim()) {

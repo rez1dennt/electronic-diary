@@ -16,6 +16,7 @@ export const CardBase = ({
     orientation,
     size = "compact",
     active = false,
+	shake = false,
     className = "",
     toggle = false,
     disabled = false,
@@ -42,6 +43,7 @@ export const CardBase = ({
         isInteractive && 'card__toggle',
         disabled && 'card__disabled',
         active && 'card__active',
+	      shake && 'card__shake',
         className,
     ].filter(Boolean).join(' ');
 
@@ -80,6 +82,7 @@ export const CardStandart = ({
     dimmedAdditionalText = false,
     ...props
 }) => {
+	
     return (
         <CardBase
             title={title}

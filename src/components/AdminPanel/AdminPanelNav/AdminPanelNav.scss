@@ -1,6 +1,11 @@
 @use "/src/styles/variables";
 
 .AdminPanel {
+	
+	
+	
+	
+
 	&__bottom {
 		display: flex;
 		flex-direction: column;
@@ -13,6 +18,7 @@
 	}
 	
 	&__card-view {
+		
 		
 		&--adding {
 			.card-with-dropdown:not(.add-student-card) {
@@ -36,11 +42,18 @@
 		.button {
 			padding: 15px !important;
 		}
+		
 	}
 	
 	.AdminPanel__Nav__item {
 		justify-content: center;
 		margin-bottom: 20px;
+	}
+	
+	.AdminPanelNavNew {
+		.cardView {
+			margin-top: 20px!important;
+		}
 	}
 }
 
