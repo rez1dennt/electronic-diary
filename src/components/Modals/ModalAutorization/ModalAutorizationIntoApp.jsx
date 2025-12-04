@@ -107,7 +107,7 @@ const ModalAutorizationIntoApp = ({ open, onClose }) => {
 				document.body.removeChild(a);
 				URL.revokeObjectURL(url);
 				
-				console.log("Файл сохранен");
+			
 			}}
 			applyModalBackground={applyModalBackground}
 		/>,

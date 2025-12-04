@@ -1,5 +1,5 @@
 import {useState, useCallback, useMemo} from "react";
-import {AdminKeyboard} from "../components/AdminPanel/AdminKeyboard/AdminKeyboard.jsx";
+
 import {Button} from "../components/ui/button/button.jsx";
 import {CardStandart} from "../components/ui/card/card.jsx";
 import {CardView} from "../components/ui/cardView/cardView.jsx";
@@ -17,13 +17,14 @@ import {SuggestionsContainer} from "../components/ui/InputConnected/SuggestionsC
 import {ConnectableInput} from "../components/ui/InputConnected/InputConnected.jsx"
 import {useMediaQuery} from "../components/ui/mediaHook/mediaHook.jsx";
 import {useNavigate} from "react-router-dom";
+import {Text} from "../components/ui/text/text.jsx";
 
 const SubjectsPage = () => {
 	const [selectedCards, setSelectedCards] = useState(new Set());
 	const [isSelectMode, setIsSelectMode] = useState(false);
 	const {openContextMenu} = useContextMenu();
 	const pagedView = usePagedView(2);
-	
+
 	const [groupFilter, setGroupFilter] = useState("all");
 	const [searchQuery, setSearchQuery] = useState("");
 	
@@ -130,6 +131,34 @@ const SubjectsPage = () => {
 		)];
 	}, [searchQuery, cardsData]);
 	
+	
+	const handleSelectGrade = (gradeLabel) => {
+		setCardsData(prev =>
+			prev.map(card => {
+				if (selectedCards.has(card.id)) {
+					// Определяем цвет по gradeLabel
+					let color = 'default';
+					switch(gradeLabel) {
+						case '5': color = 'green'; break;
+						case '4': color = 'yellow'; break;
+						case '3': color = 'orange'; break;
+						case '2': color = 'red'; break;
+						case 'Зачет': color = 'green'; break;
+						case 'Незачет': color = 'red'; break;
+						case 'Не был': color = 'red'; break;
+						case 'По документу': color = 'purple'; break;
+						default: color = 'default';
+					}
+					
+					return { ...card, grade: { label: gradeLabel, color } };
+				}
+				return card;
+			})
+		);
+	};
+	
+	
+	
 	const navigate = useNavigate();
 	const handleBack = () => navigate("/PersonalAccount");
 	
@@ -178,7 +207,7 @@ const SubjectsPage = () => {
 						<Button icon={<CheckIcon/>} variant="border" isFloating={true} disabled={false}/>
 					</Layout>
 					<Layout space_between={true} scroll={true}>
-						<FilterMenu/>
+						<FilterMenu onSelectGroup={setGroupFilter}/>
 					</Layout>
 				</Layout>
 				
@@ -201,8 +230,9 @@ const SubjectsPage = () => {
 						suggestions={filteredSuggestions} // useMemo
 	
 					/>
+			
 				</Layout>
-				
+			
 				<CardView marginBottom="30px" orientation={orientation} scroll={scroll}>
 					{cardsData
 						.filter(card =>
@@ -213,13 +243,14 @@ const SubjectsPage = () => {
 							<CardStandart
 								key={card.id}
 								title={card.title}
-								additionalText={card.grade ? card.grade.label : card.additionalText}
-								active={selectedCards.has(card.id)}
+								additionalText={  card.additionalText}
+								element={card.grade ? <Text variant="caption">{card.grade.label}</Text> : null}
 								toggle={true}
 								onClick={() => toggleCardSelection(card.id)}
 								onContextMenu={(e) => handleCardContextMenu(e, card)}
 								colorScheme={card.grade ? card.grade.color : card.color}
-								style={{cursor: 'context-menu'}}
+								shake={selectedCards.has(card.id)} // <-- shake включается, если карточка выбрана
+								style={{ cursor: 'context-menu' }}
 							/>
 						))
 					}
@@ -255,7 +286,6 @@ const SubjectsPage = () => {
 								<SuggestionsContainer activeId="date" scroll={true} />
 							</Layout>
 						</ContentView>
-						
 						<ContentView orientation="vertical" gap="20px">
 							<Layout orientation="vertical" className="no-content-view" gap="15px">
 								<Layout orientation="horizontal" gap="15px" space_between={true}>
@@ -272,7 +302,7 @@ const SubjectsPage = () => {
 								</Layout>
 								<SuggestionsContainer activeId="student" scroll="true" />
 							</Layout>
-							<GradesKeyboard />
+							<GradesKeyboard onSelectGrade={handleSelectGrade} />
 						</ContentView>
 					</Pages>
 					<Dots pagedView={pagedView} />

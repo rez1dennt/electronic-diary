@@ -46,30 +46,29 @@
 		flex-direction: column;
 		gap: 10px;
 	}
-
-	&__shake {
-		.card {
-			animation: iosWiggle 0.4s ease infinite;
-			transform-origin: center center;
-		}
-
-		.card:nth-child(2n) {
-			animation-name: iosWiggle2;
-			animation-duration: 0.28s;
-			}
-
-			.card:nth-child(3n) {
-			animation-name: iosWiggle3;
-			animation-duration: 0.34s;
-			}
-
-			.card:nth-child(5n) {
-			animation-duration: 0.37s;
-			}
-
-			.card:nth-child(7n) {
-			animation-duration: 0.31s;
-			}
+	
+	.card__shake {
+		animation: iosWiggle 0.4s ease infinite;
+		transform-origin: center center;
+	}
+	
+	.card__shake:nth-child(2n) {
+		animation-name: iosWiggle2;
+		animation-duration: 0.28s;
+	}
+	
+	.card__shake:nth-child(3n) {
+		animation-name: iosWiggle3;
+		animation-duration: 0.34s;
+	}
+	
+	.card__shake:nth-child(5n) {
+		animation-duration: 0.37s;
+	}
+	
+	.card__shake:nth-child(7n) {
+		animation-duration: 0.31s;
 	}
 
 }
+

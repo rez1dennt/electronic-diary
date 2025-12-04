@@ -15,8 +15,8 @@ export const AddStudentCard = ({
                                }) => {
 
 	const groups = [
-		{ label: "1 п/г", onClick: () => console.log("Edit"), value: "first"},
-		{ label: "2 п/г", onClick: () => console.log("Edit"), value: "second"}
+		{ label: "1 п/г", value: "first"},
+		{ label: "2 п/г", value: "second"}
 	]
 	
 	return (

@@ -30,8 +30,8 @@ export const AdminPanelNavNew = () => {
 	const [newStudentLastName, setNewStudentLastName] = useState("");
 	const [newStudentFirstName, setNewStudentFirstName] = useState("");
 	const [newStudentGroup, setNewStudentGroup] = useState("");
-	
 	const { openContextMenu } = useContextMenu();
+	const [selectedStudentId, setSelectedStudentId] = useState(null);
 	
 	const toggleAdmin = useCallback((studentId) => {
 		setStudents(prev =>
@@ -43,6 +43,7 @@ export const AdminPanelNavNew = () => {
 	
 	const deleteStudent = useCallback((studentId) => {
 		setStudents(prev => prev.filter(student => student.id !== studentId));
+		setSelectedStudentId(null); // ✅ ВАЖНО, чтобы кнопки пропадали
 	}, []);
 	
 	const startAddingStudent = useCallback(() => {
@@ -142,6 +143,10 @@ export const AdminPanelNavNew = () => {
 		s.name.toLowerCase().includes(searchQuery.toLowerCase())
 	);
 	
+	const selectedStudent = students.find(s => s.id === selectedStudentId);
+	
+
+	
 	return (
 		<InputSuggestionsProvider>
 			<ContentView className="marginTop-is-default-padding AdminPanelNavNew">
@@ -203,12 +208,15 @@ export const AdminPanelNavNew = () => {
 							<CardStandart
 								key={student.id}
 								title={student.name}
-								additionalText={student.group} // теперь заменяется выбранным из меню
+								additionalText={student.group}
 								tip={student.isAdmin ? "Администратор" : "Студент"}
 								element={student.isAdmin ? <CrownIcon size="small" /> : null}
 								dimmedTip={!student.isAdmin}
 								colorScheme={student.colorScheme}
+								shake={selectedStudentId === student.id}
 								onContextMenu={(e) => handleStudentContextMenu(e, student)}
+								onClick={() => setSelectedStudentId(student.id)}
+							
 								style={{ cursor: "context-menu" }}
 							/>
 						))}
@@ -234,7 +242,10 @@ export const AdminPanelNavNew = () => {
 								</Layout>
 								<SuggestionsContainer activeId="student" scroll="true" />
 							</Layout>
-							<AdminKeyboard />
+							<AdminKeyboard  selectedStudent={selectedStudent}
+							                toggleAdmin={toggleAdmin}
+							                updateStudentGroup={updateStudentGroup}
+							                deleteStudent={deleteStudent}/>
 						</ContentView>
 					</Pages>
 				</FloatPanelView>
