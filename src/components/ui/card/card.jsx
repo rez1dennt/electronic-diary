@@ -100,12 +100,18 @@ export const CardStandart = ({
                         </Text>
                     )}
                     {additionalText && (
-                        <Text
-                            variant="body-large"
-                            style={{ opacity: dimmedAdditionalText ? 0.5 : 1 }}
-                        >
-                            {additionalText}
-                        </Text>
+                        typeof additionalText === 'string' ? (
+                            <Text
+                                variant="body"
+                                style={{ opacity: dimmedAdditionalText ? 0.5 : 1 }}
+                            >
+                                {additionalText}
+                            </Text>
+                        ) : (
+                            <div style={{ opacity: dimmedAdditionalText ? 0.5 : 1 }}>
+                                {additionalText}
+                            </div>
+                        )
                     )}
                 </Layout>
                 {element}
@@ -119,7 +125,6 @@ export const CardGrade = ({
     grade = '',
     subject,
     tip,
-    date = "",
     ...props
 }) => {
     const gradeMap = {
