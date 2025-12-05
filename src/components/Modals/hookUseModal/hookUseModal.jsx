@@ -1,7 +1,7 @@
-// hooks/useModal.js
+
 import { useState, useCallback } from 'react';
 
-export const UseModal = () => {
+export const useModal = () => {   // ← маленькая буква "u"
 	const [activeModal, setActiveModal] = useState(null);
 	const [modalProps, setModalProps] = useState({});
 	
