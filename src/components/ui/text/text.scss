@@ -3,7 +3,7 @@
 
 // styles
 .text {
-    font-weight: 400;
+    font-weight: 300;
 
 
     &__dimmed {
@@ -30,6 +30,10 @@
     // 3. ПРОМЕЖУТОЧНЫЕ ЗАГОЛОВКИ (добавляем)
     &__subtitle {
         @include text-subtitle();
+    }
+
+    &__subtitle2 {
+        @include text-subtitle2();
     }
 
     // 4. ЗАГОЛОВКИ (расширяем)

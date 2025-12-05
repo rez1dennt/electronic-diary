@@ -1,0 +1,72 @@
+
+.cardLesson {
+    flex-direction: column !important;
+    gap: 10px;
+    width: 100% !important;
+    height: auto !important;
+
+    // Заголовок предмета
+    .cardsSchedule__card__title {
+        color: var(--color-page) !important;
+
+        // Неактивная карточка — цвет как у страницы (в темной теме — светлый)
+        &:not(.card__active) & {
+            color: var(--color-page) !important;
+        }
+    }
+
+    // Активная карточка
+    &.card__active {
+        [data-theme="dark"] & {
+            background-color: var(--color-white) !important;
+            border: var(--color-border-light) 1px solid !important;
+        }
+
+        [data-theme="light"] & {
+            border: var(--color-border-light) 1px solid !important;
+        }
+
+        // Активный miniCapsule (подгруппа)
+        .miniCapsule {
+            background-color: transparent !important;
+            [data-theme="dark"] & {
+                border: var(--color-border-light) 1px solid !important;
+            }
+
+            [data-theme="light"] & {
+                border: var(--color-border-dark) 1px solid !important;
+            }
+        }
+    }
+
+    // Дополнительные блоки (тип занятия, подгруппа)
+    .card__additionalBlock {
+        width: 100% !important;
+        align-items: start;
+
+        .text__dimmed {
+            color: var(--color-dimmedText) !important;
+        }
+    }
+}
+
+// Универсальный miniCapsule — теперь часть карточки
+.miniCapsule {
+        padding: 5px 10px;
+        border-radius: 20px;
+        border: var(--color-border) 1px solid !important;
+        width: fit-content !important;
+
+        [data-theme="dark"] & {
+            background-color: var(--color-darkgrey);
+        }
+
+        [data-theme="light"] & {
+            background-color: var(--color-white);
+        }
+}
+
+// Вложенный gap-класс — внутренний отступ
+.cardsSchedule__card__gap1 {
+    gap: 5px;
+}
