@@ -7,10 +7,10 @@ import PrioritySection from "../components/home/PrioritySection.jsx";
 import HomeModals from "../components/home/HomeModals.jsx";
 import { ContentView } from "../components/ui/ContentView/ContentView.jsx";
 import { Layout } from "../components/ui/layout/layout.jsx";
-import { UseModal } from "../components/Modals/hookUseModal/hookUseModal.jsx";
+import { useModal } from "../components/Modals/hookUseModal/hookUseModal.jsx";
 
 const Home = () => {
-	const { openModal, activeModal, modalProps, closeModal } = UseModal();
+	const { openModal, activeModal, modalProps, closeModal } = useModal();
 
 	const handleOpenAbsence = () => {
 		openModal('absence');
