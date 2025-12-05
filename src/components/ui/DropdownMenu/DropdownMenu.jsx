@@ -1,5 +1,5 @@
 import "./DropdownMenu.scss"
-import React, { useRef, useState, useEffect } from "react";
+import React, { useRef, useState, useEffect, useCallback } from "react";
 import ContextMenu from "../ContextMenu/ContextMenu";
 import { Layout } from "../layout/layout";
 import { ChevronDownIcon } from "../icons/icons"
@@ -18,9 +18,9 @@ const DropdownMenu = ({
 }) => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [selectedValue, setSelectedValue] = useState(null);
+    const [dropdownPosition, setDropdownPosition] = useState({ x: 0, y: 0 });
     const triggerRef = useRef(null);
 
-    // Устанавливаем начальное значение при монтировании
     useEffect(() => {
         if (initialValue && items && Array.isArray(items)) {
             const initialItem = items.find(item => item.value === initialValue);
@@ -30,9 +30,21 @@ const DropdownMenu = ({
         }
     }, [initialValue, items]);
 
-    // Функция изменения значения
+    // Функция для расчета позиции dropdown
+    const calculateDropdownPosition = useCallback(() => {
+        if (!triggerRef.current) return { x: 0, y: 0 };
+        
+        const rect = triggerRef.current.getBoundingClientRect();
+        const scrollX = window.pageXOffset || document.documentElement.scrollLeft;
+        const scrollY = window.pageYOffset || document.documentElement.scrollTop;
+        
+        return {
+            x: rect.left + scrollX,
+            y: rect.bottom + scrollY
+        };
+    }, []);
+
     const changeValue = (value, label) => {
-      
         setSelectedValue({ value, label });
         if (onValueChange) {
             onValueChange(value, label);
@@ -40,7 +52,6 @@ const DropdownMenu = ({
         setIsMenuOpen(false);
     };
 
-    // Автоматически добавляем onClick ко всем элементам с value
     const enhancedItems = React.useMemo(() => {
         if (!items || !Array.isArray(items)) {
             return [];
@@ -52,20 +63,16 @@ const DropdownMenu = ({
                 
                 const processedItem = { ...item };
                 
-                // АВТОМАТИЧЕСКИ добавляем onClick если есть value
                 if (item.value !== undefined) {
                     const originalOnClick = item.onClick;
                     processedItem.onClick = (e) => {
-                        // Вызываем оригинальный onClick если есть
                         if (originalOnClick) {
                             originalOnClick(e);
                         }
-                        // АВТОМАТИЧЕСКИ меняем значение
                         changeValue(item.value, item.label);
                     };
                 }
                 
-                // Рекурсивно обрабатываем детей
                 if (item.children) {
                     processedItem.children = processItems(item.children);
                 }
@@ -77,7 +84,36 @@ const DropdownMenu = ({
         return processItems(items);
     }, [items]);
 
-    // Закрываем меню при клике в любое место кроме триггера - ИСПРАВЛЕНО!
+    const handleToggleMenu = (e) => {
+        e.stopPropagation();
+        if (!isMenuOpen) {
+            // Перед открытием обновляем позицию
+            const pos = calculateDropdownPosition();
+            setDropdownPosition(pos);
+            console.log('Dropdown position:', pos, 'trigger rect:', triggerRef.current?.getBoundingClientRect());
+        }
+        setIsMenuOpen(!isMenuOpen);
+    };
+
+    // Обновляем позицию при ресайзе/скролле когда меню открыто
+    useEffect(() => {
+        if (!isMenuOpen) return;
+
+        const updatePosition = () => {
+            const pos = calculateDropdownPosition();
+            setDropdownPosition(pos);
+        };
+
+        window.addEventListener('resize', updatePosition);
+        window.addEventListener('scroll', updatePosition, { passive: true });
+
+        return () => {
+            window.removeEventListener('resize', updatePosition);
+            window.removeEventListener('scroll', updatePosition);
+        };
+    }, [isMenuOpen, calculateDropdownPosition]);
+
+    // Закрываем меню при клике в любое место кроме триггера
     useEffect(() => {
         if (!isMenuOpen) return;
 
@@ -87,7 +123,6 @@ const DropdownMenu = ({
             }
         };
 
-        // ЗАМЕНИТЬ mousedown на click
         document.addEventListener("click", handleClickOutside);
         return () => document.removeEventListener("click", handleClickOutside);
     }, [isMenuOpen]);
@@ -96,7 +131,7 @@ const DropdownMenu = ({
         <div className={`dropdownMenu ${isMenuOpen ? "active" : ""} ${className}`}>
             <Layout    
                 ref={triggerRef}
-                onClick={() => setIsMenuOpen(!isMenuOpen)}
+                onClick={handleToggleMenu}
                 align="center"
                 className="dropdownMenu__children layout__gap_standart"
             >
@@ -111,10 +146,10 @@ const DropdownMenu = ({
             {isMenuOpen && (
                 <ContextMenu
                     items={enhancedItems}
-                    isDropdown={true}
-                    triggerRef={triggerRef}
+                    x={dropdownPosition.x}
+                    y={dropdownPosition.y}
                     className="dropdownMenu__contextMenu"
-                    isSubmenu={isSubmenu}
+                    onClose={() => setIsMenuOpen(false)}
                 />
             )}
         </div>

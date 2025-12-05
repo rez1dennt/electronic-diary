@@ -29,7 +29,10 @@ const SubjectsList = ({
             element={card.grade ? <Text variant="caption">{card.grade.label}</Text> : null}
             toggle={true}
             onClick={() => toggleCardSelection(card.id)}
-            onContextMenu={(e) => handleCardContextMenu(e, card)}
+            onContextMenu={(e) => {
+              e.preventDefault(); // Важно! Предотвращаем стандартное контекстное меню браузера
+              handleCardContextMenu(e, card); // Передаем событие с координатами
+            }}
             colorScheme={card.grade ? card.grade.color : card.color}
             shake={selectedCards.has(card.id)}
             style={{ cursor: 'context-menu' }}

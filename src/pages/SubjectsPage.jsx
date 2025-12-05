@@ -16,7 +16,6 @@ import {ConnectableInput} from "../components/ui/InputConnected/InputConnected.j
 import {useMediaQuery} from "../components/ui/mediaHook/mediaHook.jsx";
 import {useNavigate} from "react-router-dom";
 
-import {Text} from "../components/ui/text/text.jsx";
 import SubjectsControls from "../components/SubjectsPage/SubjectsControls.jsx";
 import {
 	createUpdateCardGrade,
