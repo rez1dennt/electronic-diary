@@ -7,7 +7,7 @@ export const ModalManager = ({ activeModal, modalProps, onClose }) => {
 		return null;
 	}
 	
-	// Если модалка из конфига (простые)
+	
 	if (ModalsConfig[activeModal]) {
 		const config = ModalsConfig[activeModal];
 		return (

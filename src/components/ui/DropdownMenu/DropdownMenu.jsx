@@ -90,7 +90,7 @@ const DropdownMenu = ({
             // Перед открытием обновляем позицию
             const pos = calculateDropdownPosition();
             setDropdownPosition(pos);
-            console.log('Dropdown position:', pos, 'trigger rect:', triggerRef.current?.getBoundingClientRect());
+          
         }
         setIsMenuOpen(!isMenuOpen);
     };

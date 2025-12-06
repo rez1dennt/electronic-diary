@@ -383,10 +383,10 @@ const Grades = ({ isFullscreen = false }) => {
                 <CardView 
                     scroll={!isFullscreen} 
                     orientation="horizontal"
-                    fullWidth={isFullscreen}
+                  
                 >
                     {displayedGrades.map(grade => (
-                        // Используйте корректный компонент
+                      
                         <CardFlip
                             key={grade.id}
                             grade={grade.grade}

@@ -1,8 +1,8 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect} from "react";
 import { CardBase, CardStandart } from "../../ui/card/card.jsx";
 import { CardView } from "../../ui/cardView/cardView.jsx";
 import DropdownMenu from "../../ui/DropdownMenu/DropdownMenu.jsx";
-import { ChevronDownIcon, CrossIcon } from "../../ui/icons/icons.jsx";
+import { CrossIcon } from "../../ui/icons/icons.jsx";
 import { Layout } from "../../ui/layout/layout.jsx";
 import { Button } from "../../ui/button/button.jsx";
 import { Modal } from "../../ui/ModalView/ModalView.jsx";
@@ -15,48 +15,42 @@ const StudentSettingsModal = ({ open, onClose, student, onSave }) => {
 	const [localStatus, setLocalStatus] = useState(student?.status ?? "");
 	const [changed, setChanged] = useState(false);
 	
-	const [dropdownVisible, setDropdownVisible] = useState(false);
-	const dropdownRef = useRef(null);
-	
 	const groupItems = [
 		{ label: "1 п/г", value: "0" },
 		{ label: "2 п/г", value: "1" },
 	];
 	
+	// Сбрасываем состояние при открытии модалки
 	useEffect(() => {
 		if (student && open) {
 			setLocalSubgroup(student.subgroup ?? 0);
 			setLocalIsAdmin(student.isAdmin ?? false);
 			setLocalStatus(student.status ?? "");
-			setChanged(false); // кнопка неактивна пока нет изменений
+			setChanged(false);
 		}
 	}, [student, open]);
 	
-	// Закрытие dropdown по клику вне
+	// Отслеживаем изменения и включаем кнопку "Сохранить"
 	useEffect(() => {
-		const handleClickOutside = (e) => {
-			if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
-				setDropdownVisible(false);
-			}
-		};
-		if (dropdownVisible) document.addEventListener("mousedown", handleClickOutside);
-		return () => document.removeEventListener("mousedown", handleClickOutside);
-	}, [dropdownVisible]);
+		if (!student) return;
+		setChanged(
+			localSubgroup !== student.subgroup ||
+			localIsAdmin !== student.isAdmin ||
+			localStatus !== student.status
+		);
+	}, [localSubgroup, localIsAdmin, localStatus, student]);
 	
 	const handleSave = () => {
-		if (!student) return;
-		console.log("Save clicked", student.id, localSubgroup, localIsAdmin, localStatus);
-		if (typeof onSave === "function") {
-			onSave(student.id, {
-				subgroup: localSubgroup,
-				isAdmin: localIsAdmin,
-				status: localStatus,
-			});
-			onClose();
-		}
+		if (!student || typeof onSave !== "function") return;
+		
+		onSave(student.id, {
+			subgroup: localSubgroup,
+			isAdmin: localIsAdmin,
+			status: localStatus,
+		});
+		
+		onClose();
 	};
-	
-	if (!student) return null;
 	
 	return (
 		<Modal open={open} onClose={onClose} className="studentSettingsModal">
@@ -75,7 +69,8 @@ const StudentSettingsModal = ({ open, onClose, student, onSave }) => {
 			</Layout>
 			
 			<CardView>
-				<CardStandart title="Активен" colorScheme="green" disabled />
+				<CardStandart title="Активен" colorScheme="green" />
+				
 				<CardStandart
 					title={localStatus || "Не выбрано"}
 					colorScheme={
@@ -87,17 +82,14 @@ const StudentSettingsModal = ({ open, onClose, student, onSave }) => {
 									? "purple"
 									: "default"
 					}
-					onClick={() => {
-						const nextStatus =
-							localStatus === "Болеет"
-								? "По документу"
-								: localStatus === "По документу"
-									? ""
-									: "Болеет";
-						setLocalStatus(nextStatus);
-						setChanged(true);
-					}}
-					additionalText={localStatus ? <Text variant="caption" dimmed>Выбран</Text> : null}
+				
+					additionalText={
+						localStatus ? (
+							<Text variant="caption" dimmed>Выбран</Text>
+						) : (
+							<Text variant="caption" dimmed>Статус не выбран</Text>
+						)
+					}
 				/>
 			</CardView>
 			
@@ -107,9 +99,11 @@ const StudentSettingsModal = ({ open, onClose, student, onSave }) => {
 						<Layout orientation="horizontal" gap="6px" align="center">
 							<DropdownMenu
 								items={groupItems}
-								initialValue={`${localSubgroup}`}
+								initialValue={`${localSubgroup}`} // <-- показывает текущую подгруппу
 								textVariant="body"
-								onChange={(value) => { setLocalSubgroup(value); setChanged(true); }}
+								onValueChange={(value) => {
+									setLocalSubgroup(Number(value)); // обновляем state
+								}}
 							/>
 						</Layout>
 					</CardBase>
@@ -119,7 +113,11 @@ const StudentSettingsModal = ({ open, onClose, student, onSave }) => {
 					<CardStandart
 						title={localIsAdmin ? "Администратор" : "Студент"}
 						additionalText={
-							<Text style={{ cursor: 'pointer' }} onClick={() => { setLocalIsAdmin(!localIsAdmin); setChanged(true); }} variant="body">
+							<Text
+								style={{ cursor: "pointer" }}
+								onClick={() => setLocalIsAdmin(prev => !prev)}
+								variant="body"
+							>
 								{localIsAdmin ? "Студент" : "Администратор"}
 							</Text>
 						}
@@ -127,7 +125,14 @@ const StudentSettingsModal = ({ open, onClose, student, onSave }) => {
 				</Layout>
 			</Layout>
 			
-			<Button variant="border"  marginTop = "15px" onClick={handleSave} disabled={!changed}>Сохранить изменения</Button>
+			<Button
+				variant="border"
+				marginTop="15px"
+				onClick={handleSave}
+				disabled={!changed} // кнопка активируется только при изменениях
+			>
+				Сохранить изменения
+			</Button>
 		</Modal>
 	);
 };

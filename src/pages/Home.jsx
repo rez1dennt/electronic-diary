@@ -5,6 +5,7 @@ import HomeWork from "../components/home/HomeWork/HomeWork.jsx";
 import Notifications from "../components/home/notifications/notifications.jsx";
 import PrioritySection from "../components/home/PrioritySection.jsx";
 import HomeModals from "../components/home/HomeModals.jsx";
+import {Button} from "../components/ui/button/button.jsx";
 import { ContentView } from "../components/ui/ContentView/ContentView.jsx";
 import { Layout } from "../components/ui/layout/layout.jsx";
 import { useModal } from "../components/Modals/hookUseModal/hookUseModal.jsx";
@@ -15,6 +16,8 @@ const Home = () => {
 	const handleOpenAbsence = () => {
 		openModal('absence');
 	};
+	
+	
 
 	return (
 		<>

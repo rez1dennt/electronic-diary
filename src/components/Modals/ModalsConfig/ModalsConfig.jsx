@@ -1,3 +1,4 @@
+import {Text} from "../../ui/text/text.jsx";
 
 export const ModalsConfig = {
 	fileName: {
@@ -55,4 +56,61 @@ export const ModalsConfig = {
 		showCloseIcon: true,
 		type: "info",
 	},
+	PersonalData: {
+		title: "Привет!",
+		description: (
+			<div>
+				<Text variant="display" style={{color: 'var(--color-gray)'}}>
+					Перед использованием <br/>
+					нашего сервиса просим изучить{" "}
+				</Text>
+				<span style={{textDecoration: "underline"}}>
+        обработку персональных данных
+      </span>
+			</div>
+		),
+		buttonText: "Продолжить",
+		buttonVariant: "primary",
+		showCloseIcon: false,
+		extraHeaderContent: (
+			<Text
+				variant="body"
+				style={{cursor: 'pointer',}}
+			>
+				Удалить мои данные
+			</Text>
+		)
+		
+	},
+	processPersonalData: {
+		title: "Точно прочитали?",
+		description: (
+			<div>
+				<Text variant="header" style={{color: 'var(--color-gray)'}}>
+					Перед использованием <br/>
+					нашего сервиса просим изучить{" "}
+				</Text>
+				<span style={{textDecoration: "underline"}}>
+        обработку персональных данных
+      </span>
+			</div>
+		),
+		buttonText: "Точно!",
+		buttonVariant: "primary",
+		showCloseIcon: false,
+		extraHeaderContent: (
+			<Text
+				variant="body"
+				style={{cursor: 'pointer',}}
+			>
+				Удалить мои данные
+			</Text>
+		),
+		
+		contentAfterButton: (
+			<Text variant="body" style={{color: 'var(--color-gray)', justifyContent: 'center'}}>
+				После нажатия Вы автоматически <br/> подтверждаете, что принимаете ее
+			</Text>
+		),
+	}
 };

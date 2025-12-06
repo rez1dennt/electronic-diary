@@ -1,5 +1,5 @@
 import {createPortal} from "react-dom";
-import StudentSettingsModal from  "../StudentSettingsModal/StudentSettingdModal.jsx";
+import StudentSettingsModal from "../StudentSettingsModal/StudentSettingsModal.jsx";
 
 export const ModalRoot = ({ activeModal, modalProps = {}, closeModal }) => {
 	if (!activeModal) return null;
