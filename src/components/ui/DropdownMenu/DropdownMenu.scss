@@ -3,11 +3,12 @@
 .dropdownMenu {
 	position: relative;
 	cursor: pointer;
+	
+	
 
 	&__contextMenu {
 		position: absolute !important;
 		right: 0;
-		top: 120%;
 	}
 
 	&__children {
@@ -15,11 +16,14 @@
 		-moz-user-select: none;     /* Firefox */
 		-ms-user-select: none;      /* Internet Explorer/Edge */
 		user-select: none;
+		align-items: center;
 	}
 
 	&__chevron {
 		transform: scaleY(1);
 		color: var(--color-dimmedText);
+		width: 0.9rem !important;
+		margin-top: 0 !important;
 
 		transition: transform 0.1s ease-in-out,
 					color 0.1s ease-in-out;

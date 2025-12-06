@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { CardStandart } from "../../ui/card/card.jsx";
+import { CardBase, CardStandart } from "../../ui/card/card.jsx";
 import { CardView } from "../../ui/cardView/cardView.jsx";
 import DropdownMenu from "../../ui/DropdownMenu/DropdownMenu.jsx";
 import { ChevronDownIcon, CrossIcon } from "../../ui/icons/icons.jsx";
@@ -19,8 +19,8 @@ const StudentSettingsModal = ({ open, onClose, student, onSave }) => {
 	const dropdownRef = useRef(null);
 	
 	const groupItems = [
-		{ label: "1 п/г", value: 0 },
-		{ label: "2 п/г", value: 1 },
+		{ label: "1 п/г", value: "0" },
+		{ label: "2 п/г", value: "1" },
 	];
 	
 	useEffect(() => {
@@ -60,8 +60,17 @@ const StudentSettingsModal = ({ open, onClose, student, onSave }) => {
 	
 	return (
 		<Modal open={open} onClose={onClose} className="studentSettingsModal">
-			<Layout direction="column" align="flex-start" marginBottom="10px">
-				<CrossIcon color="inherit" onClick={onClose} marginBottom="40px" />
+			<Layout direction="column" align="flex-start" marginBottom="10px" gap="15px">
+				<Button
+					onClick={onClose}
+					borderRadiusVariant="capsule"
+					variant="borderBlur"
+					isFloating={true}
+					isNavigation={true}
+					icon={<CrossIcon />}
+				>
+					Отмена
+				</Button>
 				<Text variant="h2">{student.name}</Text>
 			</Layout>
 			
@@ -94,22 +103,16 @@ const StudentSettingsModal = ({ open, onClose, student, onSave }) => {
 			
 			<Layout orientation="horizontal" gap="15px" marginTop="20px">
 				<Layout orientation="vertical" gap="6px">
-					<CardStandart title="Подгруппа" additionalText={<Text>{groupItems.find(g => g.value === localSubgroup)?.label || "Не выбрано"}</Text>}>
+					<CardBase title="Подгруппа">
 						<Layout orientation="horizontal" gap="6px" align="center">
-							<Button variant="none" onClick={() => setDropdownVisible(!dropdownVisible)}>
-								<ChevronDownIcon />
-							</Button>
-							{dropdownVisible && (
-								<div ref={dropdownRef} style={{ position: "absolute", zIndex: 1000 }}>
-									<DropdownMenu
-										items={groupItems}
-										value={localSubgroup}
-										onChange={(value) => { setLocalSubgroup(value); setChanged(true); setDropdownVisible(false); }}
-									/>
-								</div>
-							)}
+							<DropdownMenu
+								items={groupItems}
+								initialValue={`${localSubgroup}`}
+								textVariant="body"
+								onChange={(value) => { setLocalSubgroup(value); setChanged(true); }}
+							/>
 						</Layout>
-					</CardStandart>
+					</CardBase>
 				</Layout>
 				
 				<Layout orientation="vertical" gap="6px">

@@ -60,6 +60,8 @@
 	z-index: 100;
 	gap: 0em;
 	box-shadow: 0 15px 40px 0 rgba(0, 0, 0, 0.05);
+
+	border: var(--color-border) 1px solid !important;
 	transition: all 0.15s ease;
 	
 	[data-theme="light"] & {
@@ -351,4 +353,8 @@
 			font-size: 18px;
 		}
 	}
+}
+
+body.context-menu-open {
+    overflow: hidden;
 }
