@@ -48,16 +48,15 @@ const AdminList = ({
 						</Text>
 					}
 					tip={student.isAdmin ? "Администратор" : "Студент"}
-					element={student.isAdmin ? <CrownIcon size="small"/> : null}
-					dimmedTip={!student.isAdmin}
-					colorScheme={student.colorScheme}
-					shake={selectedStudentId === student.id}
-					onContextMenu={(e) => {
-						e.stopPropagation();
-						onStudentContextMenu(e, student);
-					}}
-					onClick={() => onSelectStudent(student.id)}
-					style={{cursor: "context-menu"}}
+				element={student.isAdmin ? <CrownIcon size="small"/> : null}
+				dimmedTip={!student.isAdmin}
+				colorScheme={student.colorScheme}
+				shake={selectedStudentId === student.id}
+				onContextMenu={(e) => {
+				e.stopPropagation();
+				onStudentContextMenu(e, student);
+			}}
+				onClick={() => onSelectStudent(student.id)}
 				/>
 			))}
 		</CardView>

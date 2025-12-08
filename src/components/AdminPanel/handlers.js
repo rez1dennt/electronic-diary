@@ -73,6 +73,7 @@ export const createUpdateStudentStatus = (setStudents) => (studentId, status) =>
 export const createHandleStudentContextMenu = (
 	openContextMenu,
 	openModal,
+	handleSaveStudent,
 	toggleAdmin,
 	updateStudentStatus,
 	deleteStudent
@@ -83,7 +84,11 @@ export const createHandleStudentContextMenu = (
 	const menuItems = [
 		{
 			label: 'Настройка',
-			onClick: () => openModal('studentSettings', { student })
+			onClick: () =>
+				openModal("studentSettings", {
+					student,
+					onSave: handleSaveStudent
+				})
 		},
 		{
 			label: student.isAdmin ? 'Студент' : 'Администратор',

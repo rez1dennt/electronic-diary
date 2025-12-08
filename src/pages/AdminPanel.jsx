@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState,} from "react";
 import { ModalRoot } from "../components/Modals/ModalRoot/ModalRoot.jsx";
 import { useContextMenu } from "../components/ui/ContextMenu/ContextMenuProvider.jsx";
 import { InputSuggestionsProvider } from "../components/ui/InputConnected/InputConnectedContext.jsx";
@@ -11,7 +11,7 @@ import AdminControls from "../components/AdminPanel/AdminControls.jsx";
 import AdminList from "../components/AdminPanel/AdminList.jsx";
 import AdminFloatPanel from "../components/AdminPanel/AdminFloatPanel.jsx";
 
-import StudentSettingsModal from "../components/Modals/StudentSettingsModal/StudentSettingdModal.jsx";
+import StudentSettingsModal from "../components/Modals/StudentSettingsModal/StudentSettingsModal.jsx";
 
 import {
 	createToggleAdmin,
@@ -83,6 +83,7 @@ export const AdminPanel = () => {
 	const handleStudentContextMenu = createHandleStudentContextMenu(
 		openContextMenu,
 		openModal,
+		handleSaveStudent,
 		toggleAdmin,
 		updateStudentStatus,
 		deleteStudent
@@ -127,17 +128,14 @@ export const AdminPanel = () => {
 					/>
 				</Layout>
 				
-				{/* Модалка */}
-				<ModalRoot activeModal={activeModal} modalProps={modalProps} closeModal={closeModal}>
-					{activeModal === "studentSettings" && modalProps?.student && (
-						<StudentSettingsModal
-							open
-							onClose={closeModal}
-							student={students.find(s => s.id === modalProps.student.id)}
-							onSave={handleSaveStudent}
-						/>
-					)}
-				</ModalRoot>
+				
+				<ModalRoot
+					activeModal={activeModal}
+					modalProps={modalProps}
+					closeModal={closeModal}
+				/>
+				
+		
 				
 				<AdminFloatPanel
 					pagedView={pagedView}

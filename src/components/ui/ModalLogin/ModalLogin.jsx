@@ -19,7 +19,9 @@ export const ModalLogin = ({
 	                           showCloseIcon = true,
 	                           children,
 	                           descriptionColor = "inherit",
-	                           buttonVariant = "glass" // Добавляем пропс для variant кнопки
+	                           buttonVariant = "glass",
+	                           extraHeaderContent,
+	                           contentAfterButton, // новый проп для контента после кнопки
                            }) => {
 	
 	const handleButtonClick = () => {
@@ -37,15 +39,18 @@ export const ModalLogin = ({
 			onClose={onClose}
 			space_between={true}
 		>
-			<ContentView orientation="vertical" space_between={true} style={{height: '100%'}}>
+			<ContentView orientation="vertical" space_between={true} style={{ height: '100%' }}>
+				<Layout space_between={true} alignItems="center" style={{ minHeight: '40px' }}>
+					{showCloseIcon ? (
+						<CrossIcon onClick={onClose} color="inherit" style={{ cursor: 'pointer' }} />
+					) : (
+						<div />
+					)}
+					{extraHeaderContent && extraHeaderContent}
+				</Layout>
 				
-				{showCloseIcon && (
-					<Layout space_between={true}>
-						<CrossIcon onClick={onClose} color="inherit" style={{cursor: 'pointer'}} />
-					</Layout>
-				)}
-				
-				<Layout orientation="vertical" gap="20px" style={{marginBottom: '20px'}}>
+				{/* Основной контент */}
+				<Layout orientation="vertical" gap="20px" style={{ marginBottom: '20px' }}>
 					<Layout orientation="vertical" gap="10px">
 						<Text variant="display">{title}</Text>
 						<Text
@@ -63,8 +68,16 @@ export const ModalLogin = ({
 							{buttonText}
 						</Button>
 					)}
+					
+					{/* Контент после кнопки */}
+					{contentAfterButton && (
+						<div className="ModalLogin__afterButton">
+							{contentAfterButton}
+						</div>
+					)}
 				</Layout>
 			</ContentView>
 		</Modal>
 	);
 };
+
