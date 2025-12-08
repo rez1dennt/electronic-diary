@@ -70,11 +70,7 @@ export const TelegramModal = ({
 				<PanelView>
 					<Layout space_between={true}>
 						<Text variant="header">Получать сообщения</Text>
-						<Switch
-							checked={receiveMessages}
-							onChange={handleReceiveMessagesChange}
-							className="custom-switch"
-						/>
+						<Toggle />
 					</Layout>
 					<Layout space_between={true}>
 						<Text variant="header">Опросы из этого чата</Text>

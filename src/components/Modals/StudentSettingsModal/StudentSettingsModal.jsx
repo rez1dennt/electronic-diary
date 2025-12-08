@@ -54,7 +54,7 @@ const StudentSettingsModal = ({ open, onClose, student, onSave }) => {
 	
 	return (
 		<Modal open={open} onClose={onClose} className="studentSettingsModal">
-			<Layout direction="column" align="flex-start" marginBottom="10px" gap="15px">
+			<Layout  direction="column" align="flex-start" marginBottom="10px" gap="15px">
 				<Button
 					onClick={onClose}
 					borderRadiusVariant="capsule"
@@ -68,9 +68,8 @@ const StudentSettingsModal = ({ open, onClose, student, onSave }) => {
 				<Text variant="h2">{student.name}</Text>
 			</Layout>
 			
-			<CardView>
+			<CardView orientation="horizontal" className="studentSettingsCards">
 				<CardStandart title="Активен" colorScheme="green" />
-				
 				<CardStandart
 					title={localStatus || "Не выбрано"}
 					colorScheme={
@@ -91,39 +90,65 @@ const StudentSettingsModal = ({ open, onClose, student, onSave }) => {
 						)
 					}
 				/>
+				
+				<CardBase title="Подгруппа">
+					<Layout  gap="6px" align="center">
+						<DropdownMenu
+							items={groupItems}
+							initialValue={`${localSubgroup}`} // <-- показывает текущую подгруппу
+							textVariant="body"
+							onValueChange={(value) => {
+								setLocalSubgroup(Number(value)); // обновляем state
+							}}
+						/>
+					</Layout>
+				</CardBase>
+				
+				<CardStandart
+					title={localIsAdmin ? "Админ" : "Студент"}
+					additionalText={
+						<Text
+							style={{ cursor: "pointer" }}
+							onClick={() => setLocalIsAdmin(prev => !prev)}
+							variant="body"
+						>
+							{localIsAdmin ? "Студент" : "Админ"}
+						</Text>
+					}
+				/>
 			</CardView>
 			
-			<Layout orientation="horizontal" gap="15px" marginTop="20px">
-				<Layout orientation="vertical" gap="6px">
-					<CardBase title="Подгруппа">
-						<Layout orientation="horizontal" gap="6px" align="center">
-							<DropdownMenu
-								items={groupItems}
-								initialValue={`${localSubgroup}`} // <-- показывает текущую подгруппу
-								textVariant="body"
-								onValueChange={(value) => {
-									setLocalSubgroup(Number(value)); // обновляем state
-								}}
-							/>
-						</Layout>
-					</CardBase>
-				</Layout>
-				
-				<Layout orientation="vertical" gap="6px">
-					<CardStandart
-						title={localIsAdmin ? "Администратор" : "Студент"}
-						additionalText={
-							<Text
-								style={{ cursor: "pointer" }}
-								onClick={() => setLocalIsAdmin(prev => !prev)}
-								variant="body"
-							>
-								{localIsAdmin ? "Студент" : "Администратор"}
-							</Text>
-						}
-					/>
-				</Layout>
-			</Layout>
+			{/*<Layout     marginTop="20px">*/}
+			{/*	<Layout orientation="vertical" gap="6px">*/}
+			{/*		<CardBase title="Подгруппа">*/}
+			{/*			<Layout  gap="6px" align="center">*/}
+			{/*				<DropdownMenu*/}
+			{/*					items={groupItems}*/}
+			{/*					initialValue={`${localSubgroup}`} // <-- показывает текущую подгруппу*/}
+			{/*					textVariant="body"*/}
+			{/*					onValueChange={(value) => {*/}
+			{/*						setLocalSubgroup(Number(value)); // обновляем state*/}
+			{/*					}}*/}
+			{/*				/>*/}
+			{/*			</Layout>*/}
+			{/*		</CardBase>*/}
+			{/*	</Layout>*/}
+			{/*	*/}
+			{/*	<Layout orientation="vertical"  gap="6px">*/}
+			{/*		<CardStandart*/}
+			{/*			title={localIsAdmin ? "Администратор" : "Студент"}*/}
+			{/*			additionalText={*/}
+			{/*				<Text*/}
+			{/*					style={{ cursor: "pointer" }}*/}
+			{/*					onClick={() => setLocalIsAdmin(prev => !prev)}*/}
+			{/*					variant="body"*/}
+			{/*				>*/}
+			{/*					{localIsAdmin ? "Студент" : "Администратор"}*/}
+			{/*				</Text>*/}
+			{/*			}*/}
+			{/*		/>*/}
+			{/*	</Layout>*/}
+			{/*</Layout>*/}
 			
 			<Button
 				variant="border"

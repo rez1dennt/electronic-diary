@@ -1,4 +1,5 @@
 import {createPortal} from "react-dom";
+import {ModalManager} from "../ModalManager/ModalManager.jsx";
 import StudentSettingsModal from "../StudentSettingsModal/StudentSettingsModal.jsx";
 
 export const ModalRoot = ({ activeModal, modalProps = {}, closeModal }) => {
@@ -19,18 +20,12 @@ export const ModalRoot = ({ activeModal, modalProps = {}, closeModal }) => {
 		switch (activeModal) {
 			case "studentSettings": {
 				const { student, ...rest } = modalProps;
-				// если student отсутствует, не рендерим карточку
 				if (!student) return null;
 				
 				return (
 					<>
-						<div
-							onClick={closeModal}
-						/>
-						<div
-							onClick={(e) => e.stopPropagation()}
-							
-						>
+						<div onClick={closeModal} />
+						<div onClick={(e) => e.stopPropagation()}>
 							<StudentSettingsModal
 								open={true}
 								onClose={closeModal}
@@ -41,8 +36,16 @@ export const ModalRoot = ({ activeModal, modalProps = {}, closeModal }) => {
 					</>
 				);
 			}
+			
 			default:
-				return null;
+				// ✅ ВСЕ ОСТАЛЬНЫЕ МОДАЛКИ ИЗ ModalsConfig
+				return (
+					<ModalManager
+						activeModal={activeModal}
+						modalProps={modalProps}
+						onClose={closeModal}
+					/>
+				);
 		}
 	})();
 	

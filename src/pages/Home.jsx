@@ -17,7 +17,7 @@ const Home = () => {
 		openModal('absence');
 	};
 	
-	
+
 
 	return (
 		<>

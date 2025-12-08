@@ -1,3 +1,5 @@
+import {Button} from "../../ui/button/button.jsx";
+import {LockIcon} from "../../ui/icons/icons.jsx";
 import {Text} from "../../ui/text/text.jsx";
 
 export const ModalsConfig = {
@@ -112,5 +114,26 @@ export const ModalsConfig = {
 				После нажатия Вы автоматически <br/> подтверждаете, что принимаете ее
 			</Text>
 		),
+	},
+	
+	inviteModalFirst: {
+		title: "26 из 30",
+		description: (<Text variant="header"  style = {{color: "var(--color-gray)"}} >Студентов зашло по вашей ссылке </Text>),
+		buttonText: "Поделиться",
+		buttonVariant: "primary",
+		showCloseIcon: true,
+		contentAfterButton: (
+			<Button variant="border" style = {{width: "100%"}} textColor= "red">Закрыть вход</Button>
+		)
+	},
+	inviteModalSecond: {
+		title: ( <Text style = {{ flexDirection : "row", alignItems : "center"}} gap = "15px" variant="display" > <LockIcon color = "inherit"/> 26 из 30</Text>),
+		description: (<Text variant="header"  style = {{color: "var(--color-gray)"}} >Студентов зашло по вашей ссылке </Text>),
+		buttonText: "Открыть вход",
+		buttonVariant: "primary",
+		showCloseIcon: true,
+		contentAfterButton: (
+			<Button variant="border" style = {{width: "100%"}} >Поделиться</Button>
+		)
 	}
 };
