@@ -69,7 +69,7 @@ export const ModalLogin = ({
 						</Button>
 					)}
 					
-					{/* Контент после кнопки */}
+					
 					{contentAfterButton && (
 						<div className="ModalLogin__afterButton">
 							{contentAfterButton}

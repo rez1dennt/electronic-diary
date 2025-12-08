@@ -3,6 +3,7 @@
 	padding: 30px !important;
 	max-width: 440px!important;
 	max-height: 560px!important;
+
 	border-radius: 30px !important;
 	.card__compact {
 		min-width: 0 !important;
@@ -10,9 +11,29 @@
 		max-height: 110px;
 		max-width: 180px;
 	}
-	.card__title {
-		font-size: 20px !important;
+
 	
+
+	
+}
+
+.studentSettingsCards {
+	display: grid !important;
+	grid-template-columns: 1fr 1fr !important;
+	width: 100% !important;
+}
+
+.studentSettingsCards > * {
+	min-width: 0;       /* разрешает сжатие меньше контента */
+	width: 100%;        /* чтобы карточка занимала всю ячейку grid */
+	box-sizing: border-box;
+}
+
+
+@media (max-width: 360px) {
+	.studentSettingsModal {
+		.card {
+			padding: 10px  !important;
+		}
 	}
-	
 }

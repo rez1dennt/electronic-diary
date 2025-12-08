@@ -1,4 +1,4 @@
-import { useState,} from "react";
+import { useState } from "react";
 import { ModalRoot } from "../components/Modals/ModalRoot/ModalRoot.jsx";
 import { useContextMenu } from "../components/ui/ContextMenu/ContextMenuProvider.jsx";
 import { InputSuggestionsProvider } from "../components/ui/InputConnected/InputConnectedContext.jsx";
@@ -10,8 +10,6 @@ import { useModal } from "../components/Modals/hookUseModal/hookUseModal.jsx";
 import AdminControls from "../components/AdminPanel/AdminControls.jsx";
 import AdminList from "../components/AdminPanel/AdminList.jsx";
 import AdminFloatPanel from "../components/AdminPanel/AdminFloatPanel.jsx";
-
-import StudentSettingsModal from "../components/Modals/StudentSettingsModal/StudentSettingsModal.jsx";
 
 import {
 	createToggleAdmin,
@@ -38,21 +36,20 @@ export const AdminPanel = () => {
 	]);
 	
 	const [isAddingStudent, setIsAddingStudent] = useState(false);
-	const [newStudentLastName, setNewStudentLastName] = useState("");
-	const [newStudentFirstName, setNewStudentFirstName] = useState("");
-	const [newStudentGroup, setNewStudentGroup] = useState("");
+	const [newStudentFullName, setNewStudentFullName] = useState("");
+	const [newStudentGroup, setNewStudentGroup] = useState("1 п/г");
+	
 	const { openContextMenu } = useContextMenu();
 	const [selectedStudentId, setSelectedStudentId] = useState(null);
 	
 	// Handlers
 	const toggleAdmin = createToggleAdmin(setStudents);
 	const deleteStudent = createDeleteStudent(setStudents, setSelectedStudentId);
-	const startAddingStudent = createStartAddingStudent(setIsAddingStudent, setNewStudentLastName, setNewStudentFirstName, setNewStudentGroup);
-	const cancelAddingStudent = createCancelAddingStudent(setIsAddingStudent, setNewStudentLastName, setNewStudentFirstName, setNewStudentGroup);
-	const saveNewStudent = createSaveNewStudent(setStudents, setIsAddingStudent, setNewStudentLastName, setNewStudentFirstName, setNewStudentGroup);
+	const startAddingStudent = createStartAddingStudent(setIsAddingStudent, setNewStudentFullName, setNewStudentGroup);
+	const cancelAddingStudent = createCancelAddingStudent(setIsAddingStudent, setNewStudentFullName, setNewStudentGroup);
+	const saveNewStudent = createSaveNewStudent(setStudents, setIsAddingStudent, setNewStudentFullName, setNewStudentGroup);
 	const updateStudentStatus = createUpdateStudentStatus(setStudents);
 	
-	// Сохраняем изменения из модалки
 	const handleSaveStudent = (id, { subgroup, isAdmin, status }) => {
 		setStudents(prev =>
 			prev.map(s =>
@@ -63,22 +60,12 @@ export const AdminPanel = () => {
 						group: subgroup === 0 ? "1 п/г" : "2 п/г",
 						isAdmin,
 						status,
-						colorScheme:
-							status === "Болеет"
-								? "blue"
-								: status === "По документу"
-									? "purple"
-									: isAdmin
-										? "purple"
-										: "default"
+						colorScheme: status === "Болеет" ? "blue" : status === "По документу" ? "purple" : isAdmin ? "purple" : "default"
 					}
 					: s
 			)
 		);
 	};
-
-	
-	
 	
 	const handleStudentContextMenu = createHandleStudentContextMenu(
 		openContextMenu,
@@ -95,10 +82,6 @@ export const AdminPanel = () => {
 	const filteredStudents = computeFilteredStudents(students, searchQuery);
 	const selectedStudent = students.find(s => s.id === selectedStudentId);
 	
-
-	
-	
-	
 	return (
 		<InputSuggestionsProvider>
 			<ContentView className="marginTop-is-default-padding AdminPanelNavNew">
@@ -109,16 +92,15 @@ export const AdminPanel = () => {
 						searchQuery={searchQuery}
 						setSearchQuery={setSearchQuery}
 						students={students}
+						openModal={openModal}
 					/>
 					<AdminList
 						isAddingStudent={isAddingStudent}
-						newStudentLastName={newStudentLastName}
-						newStudentFirstName={newStudentFirstName}
+						newStudentFullName={newStudentFullName}
+						onFullNameChange={setNewStudentFullName}
 						newStudentGroup={newStudentGroup}
-						onLastChange={setNewStudentLastName}
-						onFirstChange={setNewStudentFirstName}
 						onGroupChange={setNewStudentGroup}
-						onSaveNew={() => saveNewStudent(newStudentLastName, newStudentFirstName, newStudentGroup)}
+						onSaveNew={() => saveNewStudent(newStudentFullName, newStudentGroup)}
 						onCancelNew={cancelAddingStudent}
 						filteredStudents={filteredStudents}
 						selectedStudentId={selectedStudentId}
@@ -128,14 +110,11 @@ export const AdminPanel = () => {
 					/>
 				</Layout>
 				
-				
 				<ModalRoot
 					activeModal={activeModal}
 					modalProps={modalProps}
 					closeModal={closeModal}
 				/>
-				
-		
 				
 				<AdminFloatPanel
 					pagedView={pagedView}
