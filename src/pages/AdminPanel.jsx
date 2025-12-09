@@ -11,6 +11,10 @@ import AdminControls from "../components/AdminPanel/AdminControls.jsx";
 import AdminList from "../components/AdminPanel/AdminList.jsx";
 import AdminFloatPanel from "../components/AdminPanel/AdminFloatPanel.jsx";
 
+import {Button} from '../components/ui/button/button.jsx';
+
+import {FileIcon, PlusIcon, UserIcon} from "../components/ui/icons/icons.jsx";
+
 import {
 	createToggleAdmin,
 	createDeleteStudent,
@@ -84,16 +88,40 @@ export const AdminPanel = () => {
 	
 	return (
 		<InputSuggestionsProvider>
-			<ContentView className="marginTop-is-default-padding AdminPanelNavNew">
-				<Layout orientation="vertical" className="no-content-view">
-					<AdminControls
-						isAddingStudent={isAddingStudent}
-						startAddingStudent={startAddingStudent}
-						searchQuery={searchQuery}
-						setSearchQuery={setSearchQuery}
-						students={students}
-						openModal={openModal}
-					/>
+			<ContentView orientation="vertical" className="marginTop-is-default-padding AdminPanelNavNew" isPage={true}
+			
+			editBar={<>
+				<Button variant="borderBlur" borderRadius="capsule"
+						onClick={() => openModal("inviteModalFirst")}
+						disabled={isAddingStudent}>
+					Приглашения
+				</Button>
+			</>}
+
+			toolsBar={<>
+				<Button variant="borderBlur" borderRadius="capsule"
+						onClick={startAddingStudent}
+						disabled={isAddingStudent}
+						icon={<PlusIcon/>}>
+					Добавить
+				</Button>
+
+				<Button variant="borderBlur" borderRadius="capsule"
+						onClick={() => openModal("fileName")}
+						disabled={isAddingStudent}
+						icon={<FileIcon/>}>
+					Имена группы
+				</Button>
+
+				<Button variant="borderBlur" borderRadius="capsule"
+						onClick={startAddingStudent}
+						disabled={isAddingStudent}
+						icon={<UserIcon/>}>
+					Подгруппы
+				</Button>
+			</>}
+			>
+				<Layout className="no-content-view" orientation="vertical">
 					<AdminList
 						isAddingStudent={isAddingStudent}
 						newStudentFullName={newStudentFullName}

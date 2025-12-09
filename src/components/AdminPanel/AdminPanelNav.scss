@@ -1,10 +1,6 @@
 @use "/src/styles/variables";
 
 .AdminPanel {
-	
-	
-	
-	
 
 	&__bottom {
 		display: flex;
@@ -28,12 +24,9 @@
 		}
 	}
 	
-	}
-
-.floatKeyboard {
-	z-index: 1 !important;
-	padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)) !important;
+	
 }
+
 
 @media(max-width: 475px) {
 	.AdminPanel__Nav {
@@ -60,10 +53,6 @@
 
 
 @media(max-width: 645px) {
-	
-	.AdminPanelNavNew__float {
-		display: flex !important;
-	}
 	
 	.AdminPanelNavNew {
 		.hide-on-mobile {

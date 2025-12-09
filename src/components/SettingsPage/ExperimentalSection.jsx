@@ -7,13 +7,13 @@ const ExperimentalSection = () => {
 	return (
 		<Layout orientation="vertical" className="page__gap_standart">
 			<Layout orientation="vertical">
-				<Text variant="display" dimmed={true}>Экспериментальное</Text>
-				<Text variant="title" dimmed={true}>Нам важно тестировать новые функции</Text>
+				<Text variant="display">Экспериментальное</Text>
+				<Text variant="subtitle" dimmed={true}>Нам важно тестировать новые функции</Text>
 			</Layout>
 			
 			<PanelView>
 				<Layout space_between={true}>
-					<Text variant="title">ИИ-помощник</Text>
+					<Text variant="subtitle2">ИИ-помощник</Text>
 					<Toggle></Toggle>
 				</Layout>
 			</PanelView>

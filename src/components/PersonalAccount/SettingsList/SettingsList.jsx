@@ -1,7 +1,6 @@
 import "./SettingsList.scss";
 import { CardStandart } from "../../ui/card/card.jsx";
 import { CardView } from "../../ui/cardView/cardView.jsx";
-import { ContentView } from "../../ui/ContentView/ContentView.jsx";
 import { Layout } from "../../ui/layout/layout.jsx";
 import { Text } from "../../ui/text/text.jsx";
 import { useState } from "react";
@@ -22,7 +21,7 @@ const SettingsList = () => {
 
 	
 	return (
-		<ContentView>
+		<Layout orientation="vertical">
 			<Layout orientation="vertical" gap="30px">
 				<Text variant="display" color="gray">Настройка</Text>
 				<CardView className="SettingsList__nav">
@@ -37,7 +36,7 @@ const SettingsList = () => {
 				open={isModalOpen}
 				onClose={handleCloseModal}
 			/>
-		</ContentView>
+		</Layout>
 	);
 };
 

@@ -67,12 +67,13 @@ const SubjectsPage = () => {
 	
 	return (
 		<InputSuggestionsProvider>
-			<ContentView orientation="vertical" className="marginTop-is-default-padding">
-				<Layout className="hide-on-mobile" orientation="vertical" gap="20px">
-					<Layout space_between={true}>
-						<Button onClick={handleBack} borderRadius="capsule" variant="border" isWide={true} icon={<ArrowLeftIcon/>}>Назад</Button>
-						<Button borderRadius="capsule" variant="border" isWide={true} icon={<CheckIcon/>}>Сохранить</Button>
-					</Layout>
+			<ContentView orientation="vertical" className="marginTop-is-default-padding" isPage={true}
+				editBar={<>
+					<Button onClick={handleBack} borderRadius="capsule" variant="border" icon={<ArrowLeftIcon/>}></Button>
+					<Button borderRadius="capsule" variant="border" icon={<CheckIcon/>}></Button>
+				</>}
+			>	
+				<Layout className="hide-on-mobile" orientation="vertical">
 					<Layout orientation="vertical" gap="10px" padding="var(--padding-card)" marginBottom="var(--padding-card)">
 						<Layout orientation="vertical" gap="15px">
 							<ConnectableInput

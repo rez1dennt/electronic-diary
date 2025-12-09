@@ -1,0 +1,17 @@
+@use "../styles/mixins.scss" as *;
+
+.settingsPage {
+    @media (min-width: 768px) {
+        .panelView {
+            width: 60%;
+        }
+    }
+
+    .dropdownMenu .text {
+        @include text-subtitle2;
+    }
+
+    .card__vertical .text {
+        @include text-subtitle2;
+    }
+}

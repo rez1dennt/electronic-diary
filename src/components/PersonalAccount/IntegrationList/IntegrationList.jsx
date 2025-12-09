@@ -1,7 +1,6 @@
 import "./IntegrationList.scss"
 import {CardStandart} from "../../ui/card/card.jsx";
 import {CardView} from "../../ui/cardView/cardView.jsx";
-import {ContentView} from "../../ui/ContentView/ContentView.jsx";
 import {Layout} from "../../ui/layout/layout.jsx";
 import {Text} from "../../ui/text/text.jsx";
 import { useNavigate } from "react-router-dom";
@@ -17,8 +16,7 @@ const IntegrationsList = () => {
 	
 	return (
 		
-		<Layout>
-			<ContentView>
+		<Layout orientation="vertical">
 				<Layout gap="var(--gap-header-and-content)" orientation="vertical">
 					<Text variant="display" color="gray">Интеграции</Text>
 					<Layout orientation="vertical" gap="var(--gap-header-and-content2)">
@@ -43,7 +41,6 @@ const IntegrationsList = () => {
 						</CardView>
 					</Layout>
 				</Layout>
-			</ContentView>
 		
 		
 		</Layout>
