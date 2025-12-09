@@ -16,24 +16,33 @@ import { NotificationsRenderer } from "./components/ui/NotificationView/Notifica
 import { ScrollProvider } from "./hooks/ScrollContext.jsx";
 import {useScrollRestoration} from "./hooks/useScrollRestoration.jsx";
 
+import { useMediaQuery } from './components/ui/mediaHook/mediaHook.jsx';
+import NavigationDesktop from "./components/ui/NavigationDesktop/NavigationDesktop";
+
+import { FabContextProvider } from "./components/ui/fabContextProvider/fabContextProvider.jsx";
+
 const AppContent = () => {
 	// Если скролл внутри контейнера с overflow, передай селектор, например '#page-container'
 	useScrollRestoration(); // или useScrollRestorationFull("#page-container");
+
+	const isMobile = useMediaQuery('(max-width: 1023px)');
 	
 	return (
 		<NotificationProvider>
 			<NotificationsRenderer/>
 			<ContextMenuProvider>
 				<ThemeProvider>
-					<Navigation />
-					<Routes>
-						<Route path="/" element={<Home />} />
-						<Route path="/settings" element={<Settings />} />
-						<Route path="/subjectsPage" element={<SubjectsPage />} />
-						<Route path="/PersonalAccount" element={<PersonalAccount />} />
-						<Route path="/AdminPanel" element={<AdminPanel />} />
-						<Route path="/timetable" element={<TimeTable />} />
-					</Routes>
+					<FabContextProvider>
+						{isMobile ? <Navigation /> : <NavigationDesktop />}
+						<Routes>
+							<Route path="/" element={<Home />} />
+							<Route path="/settings" element={<Settings />} />
+							<Route path="/subjectsPage" element={<SubjectsPage />} />
+							<Route path="/PersonalAccount" element={<PersonalAccount />} />
+							<Route path="/AdminPanel" element={<AdminPanel />} />
+							<Route path="/timetable" element={<TimeTable />} />
+						</Routes>
+					</FabContextProvider>
 				</ThemeProvider>
 			</ContextMenuProvider>
 		</NotificationProvider>

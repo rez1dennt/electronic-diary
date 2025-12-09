@@ -7,6 +7,8 @@ import AppearanceSection from "../components/SettingsPage/AppearanceSection.jsx"
 import ExperimentalSection from "../components/SettingsPage/ExperimentalSection.jsx";
 import SupportSection from "../components/SettingsPage/SupportSection.jsx";
 
+import "./settingsPage.scss"
+
 const Settings = () => {
 	const { theme, setTheme } = useTheme();
 
@@ -16,7 +18,7 @@ const Settings = () => {
 
 	return (
 		<ContentView>
-			<Layout orientation="vertical" className="page__gap_block">
+			<Layout orientation="vertical" className="page__gap_block settingsPage">
 				<NotificationsSection />
 				<AppearanceSection theme={theme} onThemeChange={handleThemeChange} />
 				<ExperimentalSection />

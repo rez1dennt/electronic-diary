@@ -7,28 +7,28 @@ const NotificationsSection = () => {
 	return (
 		<Layout orientation="vertical" className="page__gap_standart">
 			<Layout orientation="vertical">
-				<Text variant="display" dimmed={true}>Уведомления</Text>
-				<Text variant="title" dimmed={true}>Выберите какие уведомления вам стоит присылать в ботах</Text>
+				<Text variant="display">Уведомления</Text>
+				<Text variant="subtitle" dimmed={true}>Выберите какие уведомления вам стоит присылать в ботах</Text>
 			</Layout>
 			
 			<PanelView>
 				<Layout space_between={true}>
-					<Text variant="title">Изменения</Text>
+					<Text variant="subtitle2">Изменения</Text>
 					<Toggle></Toggle>
 				</Layout>
 
 				<Layout space_between={true}>
-					<Text variant="title">Новая оценка</Text>
+					<Text variant="subtitle2">Новая оценка</Text>
 					<Toggle></Toggle>
 				</Layout>
 
 				<Layout space_between={true}>
-					<Text variant="title">Советы</Text>
+					<Text variant="subtitle2">Советы</Text>
 					<Toggle></Toggle>
 				</Layout>
 
 				<Layout space_between={true}>
-					<Text variant="title">Дедлайны</Text>
+					<Text variant="subtitle2">Дедлайны</Text>
 					<Toggle></Toggle>
 				</Layout>
 			</PanelView>

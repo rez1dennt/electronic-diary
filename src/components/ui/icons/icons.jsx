@@ -128,6 +128,25 @@ export const UserIcon = (props) => (
 	</IconBase>
 );
 
+export const JournalIcon = (props) => (
+	<IconBase viewBox="0 0 25 25" {...props}>
+		<path d="M14.0008 16.0417L2.80078 19.0425V4.04351L14.0008 1.04248V16.0417Z"
+			stroke="#1C1C1C"
+			strokeWidth="1.6" />
+		<path d="M6 21.8423L17.2 18.8415V3.84229"
+			stroke="#1C1C1C"
+			strokeWidth="1.6" />
+		<path d="M5.19922 7.84268L11.5992 6.24268"
+			stroke="#1C1C1C"
+			strokeWidth="1.6" />
+		<path d="M5.19922 11.0424L11.5992 9.44238"
+			stroke="#1C1C1C"
+			strokeWidth="1.6" />
+		<path d="M5.19922 14.2426L11.5992 12.6426"
+			stroke="#1C1C1C"
+			strokeWidth="1.6" />
+	</IconBase>
+);
 export const SettingsIcon = (props) => (
 	<IconBase viewBox="0 0 25 25" {...props}>
 		<circle cx="12.5" cy="12.5" r="3" stroke="#191919" strokeWidth="2" />

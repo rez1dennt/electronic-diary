@@ -19,45 +19,45 @@ const AppearanceSection = ({ theme, onThemeChange }) => {
 	return (
 		<Layout orientation="vertical" className="page__gap_standart">
 			<Layout orientation="vertical">
-				<Text variant="display" dimmed={true}>Внешний вид</Text>
-				<Text variant="title" dimmed={true}>Кастомизируйте внешний вид приложения</Text>
+				<Text variant="display">Внешний вид</Text>
+				<Text variant="subtitle" dimmed={true}>Кастомизируйте внешний вид приложения</Text>
 			</Layout>
 			
 			<PanelView>
 				<Layout space_between={true}>
-					<Text variant="title">Тема</Text>
+					<Text variant="subtitle2">Тема</Text>
 					<DropdownMenu items={themes} initialValue={theme} onValueChange={onThemeChange}>
 					</DropdownMenu>
 				</Layout>
 
 				<Layout space_between={true}>
-					<Text variant="title">Язык</Text>
+					<Text variant="subtitle2">Язык</Text>
 					<DropdownMenu items={languages}>
-						<Text variant="title" dimmed={true}>Русский</Text>
+						<Text variant="subtitle2" dimmed={true}>Русский</Text>
 					</DropdownMenu>
 				</Layout>
 
 				<Layout space_between={true}>
-					<Text variant="title">Оценки словами</Text>
+					<Text variant="subtitle2">Оценки словами</Text>
 					<Toggle ></Toggle>
 				</Layout>
 
 				<Layout space_between={true}>
-					<Text variant="title">Анимации</Text>
+					<Text variant="subtitle2">Анимации</Text>
 					<Toggle ></Toggle>
 				</Layout>
 			</PanelView>
 
 			<PanelView>
 				<Layout space_between={true}>
-					<Text variant="title">Размер шрифта</Text>
+					<Text variant="subtitle2">Размер шрифта</Text>
 					<DropdownMenu>
-						<Text variant="title" dimmed={true}>По умолчанию</Text>
+						<Text variant="subtitle2" dimmed={true}>По умолчанию</Text>
 					</DropdownMenu>
 				</Layout>
 
 				<Layout space_between={true}>
-					<Text variant="title">Повышенный контраст</Text>
+					<Text variant="subtitle2">Повышенный контраст</Text>
 					<Toggle></Toggle>
 				</Layout>
 			</PanelView>

@@ -24,8 +24,6 @@
 
 
     // Spacing
-    --border-radius-button: #{$border-radius-button};
-    --border-radius-card: #{$border-radius-card};
     --border-radius-btn: #{$border-radius-btn};
     --padding-button: #{$padding-button};
     --padding-card: #{$padding-card};
@@ -41,14 +39,19 @@
 	--line-height: #{$line-height};
 	--font-weight: #{$font-weight};
 
+    --margin-desktop: 30px;
+    --width-navigationDesktop: 16vw;
 
-    --padding-content-side: 280px;
+    --padding-modal: 30px;
+
+    --padding-content-side: 30px;
     --padding-bottom-priorityView: 50px;
 
     --min-width-card-compact: 210px;
     --min-width-card-wide: 280px;
     --min-height-card: 210px;
     --min-height-card-double: 310px;
+    --border-radius-card: 25px;
 
     --gap-content-panel: 150px;
     --gap-header-and-content: 20px;
@@ -57,6 +60,7 @@
 
     --padding-card: 25px;
     --padding-button-default: 20px;
+    --border-radius-button: 20px;
     --padding-button-wide: 15px 25px;
 
     --gap-panelView: 30px;
