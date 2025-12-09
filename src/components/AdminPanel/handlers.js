@@ -76,7 +76,7 @@ export const createHandleStudentContextMenu = (openContextMenu, openModal, handl
 
 export const createHandleEmptyContextMenu = (openContextMenu, startAddingStudent, selectedStudentId, updateStudentStatus) => (e) => {
 	e.preventDefault();
-	e.stopPropagation(); // важно, чтобы не срабатывали другие обработчики
+	e.stopPropagation();
 	
 	const menuItems = [
 		{
