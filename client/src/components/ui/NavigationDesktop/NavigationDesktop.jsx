@@ -26,6 +26,7 @@ const NavigationDesktop = React.memo(({
     const groupMenu = [
         { path: "/AdminPanel", icon: <UserIcon />, label: "Группа" },
         { path: "/PersonalAccount", icon: <JournalIcon />, label: "Журнал" },
+	      {path: "/AccountPage", icon: <UserIcon />, label: "Мой аккаунт"},
     ];
 
     const isActive = (path) => location.pathname === path;

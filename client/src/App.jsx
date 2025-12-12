@@ -1,5 +1,6 @@
 import "./App.scss";
 import { BrowserRouter as Router, Routes, Route, } from "react-router-dom";
+import AccountPage from "./pages/AccountPage.jsx";
 
 import { AdminPanel } from "./pages/AdminPanel.jsx";
 import Home from "./pages/Home.jsx";
@@ -39,8 +40,10 @@ const AppContent = () => {
 							<Route path="/settings" element={<Settings />} />
 							<Route path="/subjectsPage" element={<SubjectsPage />} />
 							<Route path="/PersonalAccount" element={<PersonalAccount />} />
+							<Route path="/AccountPage" element={<AccountPage />} />
 							<Route path="/AdminPanel" element={<AdminPanel />} />
 							<Route path="/timetable" element={<TimeTable />} />
+						
 						</Routes>
 					</FabContextProvider>
 				</ThemeProvider>
