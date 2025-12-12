@@ -1,0 +1,360 @@
+@use "/client/src/styles/variables" as *;
+
+// Быстрые анимации для контекстного меню
+@keyframes contextMenuSlideIn {
+	0% {
+		opacity: 0;
+		transform: scale(0.95) translateY(-8px);
+	}
+	
+	100% {
+		opacity: 1;
+		transform: scale(1) translateY(0);
+	}
+}
+
+@keyframes contextMenuSlideInSubtle {
+	0% {
+		opacity: 0;
+		transform: scale(0.98);
+	}
+	
+	100% {
+		opacity: 1;
+		transform: scale(1);
+	}
+}
+
+@keyframes submenuSlideIn {
+	0% {
+		opacity: 0;
+		transform: translateX(-5px);
+	}
+	
+	100% {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
+
+@keyframes submenuSlideInLeft {
+	0% {
+		opacity: 0;
+		transform: translateX(5px);
+	}
+	
+	100% {
+		opacity: 1;
+		transform: translateX(0);
+	}
+}
+
+.contextMenu {
+	animation: contextMenuSlideInSubtle 0.1s ease-out;
+	
+	position: fixed;
+	border-radius: 25px;
+	background: var(--background-contextMenu);
+	width: fit-content !important;
+	padding: 0.7em;
+	z-index: 100;
+	gap: 0em;
+	box-shadow: 0 15px 40px 0 rgba(0, 0, 0, 0.05);
+
+	border: var(--color-border) 1px solid !important;
+	transition: all 0.15s ease;
+	
+	[data-theme="light"] & {
+		border: transparent 1px solid;
+	}
+	
+	[data-theme="dark"] & {
+		border: var(--border-button-dark-glass) 1px solid;
+	}
+	
+	// === РЕЖИМ ТОЛЬКО ТЕКСТА ===
+	&.text-only {
+		background: var(--background-contextMenu) !important;
+		
+		[data-theme="light"] & {
+			border: transparent 1px solid !important;
+		}
+		
+		[data-theme="dark"] & {
+			border: var(--border-button-dark-glass) 1px solid !important;
+		}
+		
+		.contextMenu__item {
+			&::before {
+				display: none;
+			}
+			
+			&:hover {
+				background-color: transparent !important;
+			}
+			
+			&.faded:not(:hover) {
+				opacity: 0.5;
+			}
+			
+			&:hover {
+				opacity: 1;
+			}
+		}
+	}
+	
+	// === СТАНДАРТНЫЙ РЕЖИМ (с before-элементами) ===
+	&:not(.text-only) {
+		// Убираем все глобальные изменения фона меню
+		&.hover-color-green,
+		&.hover-color-red,
+		&.hover-color-blue,
+		&.hover-color-yellow,
+		&.hover-color-orange,
+		&.hover-color-purple,
+		&:has(> .contextMenu__item.color-red:hover),
+		&:has(> .contextMenu__item.color-green:hover),
+		&:has(> .contextMenu__item.color-blue:hover),
+		&:has(> .contextMenu__item.color-yellow:hover),
+		&:has(> .contextMenu__item.color-orange:hover),
+		&:has(> .contextMenu__item.color-purple:hover),
+		&:has(> .contextMenu__item.color-black:hover) {
+			background: var(--background-contextMenu);
+			border: transparent 1px solid;
+			
+			[data-theme="dark"] & {
+				border: var(--border-button-dark-glass) 1px solid;
+			}
+		}
+		
+		// Логика opacity: при hover на одном элементе, остальные становятся прозрачными на 20%
+		&:has(> .contextMenu__item:hover) {
+			>.contextMenu__item:not(:hover) {
+				opacity: 0.4; // Все неактивные элементы становятся прозрачными на 20%
+			}
+			
+			>.contextMenu__item:hover {
+				opacity: 1; // Активный элемент полностью непрозрачный
+			}
+		}
+	}
+	
+	// === ОБЩИЕ СТИЛИ ДЛЯ ВСЕХ РЕЖИМОВ ===
+	&__item {
+		cursor: pointer;
+		opacity: 1;
+		transition: opacity 0.1s ease-in-out;
+		position: relative;
+		align-items: center;
+		border-radius: 4px;
+		padding: 0.5em 1em;
+		
+		// Before-элемент для фона при hover (только в стандартном режиме)
+		&::before {
+			content: '';
+			position: absolute;
+			width: 100%;
+			height: calc(100%);
+			left: 50%;
+			transform: translate(-50%, 0) scale(0.95);
+			z-index: -1;
+			border-radius: 15px;
+			opacity: 0;
+			transition: all 0.1s ease-in-out;
+			pointer-events: none;
+		}
+		
+		// Цвета before-элементов при hover
+		&.color-green:hover::before {
+			background-color: var(--color-mutedGreen);
+			opacity: 1;
+			transform: translate(-50%, 0) scale(1);
+		}
+		
+		&.color-red:hover::before {
+			background-color: var(--color-mutedRed);
+			opacity: 1;
+			transform: translate(-50%, 0) scale(1);
+		}
+		
+		&.color-blue:hover::before {
+			background-color: var(--color-mutedBlue);
+			opacity: 1;
+			transform: translate(-50%, 0) scale(1);
+		}
+		
+		&.color-yellow:hover::before {
+			background-color: var(--color-mutedYellow);
+			opacity: 1;
+			transform: translate(-50%, 0) scale(1);
+		}
+		
+		&.color-orange:hover::before {
+			background-color: var(--color-mutedOrange);
+			opacity: 1;
+			transform: translate(-50%, 0) scale(1);
+		}
+		
+		&.color-purple:hover::before {
+			background-color: var(--color-mutedPurple);
+			opacity: 1;
+			transform: translate(-50%, 0) scale(1);
+		}
+
+		&.color-black:hover::before {
+			background-color: var(--color-mutedBlack);
+			opacity: 1;
+			transform: translate(-50%, 0) scale(1);
+		}
+
+		&:not([class*="color-"]):hover::before {
+			background-color: var(--color-white);
+			opacity: 1;
+			transform: translate(-50%, 0) scale(1);
+
+			[data-theme="dark"] & {
+				background-color: var(--color-border);
+			}
+		}
+		
+		// Цвета текста элементов по умолчанию
+		&.color-green {
+			color: var(--color-green);
+		}
+		
+		&.color-red {
+			color: var(--color-red);
+		}
+		
+		&.color-blue {
+			color: var(--color-blue);
+		}
+		
+		&.color-yellow {
+			color: var(--color-yellow);
+		}
+		
+		&.color-orange {
+			color: var(--color-orange);
+		}
+		
+		&.color-purple {
+			color: var(--color-purple);
+		}
+		
+		&.color-black {
+			color: var(--color-black);
+		}
+		
+		// Сбрасываем цвет для обычных элементов (без класса цвета)
+		&:not([class*="color-"]) {
+			color: inherit;
+		}
+		
+		&.disabled {
+			opacity: 0.4;
+			cursor: default;
+			pointer-events: none;
+			
+			&::before {
+				display: none;
+			}
+		}
+		
+		&_label {
+			align-items: center;
+			transition: color 0.15s ease;
+			white-space: nowrap;
+			color: inherit;
+		}
+		
+		&_icon {
+			justify-content: center;
+			width: 14px;
+			height: 14px;
+			
+			* {
+				color: inherit;
+			}
+		}
+	}
+	
+	&__arrow {
+		rotate: -90deg;
+		width: 14px;
+		height: 14px;
+		transition: color 0.15s ease;
+		color: inherit;
+	}
+	
+	&__submenu {
+		position: absolute;
+		top: 0;
+		margin-left: 5px;
+		left: 100%;
+		animation: submenuSlideIn 0.1s ease-out;
+		
+		[data-submenu-position="left"] & {
+			animation: submenuSlideInLeft 0.1s ease-out;
+		}
+	}
+	
+	// === Сбрасываем opacity когда нет hover ===
+	&:not(.text-only):not(:has(> .contextMenu__item:hover)) {
+		>.contextMenu__item {
+			opacity: 1;
+			
+			// Сохраняем исходные цвета
+			&.color-green {
+				color: var(--color-green);
+			}
+			
+			&.color-red {
+				color: var(--color-red);
+			}
+			
+			&.color-blue {
+				color: var(--color-blue);
+			}
+			
+			&.color-yellow {
+				color: var(--color-yellow);
+			}
+			
+			&.color-orange {
+				color: var(--color-orange);
+			}
+			
+			&.color-purple {
+				color: var(--color-purple);
+			}
+			
+			&.color-black {
+				color: var(--color-black);
+			}
+		}
+	}
+	
+	&.layout {
+		width: auto;
+	}
+}
+
+
+@media (max-width: 475px) {
+	.contextMenu {
+		padding: 0.6em !important;
+
+		&__item {
+			padding: 0.5em 0.7em;
+		}
+
+		.text {
+			font-size: 18px;
+		}
+	}
+}
+
+body.context-menu-open {
+    overflow: hidden;
+}

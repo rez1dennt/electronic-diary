@@ -1,0 +1,16 @@
+@use "/client/src/styles/variables" as *;
+
+.homefooter__layout {
+
+    @media (max-width:476px) {
+        align-items: center;
+        .button {
+            width: 100%
+        }
+
+        > .text {
+            width: 70%;
+            text-align: center !important;
+        }
+    }
+}
