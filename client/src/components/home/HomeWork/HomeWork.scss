@@ -1,0 +1,29 @@
+@import "/client/src/styles/variables";
+
+.HomeWork {
+	
+	&__text {
+		display: flex;
+		align-items: center;
+		gap: 9px;
+		margin-bottom: 20px;
+	}
+	
+	&__title {
+		font-weight: 400;
+		font-size: 25px;
+		color: $gray;
+		cursor: pointer;
+	}
+	
+	&__button {
+		font-weight: 400;
+		font-size: 25px;
+		text-decoration: underline;
+		text-decoration-skip-ink: none;
+		color: inherit;
+		cursor: pointer;
+		background: none;
+	}
+}
+

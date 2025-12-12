@@ -1,0 +1,69 @@
+@import "/client/src/styles/variables";
+@import "/client/src/styles/mixins.scss";
+
+.contentView {
+    --content-padding-side: var(--padding-content-side);
+    
+    [class*="horizontal"][data-scroll="true"] {
+        & >:first-child {
+            margin-left: var(--content-padding-side);
+        }
+        & >:last-child {
+            margin-right: var(--content-padding-side);
+        }
+    }
+
+    [class*="vertical"][data-scroll="true"] {
+        padding-left: var(--content-padding-side);
+        padding-right: var(--content-padding-side);
+    }
+
+    
+
+    > [data-scroll="false"]:not(.panelView):not(.no-content-view),
+    .no-content-view > [data-scroll="false"]:not(.no-content-view) {
+        padding-left: var(--content-padding-side);
+        padding-right: var(--content-padding-side);
+	    padding-bottom: 10px;
+   
+    }
+
+    
+
+
+}
+
+@media (min-width: 768px) {
+    .modal__content .contentView {
+        --content-padding-side: 0px !important;
+    }
+}
+
+// @media (min-width: 768px) and (max-width: 990px) {
+// 	.contentView > [data-scroll=false]:not(.panelView) {
+// 		padding: 30px 100px !important;
+// 	}
+	
+// 	.contentView [class*=horizontal][data-scroll=true] > :first-child {
+// 		margin-left:50px;
+// 	}
+	
+// }
+
+// @media (max-width: 900px) {
+// 	.contentView > [data-scroll=false]:not(.panelView) {
+// 		padding: 30px 50px !important;
+// 	}
+	
+// //	.contentView [class*=horizontal][data-scroll=true] > :first-child {
+// //		margin-left:100px;
+// //	}
+	
+// 	.contentView > [data-scroll=false]:not(.panelView)  {
+
+// 		padding-left: 20px!important;
+// 		padding-right: 20px!important;
+// 	}
+	
+// }
+

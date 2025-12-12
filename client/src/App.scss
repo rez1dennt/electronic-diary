@@ -1,0 +1,54 @@
+@import "./styles/mixins";
+@import './styles/globals';
+
+@import url('https://fonts.googleapis.com/css2?family=TikTok+Sans:opsz,wght@12..36,300..900&display=swap');
+
+* {
+
+  font-family: $font-family;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  text-decoration: none;
+  list-style-type: none;
+  border: none;
+  
+}
+
+
+
+.page {
+  &__gap_block {
+    gap: $gap-block;
+  }
+
+  &__gap_standart {
+    gap: $gap-standart;
+  }
+}
+
+.layout {
+  &__gap_standart {
+    gap: $gap-layout-standart;
+  }
+}
+
+.text {
+  &__nowrap {
+    white-space: nowrap;
+  }
+}
+
+.hide {
+  &-on-desktop {
+    @media (min-width: 475px) {
+      display: none !important;
+    }
+  }
+}
+
+
+
+
+
+

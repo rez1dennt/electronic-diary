@@ -1,0 +1,64 @@
+@import "/client/src/styles/variables";
+@import "/client/src/styles/mixins";
+
+.button {
+    @include button-base;
+
+    // Варианты кнопок
+    &--primary {
+        @include button-variant(primary);
+    }
+
+    &--transparent {
+        @include button-variant(transparent);
+    }
+
+    &--glass {
+        @include button-variant(glass);
+    }
+
+    &--border {
+        @include button-variant(border);
+    }
+
+    &--borderPage {
+        @include button-variant(borderPage);
+    }
+
+    &--borderBlur {
+        @include button-variant(borderBlur);
+    }
+
+    &--keyboard {
+        @include button-variant(keyboard);
+    }
+
+    // Скругления
+    &--radius-default {
+        @include button-border-radius(default);
+    }
+
+    &--radius-capsule {
+        @include button-border-radius(capsule);
+    }
+
+    // Модификаторы
+    &--floating {
+        @include button-floating-modal;
+    }
+
+    // Активное состояние
+    &--active {
+        border: transparent 1px solid !important;
+        @include button-active;
+    }
+
+    &--wide {
+        padding: var(--padding-button-wide);
+    }
+
+    // Наследование для иконок
+    & .icon {
+        color: inherit;
+    }
+}
