@@ -1,4 +1,4 @@
-// utils/cryptoUtils.js
+// utils/cryptoUtils.jsx
 /**
  * Генерация случайного ключа аккаунта
  */

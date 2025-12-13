@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 
-const ThemeContext = createContext(undefined);
+export const ThemeContext = createContext(undefined);
 
 export const ThemeProvider = ({ children, theme: propTheme }) => {
     const parentContext = useContext(ThemeContext);
@@ -89,4 +89,3 @@ export const ThemeProvider = ({ children, theme: propTheme }) => {
     );
 };
 
-export const useTheme = () => useContext(ThemeContext);

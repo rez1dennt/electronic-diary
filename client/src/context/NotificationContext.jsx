@@ -1,10 +1,14 @@
-// contexts/NotificationContext.jsx
-import React, { createContext, useContext, useState, useCallback } from 'react';
+import React, { createContext, useState, useCallback } from 'react';
 
-const NotificationContext = createContext();
+// 1. Экспортируем контекст для использования в хуке
+export const NotificationContext = createContext();
 
 export const NotificationProvider = ({ children }) => {
     const [notifications, setNotifications] = useState([]);
+
+    const removeNotification = useCallback((id) => {
+        setNotifications(prev => prev.filter(notification => notification.id !== id));
+    }, []);
 
     const sendNotification = useCallback((notification) => {
         const id = Math.random().toString(36).substr(2, 9);
@@ -14,6 +18,7 @@ export const NotificationProvider = ({ children }) => {
             autoClose: notification.autoClose ?? true,
             duration: notification.duration ?? 2000,
         };
+        
         setNotifications(prev => [...prev, newNotification]);
 
         if (newNotification.autoClose) {
@@ -21,11 +26,7 @@ export const NotificationProvider = ({ children }) => {
                 removeNotification(id);
             }, newNotification.duration);
         }
-    }, []);
-
-    const removeNotification = useCallback((id) => {
-        setNotifications(prev => prev.filter(notification => notification.id !== id));
-    }, []);
+    }, [removeNotification]); // ← добавил зависимость
 
     return (
         <NotificationContext.Provider
@@ -38,12 +39,4 @@ export const NotificationProvider = ({ children }) => {
             {children}
         </NotificationContext.Provider>
     );
-};
-
-export const useNotifications = () => {
-    const context = useContext(NotificationContext);
-    if (context === undefined) {
-        throw new Error('useNotifications must be used within a NotificationProvider');
-    }
-    return context;
 };

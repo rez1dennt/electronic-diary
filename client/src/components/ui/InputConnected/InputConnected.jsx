@@ -1,7 +1,7 @@
 import UIComponent from "../UIComponent/UIComponent";
 import { Text } from "../text/text";
 import React, { useState, useRef, useEffect, forwardRef } from 'react';
-import { useInputSuggestions } from "./InputConnectedContext";
+import { useInputSuggestions } from "../../../hook/useInputSuggestions";
 
 export const ConnectableInput = forwardRef(({
     id,

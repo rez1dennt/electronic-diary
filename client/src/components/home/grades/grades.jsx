@@ -5,7 +5,7 @@ import { ContentView } from "../../ui/ContentView/ContentView";
 import { Layout } from "../../ui/layout/layout";
 import { Text } from "../../ui/text/text";
 import { Input } from "../../ui/Input/Input";
-import { InputSuggestionsProvider } from "../../ui/InputConnected/InputConnectedContext";
+import { InputSuggestionsProvider } from "../../../context/InputSuggestionsContext";
 import { ConnectableInput } from "../../ui/InputConnected/InputConnected";
 import { SuggestionsContainer } from "../../ui/InputConnected/SuggestionsContainer";
 import { Button } from "../../ui/button/button";

@@ -1,6 +1,6 @@
 // components/NotificationsRenderer.jsx
 import React, { useState, useEffect } from 'react';
-import { useNotifications } from './NotificationProvider';
+import { useNotifications } from '../../../hook/useNotifications';
 import { NotificationView } from './NotificationView';
 import "./NotificationView.scss"
 

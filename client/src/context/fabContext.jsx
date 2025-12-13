@@ -1,12 +1,10 @@
 import React, { createContext, useContext, useState, useCallback, useMemo } from 'react';
 
-const FabButtonContext = createContext({
+export const FabButtonContext = createContext({
     fabButton: null,
     setFabButton: () => {},
     clearFabButton: () => {}
 });
-
-export const useFabButton = () => useContext(FabButtonContext);
 
 export const FabContextProvider = ({ children }) => {
     const [fabButton, setFabButton] = useState(null);

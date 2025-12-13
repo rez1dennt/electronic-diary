@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
-import { useScroll } from "./ScrollContext.jsx";
+import { useScroll } from "../hook/useScroll";
 
 export const useScrollRestoration = (containerSelector) => {
 	const location = useLocation();

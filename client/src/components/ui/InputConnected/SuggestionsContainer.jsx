@@ -1,5 +1,5 @@
 import React from "react";
-import { useInputSuggestions } from "./InputConnectedContext";
+import { useInputSuggestions } from "../../../hook/useInputSuggestions";
 import { MenuContainer, MenuItem } from "../MenuButton/menuButton";
 import { Layout } from "../layout/layout";
 

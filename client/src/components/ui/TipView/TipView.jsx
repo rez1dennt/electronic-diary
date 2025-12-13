@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from "react";
-import { useContextMenu } from "../ContextMenu/ContextMenuProvider";
+import { useContextMenu } from "../../../hook/useContextMenu";
 import "./TipView.scss"
 
 const TipView = ({

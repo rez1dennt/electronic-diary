@@ -5,15 +5,15 @@ import {ContentView} from "../components/ui/ContentView/ContentView.jsx";
 import {ArrowLeftIcon, CheckIcon} from "../components/ui/icons/icons.jsx";
 import {Layout} from "../components/ui/layout/layout.jsx";
 import "../components/SubjectsPage/SubjectsPage.scss";
-import {useContextMenu} from "../components/ui/ContextMenu/ContextMenuProvider.jsx";
+import {useContextMenu} from "../hook/useContextMenu";
 import {HelperMenu, FilterMenu} from "../components/GradesPage/Menus/Menus.jsx";
 import SubjectsList from "../components/SubjectsPage/SubjectsList.jsx";
 import SubjectsFloatPanel from "../components/SubjectsPage/SubjectsFloatPanel.jsx";
 import {usePagedView} from "../components/ui/PageView/PageView.jsx"
-import {InputSuggestionsProvider} from "../components/ui/InputConnected/InputConnectedContext.jsx";
+import {InputSuggestionsProvider} from "../context/InputSuggestionsContext.jsx";
 import {SuggestionsContainer} from "../components/ui/InputConnected/SuggestionsContainer.jsx";
 import {ConnectableInput} from "../components/ui/InputConnected/InputConnected.jsx"
-import {useMediaQuery} from "../components/ui/mediaHook/mediaHook.jsx";
+import {useMedia} from "../hook/useMedia.jsx";
 import {useNavigate} from "react-router-dom";
 
 import SubjectsControls from "../components/SubjectsPage/SubjectsControls.jsx";
@@ -37,7 +37,7 @@ const SubjectsPage = () => {
 	const [groupFilter, setGroupFilter] = useState("all");
 	const [searchQuery, setSearchQuery] = useState("");
 	
-	const isMobile = useMediaQuery('(max-width: 768px)');
+	const isMobile = useMedia('(max-width: 768px)');
 	const orientation = isMobile ? 'horizontal' : 'vertical';
 	const scroll = isMobile ? 'true' : 'false';
 	

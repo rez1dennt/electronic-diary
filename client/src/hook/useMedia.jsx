@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 
 // Кастомный хук
-export const useMediaQuery = (query) => {
+export const useMedia = (query) => {
   const [matches, setMatches] = useState(false);
 
   useEffect(() => {

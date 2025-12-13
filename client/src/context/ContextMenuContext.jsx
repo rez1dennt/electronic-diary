@@ -1,7 +1,7 @@
-import React, { createContext, useContext, useState, useCallback } from "react";
-import ContextMenu from "./ContextMenu.jsx";
+import { createContext, useState, useCallback } from "react";
+import ContextMenu from "../components/ui/ContextMenu/ContextMenu.jsx";
 
-const ContextMenuContext = createContext();
+export const ContextMenuContext = createContext();
 
 export const ContextMenuProvider = ({ children }) => {
     const [menuState, setMenuState] = useState({
@@ -41,12 +41,4 @@ export const ContextMenuProvider = ({ children }) => {
             )}
         </ContextMenuContext.Provider>
     );
-};
-
-export const useContextMenu = () => {
-    const context = useContext(ContextMenuContext);
-    if (!context) {
-        throw new Error("useContextMenu must be used within a ContextMenuProvider");
-    }
-    return context;
 };

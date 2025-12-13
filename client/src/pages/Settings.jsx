@@ -1,6 +1,6 @@
 import { ContentView } from "../components/ui/ContentView/ContentView.jsx";
 import { Layout } from "../components/ui/layout/layout.jsx";
-import { useTheme } from "../components/ui/themeContext/themeContext.jsx";
+import { useTheme } from "../hook/useTheme";
 
 import NotificationsSection from "../components/SettingsPage/NotificationsSection.jsx";
 import AppearanceSection from "../components/SettingsPage/AppearanceSection.jsx";

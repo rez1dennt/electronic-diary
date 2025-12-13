@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import { useBreakpoint } from "./useBreackpoint.jsx";
-import { useTheme, ThemeProvider } from "../themeContext/themeContext.jsx";
+import { useTheme } from "../../../hook/useTheme";
+import { ThemeProvider } from "../../../context/ThemeContext.jsx";
 
 function resolveResponsive(value, { isMobile, isTablet, isDesktop }) {
 	if (value == null) return undefined;

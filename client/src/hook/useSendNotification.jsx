@@ -1,5 +1,5 @@
-// hooks/useSendNotification.js
-import { useNotifications } from './NotificationProvider'; // ← ИЗ КОНТЕКСТА!
+// hooks/useSendNotification.jsx
+import { useNotifications } from './useNotifications';
 
 export const useSendNotification = () => {
     const { sendNotification } = useNotifications();

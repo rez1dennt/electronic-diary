@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ModalRoot } from "../components/Modals/ModalRoot/ModalRoot.jsx";
-import { useContextMenu } from "../components/ui/ContextMenu/ContextMenuProvider.jsx";
-import { InputSuggestionsProvider } from "../components/ui/InputConnected/InputConnectedContext.jsx";
+import { useContextMenu } from "../hook/useContextMenu";
+import { InputSuggestionsProvider } from "../context/InputSuggestionsContext.jsx";
 import { usePagedView } from "../components/ui/PageView/PageView.jsx";
 import { ContentView } from "../components/ui/ContentView/ContentView.jsx";
 import { Layout } from "../components/ui/layout/layout.jsx";
