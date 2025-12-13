@@ -5,6 +5,7 @@ import HomeWork from "../components/home/HomeWork/HomeWork.jsx";
 import Notifications from "../components/home/notifications/notifications.jsx";
 import PrioritySection from "../components/home/PrioritySection.jsx";
 import HomeModals from "../components/home/HomeModals.jsx";
+import ModalRegistrationIntoApp from "../components/Modals/ModalRegistration/ModalRegistrationIntoApp.jsx";
 import {Button} from "../components/ui/button/button.jsx";
 import { ContentView } from "../components/ui/ContentView/ContentView.jsx";
 import { Layout } from "../components/ui/layout/layout.jsx";
@@ -21,6 +22,7 @@ const Home = () => {
 	};
 	
 	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+	const [isModalOpen, setIsModalOpen] = useState(false);
 
 	return (
 		<>
@@ -30,17 +32,20 @@ const Home = () => {
 				</Layout>
 
 				<Button onClick={() => setIsAuthModalOpen(true)}>Войти</Button>
-
+				<Button onClick={() => setIsModalOpen(true)}>Открыть модалку</Button>
+				
 				<Grades />
 				<HomeTimeTable />
 				<HomeWork />
 				<Notifications />
+				
 
 				<HomeFooter onOpenAbsence={handleOpenAbsence} />
 			</ContentView>
 
 			<HomeModals activeModal={activeModal} modalProps={modalProps} onClose={closeModal} />
 			<ModalAutorizationIntoApp open={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} ></ModalAutorizationIntoApp>
+			<ModalRegistrationIntoApp open={isModalOpen} onClose={() => setIsModalOpen(false)} ></ModalRegistrationIntoApp>
 		</>
 	);
 };
