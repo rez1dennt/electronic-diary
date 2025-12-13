@@ -5,7 +5,7 @@ import {ContentView} from "../components/ui/ContentView/ContentView.jsx";
 import {ArrowLeftIcon, CheckIcon} from "../components/ui/icons/icons.jsx";
 import {Layout} from "../components/ui/layout/layout.jsx";
 import "../components/SubjectsPage/SubjectsPage.scss";
-import {useContextMenu} from "../hook/useContextMenu";
+import {useContextMenu} from "../hook/useContextMenu.jsx";
 import {HelperMenu, FilterMenu} from "../components/GradesPage/Menus/Menus.jsx";
 import SubjectsList from "../components/SubjectsPage/SubjectsList.jsx";
 import SubjectsFloatPanel from "../components/SubjectsPage/SubjectsFloatPanel.jsx";
@@ -28,7 +28,7 @@ import {
 } from "../components/SubjectsPage/handlers.js";
 import "../components/SubjectsPage/SubjectsPage.scss";
 
-const SubjectsPage = () => {
+const GradesPage = () => {
 	const [selectedCards, setSelectedCards] = useState(new Set());
 	const [isSelectMode, setIsSelectMode] = useState(false);
 	const {openContextMenu} = useContextMenu();
@@ -150,4 +150,4 @@ const SubjectsPage = () => {
 	);
 };
 
-export default SubjectsPage;
+export default GradesPage;

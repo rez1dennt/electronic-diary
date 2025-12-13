@@ -2,7 +2,7 @@ import { Route, BrowserRouter as Router, Routes, } from "react-router-dom";
 import "./App.scss";
 import AccountPage from "./pages/AccountPage.jsx";
 
-import { AdminPanel } from "./pages/AdminPanel.jsx";
+import { StudentsPage } from "./pages/StudentsPage.jsx";
 import Home from "./pages/Home.jsx";
 
 import { Navigation } from "./components/ui/Navigation/Navigation.jsx";
@@ -12,9 +12,9 @@ import { NotificationProvider } from "./context/NotificationContext.jsx";
 import { ScrollProvider } from "./context/ScrollContext.jsx";
 import { ThemeProvider } from "./context/ThemeContext.jsx";
 import { useScrollRestoration } from "./hook/useScrollRestoration.jsx";
-import PersonalAccount from "./pages/PersonalAccount.jsx";
-import Settings from "./pages/Settings.jsx";
-import SubjectsPage from "./pages/SubjectsPage.jsx";
+import ModeratorPage from "./pages/ModeratorPage.jsx";
+import SettingsPage from "./pages/SettingsPage.jsx";
+import GradesPage from "./pages/GradesPage.jsx";
 import TimeTable from "./pages/TimeTable.jsx";
 
 import NavigationDesktop from "./components/ui/NavigationDesktop/NavigationDesktop";
@@ -37,11 +37,11 @@ const AppContent = () => {
 						{isMobile ? <Navigation /> : <NavigationDesktop />}
 						<Routes>
 							<Route path="/" element={<Home />} />
-							<Route path="/settings" element={<Settings />} />
-							<Route path="/subjectsPage" element={<SubjectsPage />} />
-							<Route path="/PersonalAccount" element={<PersonalAccount />} />
+							<Route path="/settings" element={<SettingsPage />} />
+							<Route path="/subjectsPage" element={<GradesPage />} />
+							<Route path="/PersonalAccount" element={<ModeratorPage />} />
 							<Route path="/AccountPage" element={<AccountPage />} />
-							<Route path="/AdminPanel" element={<AdminPanel />} />
+							<Route path="/AdminPanel" element={<StudentsPage />} />
 							<Route path="/timetable" element={<TimeTable />} />
 						
 						</Routes>
