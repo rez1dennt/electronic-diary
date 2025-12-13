@@ -14,6 +14,8 @@ import RegisterPassword from "./RegisterPassword.jsx";
 import RegisterPasswordConfirm from "./RegisterPasswordConfirm.jsx";
 import RegisterCheckEmail from "./RegisterCheckEmail.jsx";
 
+import { checkEmailAPI } from "../../../api/auth.jsx";
+
 const ModalRegistration = ({ open, onClose }) => {
 	const [formData, setFormData] = useState({
 		email: "",
@@ -22,6 +24,7 @@ const ModalRegistration = ({ open, onClose }) => {
 	});
 	
 	const [isEmailTaken, setIsEmailTaken] = useState(false);
+	const [isSignIn, setIsSignIn] = useState(true);
 	
 	const updateFormData = (field, value) => {
 		setFormData(prev => ({ ...prev, [field]: value }));
@@ -29,7 +32,25 @@ const ModalRegistration = ({ open, onClose }) => {
 	
 	
 	const checkEmail = (email) => {
-		setIsEmailTaken(email === "test@test.com"); // только для теста
+		// Проверка валидности email перед отправкой
+		const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+		
+		if (!email || !emailRegex.test(email.trim())) {
+			return; // Просто выходим из функции
+		}
+		
+		// Только для валидных email отправляем запрос
+		checkEmailAPI(email)
+			.then(result => {
+					// setIsEmailTaken(!result.available);
+			})
+			.catch(error => {
+				console.error('Ошибка проверки email:', error);
+				setIsEmailTaken({
+					available: false,
+					message: 'Ошибка соединения с сервером'
+				});
+			});
 	};
 	
 	const memoizedPages = useMemo(() => ({
@@ -73,6 +94,7 @@ const ModalRegistration = ({ open, onClose }) => {
 		RegisterCheckEmail: (
 			<RegisterCheckEmail
 				email={formData.email}
+				password = {formData.password} // СЫРОЙ ФОРМАТ. нет ли проблем с безопасностью -> хешировать при отправке в updateForm или нет? 
 			/>
 		),
 		
