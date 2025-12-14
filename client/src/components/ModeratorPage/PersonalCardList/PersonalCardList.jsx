@@ -12,7 +12,7 @@ const PersonalCardList = () => {
 	const navigate = useNavigate();
 
 	const handleSubjectsPageClick = () => {
-		navigate('/subjectsPage');
+		navigate('/group/:groupId/grades');
 	}
 	
 	return (

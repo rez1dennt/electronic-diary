@@ -10,7 +10,7 @@ const IntegrationsList = () => {
 	const navigate = useNavigate();
 	
 	const handleTimetableClick = () => {
-		navigate('/timetable');
+		navigate('/group/:groupId/timetable');
 	}
 	
 	
