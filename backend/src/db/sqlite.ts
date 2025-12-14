@@ -10,6 +10,7 @@ db.pragma('foreign_keys = ON');
 export function initDatabase() {
     console.log('🗄️  Инициализируем базу данных SQLite...');
 
+    // ###### ДИСЦИПЛИНЫ ПУБЛИЧНЫЕ ######
     db.exec(`CREATE TABLE IF NOT EXISTS disciplines (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         name TEXT NOT NULL,
@@ -19,8 +20,8 @@ export function initDatabase() {
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     );`);
 
-    db.exec(`
-        CREATE TABLE IF NOT EXISTS accounts (
+    // ###### АККАУНТЫ ######
+    db.exec(`CREATE TABLE IF NOT EXISTS accounts (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             account_uid TEXT UNIQUE NOT NULL,
             email TEXT UNIQUE NOT NULL,
@@ -33,16 +34,14 @@ export function initDatabase() {
         )
     `);
 
-    db.exec(`
-        CREATE TABLE IF NOT EXISTS account_notifications (
+    db.exec(`CREATE TABLE IF NOT EXISTS account_notifications (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             account_id INTEGER UNIQUE NOT NULL,
             data TEXT NOT NULL,
             FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
         )`);
 
-    db.exec(`
-    CREATE TABLE IF NOT EXISTS account_settings (
+    db.exec(`CREATE TABLE IF NOT EXISTS account_settings (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         account_id INTEGER NOT NULL,
         show_animations BOOLEAN DEFAULT 1,
@@ -52,6 +51,21 @@ export function initDatabase() {
     )
     `);
 
+    // Привязанные входы
+    db.exec(`CREATE TABLE IF NOT EXISTS account_platforms (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        account_id INTEGER NOT NULL,
+        platform_name TEXT NOT NULL,
+        platform_user_id TEXT NOT NULL,
+        platform_access_token TEXT,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+        UNIQUE(account_id, platform_name),
+        UNIQUE(platform_name, platform_user_id),
+        FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
+        )
+`);
+
+    // ###### РАСПИСАНИЕ ######
     db.exec(`CREATE TABLE IF NOT EXISTS schedule (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         schedule_uid TEXT UNIQUE NOT NULL,
@@ -61,19 +75,31 @@ export function initDatabase() {
         schedule_template_time TEXT
     );`);
 
-    db.exec(`CREATE TABLE IF NOT EXISTS groups (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        group_uid TEXT NOT NULL UNIQUE,
-        encrypted_group_key TEXT NOT NULL,
-        schedule_read_token TEXT UNIQUE,
-        schedule_write_token TEXT UNIQUE,
-        owner_password_hash TEXT NOT NULL,
-        owner_id INTEGER NOT NULL,
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-        is_active BOOLEAN DEFAULT 1,
-        FOREIGN KEY (owner_id) REFERENCES accounts(id)
+    // ###### КОЛЛЕДЖИ ######
+    db.exec(`CREATE TABLE IF NOT EXISTS college (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,               -- ID колледжа
+        college_name TEXT NOT NULL UNIQUE,                  -- Название колледжа
+        isActived BOOLEAN DEFAULT 0,                        -- Активен ли колледж
+        urlBot TEXT UNIQUE                                  -- URL бота (если колледж активен)
     );`);
 
+    // ###### ГРУППЫ ######
+    db.exec(`CREATE TABLE IF NOT EXISTS groups (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        group_uid TEXT NOT NULL UNIQUE,                 -- Уникальный идентификатор группы (публичный)
+        type TEXT NOT NULL UNIQUE,                      -- Тип группы (по умолчанию: учебная)
+        college_id INTEGER,                             -- Колледж 
+        encrypted_group_key TEXT NOT NULL,              -- Зашифрованный ключ группы
+        schedule_read_token TEXT UNIQUE,                -- Токен для чтения расписания
+        schedule_write_token TEXT UNIQUE,               -- Токен для записи расписания
+        owner_password_hash TEXT NOT NULL,              -- Хэш пароля владельца группы
+        owner_student_id INTEGER NOT NULL,              -- ID студента-владельца группы
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,  -- Дата создания группы
+        is_active BOOLEAN DEFAULT 1,                    -- Активна ли группа (по умолчанию: да)
+        FOREIGN KEY (owner_student_id) REFERENCES  group_students(id)
+    );`);
+
+    // Дисциплины групп
     db.exec(`CREATE TABLE IF NOT EXISTS group_disciplines (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         group_id INTEGER NOT NULL,
@@ -84,6 +110,7 @@ export function initDatabase() {
         FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE CASCADE
     );`);
 
+    // Студенты групп
     db.exec(`CREATE TABLE IF NOT EXISTS group_students (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         group_id INTEGER NOT NULL,
@@ -105,6 +132,7 @@ export function initDatabase() {
         FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
     );`);
 
+    // Документы
     db.exec(`CREATE TABLE IF NOT EXISTS group_documents (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             group_id INTEGER NOT NULL,
@@ -118,6 +146,7 @@ export function initDatabase() {
             FOREIGN KEY (approved_by) REFERENCES accounts(id)
         );`);
 
+    // Подгруппы
     db.exec(`CREATE TABLE IF NOT EXISTS subgroups (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         group_id INTEGER NOT NULL,
@@ -126,6 +155,17 @@ export function initDatabase() {
         FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE CASCADE
     );`);
 
+    // Связь группа-аккаунт
+    db.exec(`CREATE TABLE IF NOT EXISTS group_links (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        account_id INTEGER NOT NULL,
+        group_id TEXT NOT NULL,
+        UNIQUE(account_id, group_id),
+        FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE CASCADE,
+        FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
+    );`);
+
+    // Оценки
     db.exec(`CREATE TABLE IF NOT EXISTS grades (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     group_id INTEGER NOT NULL,
@@ -145,20 +185,7 @@ export function initDatabase() {
         REFERENCES group_students(group_id, student_uid)
 );`);
 
-    db.exec(`
-    CREATE TABLE IF NOT EXISTS platform_links (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        account_id INTEGER NOT NULL,
-        platform_name TEXT NOT NULL,
-        platform_user_id TEXT NOT NULL,
-        platform_access_token TEXT,
-        created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-        UNIQUE(account_id, platform_name),
-        UNIQUE(platform_name, platform_user_id),
-        FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
-        )
-`);
-
+    // ИНДЕКСЫ
     db.exec('CREATE INDEX IF NOT EXISTS idx_accounts_email ON accounts(email)');
     db.exec('CREATE INDEX IF NOT EXISTS idx_accounts_uid ON accounts(account_uid)');
     db.exec('CREATE INDEX IF NOT EXISTS idx_accounts_active ON accounts(is_active)');

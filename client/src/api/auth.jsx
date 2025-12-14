@@ -152,6 +152,7 @@ export const loginAPI = async (email, password) => {
         };
         
         localStorage.setItem('account', JSON.stringify(accountData));
+        localStorage.setItem('groups', JSON.stringify(...data.groups));
         localStorage.setItem('userEmail', email);
         localStorage.setItem('isLoggedIn', 'true');
         
