@@ -1,15 +1,15 @@
 import { useState } from "react";
 import { ModalRoot } from "../components/Modals/ModalRoot/ModalRoot.jsx";
-import { useContextMenu } from "../components/ui/ContextMenu/ContextMenuProvider.jsx";
-import { InputSuggestionsProvider } from "../components/ui/InputConnected/InputConnectedContext.jsx";
+import { useContextMenu } from "../hook/useContextMenu.jsx";
+import { InputSuggestionsProvider } from "../context/InputSuggestionsContext.jsx";
 import { usePagedView } from "../components/ui/PageView/PageView.jsx";
 import { ContentView } from "../components/ui/ContentView/ContentView.jsx";
 import { Layout } from "../components/ui/layout/layout.jsx";
 import { useModal } from "../components/Modals/hookUseModal/hookUseModal.jsx";
 
-import AdminControls from "../components/AdminPanel/AdminControls.jsx";
-import AdminList from "../components/AdminPanel/AdminList.jsx";
-import AdminFloatPanel from "../components/AdminPanel/AdminFloatPanel.jsx";
+import AdminControls from "../components/StudentsPage/AdminControls.jsx";
+import AdminList from "../components/StudentsPage/AdminList.jsx";
+import AdminFloatPanel from "../components/StudentsPage/AdminFloatPanel.jsx";
 
 import {Button} from '../components/ui/button/button.jsx';
 
@@ -25,9 +25,9 @@ import {
 	createHandleStudentContextMenu,
 	createHandleEmptyContextMenu,
 	computeFilteredStudents
-} from "../components/AdminPanel/handlers.js";
+} from "../components/StudentsPage/handlers.js";
 
-export const AdminPanel = () => {
+export const StudentsPage = () => {
 	const { activeModal, modalProps, openModal, closeModal } = useModal();
 	const pagedView = usePagedView(1);
 	

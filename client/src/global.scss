@@ -77,55 +77,6 @@ body[data-theme="dark"] {
 	--color-page: var(--color-white);
 }
 
-@font-face {
-	font-family: 'Oswald';
-	font-style: normal;
-	font-weight: 200; /* ExtraLight */
-	font-display: swap;
-	src: url("/client/src/fonts/Oswald-ExtraLight.woff2") format('woff2');
-}
-
-@font-face {
-	font-family: 'Oswald';
-	font-style: normal;
-	font-weight: 300; /* Light */
-	font-display: swap;
-	src: url("/client/src/fonts/Oswald-Light.woff2") format('woff2');
-}
-
-@font-face {
-	font-family: 'Oswald';
-	font-style: normal;
-	font-weight: 400; /* Regular */
-	font-display: swap;
-	src: url("/client/src/fonts/Oswald-Regular.woff2") format('woff2');
-}
-
-@font-face {
-	font-family: 'Oswald';
-	font-style: normal;
-	font-weight: 500; /* Medium */
-	font-display: swap;
-	src: url("/client/src/fonts/Oswald-Medium.woff2") format('woff2');
-}
-
-@font-face {
-	font-family: 'Oswald';
-	font-style: normal;
-	font-weight: 600; /* SemiBold */
-	font-display: swap;
-	src: url("/client/src/fonts/Oswald-SemiBold.woff2") format('woff2');
-}
-
-@font-face {
-	font-family: 'Oswald';
-	font-style: normal;
-	font-weight: 700; /* Bold */
-	font-display: swap;
-	src: url("/client/src/fonts/Oswald-Bold.woff2") format('woff2');
-}
-
-
 // Глобальные стили чтобы убрать системные оформления Safari
 button, 
 input, 

@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useRef } from "react";
 
 
-const ScrollContext = createContext(null);
+export const ScrollContext = createContext(null);
 
 export const ScrollProvider = ({ children }) => {
 	const scrollPositions = useRef({}); // хранит scrollY для каждой страницы
@@ -18,5 +18,3 @@ export const ScrollProvider = ({ children }) => {
 		</ScrollContext.Provider>
 	);
 };
-
-export const useScroll = () => useContext(ScrollContext);

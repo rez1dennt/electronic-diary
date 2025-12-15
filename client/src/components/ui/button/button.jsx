@@ -1,4 +1,4 @@
-import { useTheme } from "../themeContext/themeContext";
+import { useTheme } from "../../../hook/useTheme";
 import { Text } from "../text/text";
 import UIComponent from "../UIComponent/UIComponent";
 import "./button.scss";

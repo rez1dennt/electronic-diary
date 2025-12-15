@@ -3,7 +3,7 @@ import { Button } from "../../ui/button/button";
 import { Text } from "../../ui/text/text";
 import { ConnectableInput } from "../../ui/InputConnected/InputConnected";
 import { SuggestionsContainer } from "../../ui/InputConnected/SuggestionsContainer";
-import { InputSuggestionsProvider } from "../../ui/InputConnected/InputConnectedContext";
+import { InputSuggestionsProvider } from "../../../context/InputSuggestionsContext";
 
 const YourCollege = ({ navigateTo, college, onCollegeChange }) => {
     return (

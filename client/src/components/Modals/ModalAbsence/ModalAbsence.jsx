@@ -1,18 +1,18 @@
-import "./ModalAbsence.scss";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { InputSuggestionsProvider } from "../../../context/InputSuggestionsContext.jsx";
+import { ContentView } from "../../ui/ContentView/ContentView.jsx";
+import { ConnectableInput } from "../../ui/InputConnected/InputConnected.jsx";
+import { SuggestionsContainer } from "../../ui/InputConnected/SuggestionsContainer.jsx";
 import { Modal } from "../../ui/ModalView/ModalView.jsx";
-import { Layout } from "../../ui/layout/layout.jsx";
 import { Button } from "../../ui/button/button.jsx";
 import { CardStandart } from "../../ui/card/card.jsx";
 import { CardView } from "../../ui/cardView/cardView.jsx";
+import { CheckIcon, CrossIcon, InfoCircleIcon } from "../../ui/icons/icons.jsx";
+import { Layout } from "../../ui/layout/layout.jsx";
 import { Text } from "../../ui/text/text.jsx";
-import { CrossIcon, CheckIcon, InfoCircleIcon } from "../../ui/icons/icons.jsx";
-import { ContentView } from "../../ui/ContentView/ContentView.jsx"
-import { InputSuggestionsProvider } from "../../ui/InputConnected/InputConnectedContext.jsx";
-import { ConnectableInput } from "../../ui/InputConnected/InputConnected.jsx";
-import { SuggestionsContainer } from "../../ui/InputConnected/SuggestionsContainer.jsx";
-import { useState, useCallback, useMemo, useEffect } from "react";
+import "./ModalAbsence.scss";
 
-import TipView from "../../ui/TipView/TipView.jsx"
+import TipView from "../../ui/TipView/TipView.jsx";
 
 const ModalAbsence = ({
 	                      open = false,

@@ -6,8 +6,8 @@ import { Layout } from "../layout/layout";
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-import { useFabButton } from "../fabContextProvider/fabContextProvider.jsx";
-import { useMediaQuery } from "../mediaHook/mediaHook.jsx";
+import { useFabButton } from "../../../hook/useFabButton.jsx";
+import { useMedia } from "../../../hook/useMedia.jsx";
 
 // Оптимизированный хук для управления состоянием
 const useNavigationState = () => {
@@ -165,7 +165,7 @@ export const NavigationPanel = React.memo(({
 export const Navigation = React.memo(() => {
     const location = useLocation();
     const navigate = useNavigate();
-    const isMobile = useMediaQuery("(max-width: 768px)");
+    const isMobile = useMedia("(max-width: 768px)");
     const [lastActiveIndices, updateLastIndex] = useNavigationState();
     const { fabButton } = useFabButton(); // Получаем fabButton из контекста
 

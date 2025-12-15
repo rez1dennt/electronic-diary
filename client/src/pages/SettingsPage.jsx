@@ -1,6 +1,6 @@
 import { ContentView } from "../components/ui/ContentView/ContentView.jsx";
 import { Layout } from "../components/ui/layout/layout.jsx";
-import { useTheme } from "../components/ui/themeContext/themeContext.jsx";
+import { useTheme } from "../hook/useTheme.jsx";
 
 import NotificationsSection from "../components/SettingsPage/NotificationsSection.jsx";
 import AppearanceSection from "../components/SettingsPage/AppearanceSection.jsx";
@@ -9,7 +9,7 @@ import SupportSection from "../components/SettingsPage/SupportSection.jsx";
 
 import "./settingsPage.scss"
 
-const Settings = () => {
+const SettingsPage = () => {
 	const { theme, setTheme } = useTheme();
 
 	const handleThemeChange = (value) => {
@@ -28,4 +28,4 @@ const Settings = () => {
 	);
 };
 
-export default Settings;
+export default SettingsPage;

@@ -1,8 +1,6 @@
 import React, { createContext, useContext, useState } from "react";
 
-const InputSuggestionsContext = createContext();
-
-export const useInputSuggestions = () => useContext(InputSuggestionsContext);
+export const InputSuggestionsContext = createContext();
 
 export const InputSuggestionsProvider = ({ children }) => {
     // inputs[id] = { value, suggestions, isFocused }

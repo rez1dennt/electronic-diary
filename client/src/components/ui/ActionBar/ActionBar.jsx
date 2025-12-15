@@ -1,8 +1,8 @@
+import { useEffect } from "react"
+import { useFabButton } from "../../../hook/useFabButton.jsx"
+import { useMedia } from "../../../hook/useMedia.jsx"
 import { Layout } from "../layout/layout.jsx"
 import "./ActionBar.scss"
-import { useMediaQuery } from "../mediaHook/mediaHook.jsx"
-import { useEffect } from "react"
-import { useFabButton } from "../fabContextProvider/fabContextProvider.jsx"
 
 export const ActionBar = ({
     editBar, 
@@ -10,7 +10,7 @@ export const ActionBar = ({
     fabButton,
     ...props
 }) => { 
-    const isMobile = useMediaQuery("(max-width: 768px)")
+    const isMobile = useMedia("(max-width: 768px)")
     const { setFabButton, clearFabButton } = useFabButton()
 
     // Регистрируем fabButton в глобальном контексте

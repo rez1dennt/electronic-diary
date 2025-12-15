@@ -1,5 +1,5 @@
 // card.jsx - УПРОЩЕННАЯ ВЕРСИЯ
-import { useTheme } from "../themeContext/themeContext";
+import { useTheme } from "../../../hook/useTheme";
 import { useCardView } from "../cardView/cardView";
 import { Layout } from "../layout/layout";
 import { Text } from "../text/text";
