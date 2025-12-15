@@ -5,7 +5,14 @@ import {Text} from "../components/ui/text/text.jsx";
 import {Layout} from "../components/ui/layout/layout.jsx";
 import { PlusIcon } from "../components/ui/icons/icons.jsx"; // не забудь импорт
 
+import { useNavigate } from "react-router-dom";
+
 const AccountPage = () => {
+
+	const navigate = useNavigate();
+	const handleTestGroup = () => navigate("/group/:groupId/");
+
+
 	return (
 		<ContentView orientation="vertical" isPage={true}>
 			<Layout orientation="vertical" gap="10px">
@@ -15,6 +22,7 @@ const AccountPage = () => {
 					<CardStandart
 						title="TJ-60"
 						additionalText="21 октября 2025"
+						onClick={handleTestGroup}
 					/>
 					<CardStandart
 						title={

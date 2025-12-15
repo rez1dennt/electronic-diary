@@ -8,6 +8,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 
 import { useFabButton } from "../../../hook/useFabButton.jsx";
 import { useMedia } from "../../../hook/useMedia.jsx";
+import { useAuth } from "../../../hook/useAuth.jsx";
 
 // Оптимизированный хук для управления состоянием
 const useNavigationState = () => {
@@ -161,15 +162,88 @@ export const NavigationPanel = React.memo(({
     );
 });
 
-// Главный компонент Navigation
+// Navigation.jsx - только измененный компонент Navigation (не весь файл!)
 export const Navigation = React.memo(() => {
     const location = useLocation();
     const navigate = useNavigate();
     const isMobile = useMedia("(max-width: 768px)");
     const [lastActiveIndices, updateLastIndex] = useNavigationState();
-    const { fabButton } = useFabButton(); // Получаем fabButton из контекста
+    const { fabButton } = useFabButton();
+    const { user } = useAuth(); // Добавляем useAuth
 
-    // Извлекаем иконку и текст из fabButton
+    // === ТЕСТОВАЯ ВЕРСИЯ - ВСЕГДА ВСЕ ОТКРЫТО ===
+
+    // Извлекаем groupId из пути для групповых страниц
+    const groupMatch = location.pathname.match(/\/group\/([^/]+)/);
+    const groupId = groupMatch ? groupMatch[1] : 'test-group'; // для теста
+    
+    // Определяем тип страницы
+    const isAccountPage = location.pathname === '/account' || location.pathname === '/settings';
+    const isGroupPage = location.pathname.includes('/group/');
+    
+    console.log("=== Navigation Mobile ===");
+    console.log("Путь:", location.pathname);
+    console.log("Тип:", { isAccountPage, isGroupPage, groupId });
+    console.log("Пользователь:", user);
+
+    // === КОНТЕЙНЕРЫ ДЛЯ ТЕСТА ===
+    
+    // Контейнер аккаунта (всегда показываем если авторизован)
+    const accountContainer = true ? {
+        id: 0,
+        label: "Аккаунт",
+        items: [
+            { path: "/account", icon: <SettingsIcon />, label: "Мой аккаунт" },
+            { path: "/settings", icon: <SettingsIcon />, label: "Настройки" },
+        ]
+    } : null;
+    
+    // Контейнер группы (публичный) - показываем если на групповой странице
+    const groupContainer = isGroupPage ? {
+        id: 1,
+        label: "Группа",
+        items: [
+            { path: `/group/${groupId}/`, icon: <HomeIcon />, label: "Главная" },
+            { path: `/group/${groupId}/timetable`, icon: <HomeIcon />, label: "Расписание" },
+        ]
+    } : null;
+    
+    // Контейнер модератора (всегда показываем для теста)
+    const moderatorContainer = isGroupPage ? {
+        id: 2,
+        label: "Администрирование",
+        items: [
+            { path: `/group/${groupId}/students`, icon: <LockIcon />, label: "Студенты" },
+            { path: `/group/${groupId}/journal`, icon: <LockIcon />, label: "Журнал" },
+            { path: `/group/${groupId}/grades`, icon: <LockIcon />, label: "Оценки" },
+        ]
+    } : null;
+    
+    // Собираем контейнеры для отображения
+    const containers = [];
+    
+    // На странице аккаунта - только аккаунт
+    if (isAccountPage && accountContainer) {
+        containers.push(accountContainer);
+    }
+    // На групповой странице - группа и модератор
+    else if (isGroupPage) {
+        if (groupContainer) containers.push(groupContainer);
+        if (moderatorContainer) containers.push(moderatorContainer);
+    }
+    // На других страницах ничего не показываем
+    else {
+        console.log("На других страницах навигация не показывается");
+    }
+
+    // === РЕНДЕРИНГ ===
+
+    // Проверка активности элемента
+    const isActive = (path) => location.pathname === path;
+
+    // === КОНЕЦ ТЕСТОВОЙ ВЕРСИИ ===
+
+    // === ИЗВЛЕЧЕНИЕ FAB ===
     const fabIcon = useMemo(() => {
         if (!fabButton) return null;
 
@@ -226,64 +300,47 @@ export const Navigation = React.memo(() => {
         return fabButton.props?.onClick || null;
     }, [fabButton]);
 
-    // Оптимизированные вычисления активных индексов - ЭТОГО НЕ ХВАТАЛО!
-    const [container1ActiveIndex, container2ActiveIndex] = useMemo(() => {
-        const paths1 = ['/', '/settings'];
-        const paths2 = ['/AdminPanel', '/PersonalAccount'];
-
-        return [
-            paths1.findIndex(path => location.pathname === path) || 0,
-            paths2.findIndex(path => location.pathname === path) || 0
-        ];
-    }, [location.pathname]);
-
-    // Оптимизированный эффект для обновления последних активных индексов
-    useEffect(() => {
-        const paths1 = ['/', '/settings'];
-        const paths2 = ['/AdminPanel', '/PersonalAccount'];
-
-        const index1 = paths1.findIndex(path => location.pathname === path);
-        const index2 = paths2.findIndex(path => location.pathname === path);
-
-        if (index1 >= 0) updateLastIndex(0, index1);
-        if (index2 >= 0) updateLastIndex(1, index2);
-    }, [location.pathname, updateLastIndex]);
-
-    // Оптимизированные обработчики навигации
-    const handleContainer1IndexChange = useCallback((index) => {
-        const paths = ['/', '/settings'];
-        if (paths[index] && paths[index] !== location.pathname) {
-            navigate(paths[index]);
-        }
-    }, [location.pathname, navigate]);
-
-    const handleContainer2IndexChange = useCallback((index) => {
-        const paths = ['/AdminPanel', '/PersonalAccount'];
-        if (paths[index] && paths[index] !== location.pathname) {
-            navigate(paths[index]);
-        }
-    }, [location.pathname, navigate]);
+    if (containers.length === 0) {
+        return (
+            <div style={{
+                padding: '10px',
+                background: '#ffcccc',
+                fontSize: '12px',
+                textAlign: 'center'
+            }}>
+                ⚠️ Mobile Nav: нет контейнеров<br/>
+                Путь: {location.pathname}<br/>
+                {user ? 'Авторизован' : 'Не авторизован'}
+            </div>
+        );
+    }
 
     return (
         <Layout space_between={false} className="navigation">
             <NavigationPanel>
-                <NavigationContainer
-                    activeIndex={container1ActiveIndex}
-                    onActiveIndexChange={handleContainer1IndexChange}
-                    lastActiveIndex={lastActiveIndices[0]}
-                >
-                    <NavigationItem title="Главная" icon={<HomeIcon />} />
-                    <NavigationItem title="Настройки" icon={<SettingsIcon />} />
-                </NavigationContainer>
-
-                <NavigationContainer
-                    activeIndex={container2ActiveIndex}
-                    onActiveIndexChange={handleContainer2IndexChange}
-                    lastActiveIndex={lastActiveIndices[1]}
-                >
-                    <NavigationItem title="Админка" icon={<LockIcon />} />
-                    <NavigationItem aria-label="Аккаунт" title="Аккаунт" icon={<SettingsIcon />} />
-                </NavigationContainer>
+                {/* Рендерим контейнеры для текущей страницы */}
+                {containers.map((container) => (
+                    <NavigationContainer
+                        key={container.id}
+                        activeIndex={container.items.findIndex(item => isActive(item.path))}
+                        onActiveIndexChange={(index) => {
+                            const item = container.items[index];
+                            if (item && item.path !== location.pathname) {
+                                navigate(item.path);
+                            }
+                        }}
+                        lastActiveIndex={0}
+                    >
+                        {container.items.map((item, index) => (
+                            <NavigationItem
+                                key={item.path}
+                                title={item.label}
+                                icon={item.icon}
+                                onClick={() => navigate(item.path)}
+                            />
+                        ))}
+                    </NavigationContainer>
+                ))}
             </NavigationPanel>
 
             {/* Динамически меняем содержимое */}

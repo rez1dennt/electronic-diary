@@ -63,7 +63,7 @@ const GradesPage = () => {
 	
 	
 	const navigate = useNavigate();
-	const handleBack = () => navigate("/PersonalAccount");
+	const handleBack = () => navigate("/group/:groupId/journal");
 	
 	return (
 		<InputSuggestionsProvider>
