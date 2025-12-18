@@ -20,10 +20,7 @@ const NavigationDesktop = React.memo(({
     const location = useLocation();
     const { user } = useAuth();
     
-    console.log("=== NavigationDesktop ===");
-    console.log("Текущий путь:", location.pathname);
-    console.log("Пользователь:", user);
-    
+
     // Определяем текущий groupId из пути
     const groupMatch = location.pathname.match(/\/group\/([^/]+)/);
     const groupId = groupMatch ? groupMatch[1] : null;
@@ -32,7 +29,7 @@ const NavigationDesktop = React.memo(({
     const isAccountPage = location.pathname === '/account' || location.pathname === '/settings';
     const isGroupPage = location.pathname.includes('/group/');
     
-    console.log("Тип страницы:", { isAccountPage, isGroupPage, groupId });
+ 
     
     // Контейнер аккаунта
     const accountContainer = true ? {
@@ -71,7 +68,7 @@ const NavigationDesktop = React.memo(({
     if (groupContainer) containers.push(groupContainer);
     if (moderatorContainer) containers.push(moderatorContainer);
     
-    console.log("Контейнеры для отображения:", containers);
+  
     
     if (containers.length === 0) {
         return (

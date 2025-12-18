@@ -1,336 +1,961 @@
-import { Request, Response } from "express";
-import db from "../db/sqlite";
-import { v4 as uuidv4 } from "uuid";
-import { Account, DatabaseGroup, DatabaseGroupStudent, CountResult } from "../types/db";
+// ============================================
+// КОНТРОЛЛЕР АУТЕНТИФИКАЦИИ
+// ============================================
+
+import { Request, Response } from 'express';
+import { Database } from 'better-sqlite3';
+import {
+	Account,
+	AccountProvider,
+	Session,
+	LoginLog,
+	RegistrationRequest,
+	LoginPasswordRequest,
+	AuthResponse,
+	AccountInfo,
+	SessionInfo,
+	ProviderInfo,
+	LoginPasswordResponse,
+	AuthError,
+	AuthErrorCode,
+	OAuthPlatform,
+	OAuthProviderData,
+} from '../types/auth';
+import {
+	generateSessionToken,
+	generateAccountUid,
+	generateOAuthState,
+	getSessionExpiry,
+	isSessionExpired,
+	validateUsername,
+	extractRequestMetadata,
+	extractTokenFromHeader,
+	formatDateForSQLite,
+	canAddProvider,
+	MAX_OAUTH_PROVIDERS,
+} from '../utils/auth';
+import {
+	getVKAuthUrl,
+	getGoogleAuthUrl,
+	handleOAuthCallback,
+	TelegramAuthData,
+} from '../utils/oauthProviders';
 
 export class AuthController {
-    // 1. Проверка email перед регистрацией
-    async checkEmail(req: Request, res: Response) {
-    try {
-        const { email } = req.body;
-
-        if (!email) {
-            return res.status(400).json({ error: "Email обязателен" });
-        }
-
-        // Простая валидация email
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        if (!emailRegex.test(email)) {
-            return res.status(400).json({ error: "Неверный формат email" });
-        }
-
-        // Проверяем, существует ли email
-        const existing = db
-            .prepare("SELECT id FROM accounts WHERE email = ?")
-            .get(email);
-
-        // ✅ Правильные сообщения в зависимости от результата
-        if (existing) {
-            return res.json({
-                available: false,
-                message: "Email уже используется",
-            });
-        } else {
-            return res.json({
-                available: true,
-                message: "Email доступен",
-            });
-        }
-        
-    } catch (error: any) {
-        console.error("Ошибка проверки email:", error);
-        res.status(500).json({ error: "Внутренняя ошибка сервера" });
-    }
-}
-
-    async all(req: Request, res: Response) {
-        try {
-            const accounts = db
-                .prepare("SELECT * FROM accounts")
-                .all() as any[];
-
-            res.json({ accounts });
-        } catch (error: any) {}
-    }
-
-    // Функция для получения соли по email
-    async getSalt(req: Request, res: Response) {
-        try {
-            const { email } = req.body;
-
-            if (!email) {
-                return res.status(400).json({ 
-                    error: "Email обязателен" 
-                });
-            }
-
-            // Простая валидация email
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            if (!emailRegex.test(email)) {
-                return res.status(400).json({ 
-                    error: "Неверный формат email" 
-                });
-            }
-
-            // Ищем аккаунт и получаем соль
-            const account = db
-                .prepare(`
-                    SELECT salt FROM accounts 
-                    WHERE email = ? AND is_active = 1
-                `)
-                .get(email) as Account || undefined;
-
-            if (!account) {
-                return res.status(404).json({ 
-                    error: "Аккаунт не найден" 
-                });
-            }
-
-            // Возвращаем соль
-            return res.json({
-                success: true,
-                salt: account.salt,
-                message: "Соль получена"
-            });
-
-        } catch (error: any) {
-            console.error("Ошибка получения соли:", error);
-            return res.status(500).json({ 
-                error: "Внутренняя ошибка сервера" 
-            });
-        }
-    }
-
-    // 2. Регистрация с уже зашифрованными данными от клиента
-    async register(req: Request, res: Response) {
-        try {
-            const {
-                email,
-                encryptedAccountKey, // Ключ аккаунта, зашифрованный паролем на клиенте
-                passwordHash, // Хеш пароля (bcrypt)
-                salt, // Соль для пароля
-            } = req.body;
-
-            // Валидация обязательных полей
-            if (!email || !encryptedAccountKey || !passwordHash || !salt) {
-                return res.status(400).json({
-                    error: "Все поля обязательны для регистрации",
-                });
-            }
-
-            // Двойная проверка email (на случай race condition)
-            const existing = db
-                .prepare("SELECT id FROM accounts WHERE email = ?")
-                .get(email);
-            if (existing) {
-                return res.status(400).json({
-                    error: "Пользователь с таким email уже существует",
-                });
-            }
-
-            // Генерируем уникальный UID для аккаунта
-            const accountUid = uuidv4();
-            const now = new Date().toISOString();
-
-            // Вставляем данные в базу
-            // Важно: сервер НЕ знает пароль и не может расшифровать accountKey
-            const stmt = db.prepare(`
-                INSERT INTO accounts 
-                (account_uid, email, password_hash, encrypted_account_key, salt, created_at, last_login, is_active)
-                VALUES (?, ?, ?, ?, ?, ?, ?, 1)
+	private db: Database;
+	private oauthStates: Map<string, { platform: OAuthPlatform; accountId?: number; timestamp: number }>;
+	
+	constructor(db: Database) {
+		this.db = db;
+		this.oauthStates = new Map();
+		
+		// Очистка старых состояний каждые 10 минут
+		setInterval(() => this.cleanExpiredStates(), 10 * 60 * 1000);
+	}
+	
+	// ============================================
+	// 1. ПРОВЕРКА ДОСТУПНОСТИ НИКНЕЙМА
+	// ============================================
+	async checkUsername(req: Request, res: Response) {
+		try {
+			const { username } = req.body;
+			
+			if (!username) {
+				return res.status(400).json({
+					success: false,
+					error: 'Никнейм обязателен',
+				});
+			}
+			
+			const validation = validateUsername(username);
+			if (!validation.valid) {
+				return res.status(400).json({
+					success: false,
+					error: validation.error,
+				});
+			}
+			
+			const existing = this.db
+				.prepare('SELECT id FROM accounts WHERE username = ?')
+				.get(username);
+			
+			return res.json({
+				success: true,
+				available: !existing,
+				message: existing ? 'Никнейм занят' : 'Никнейм доступен',
+			});
+		} catch (error) {
+			console.error('Error checking username:', error);
+			return res.status(500).json({
+				success: false,
+				error: 'Ошибка проверки никнейма',
+			});
+		}
+	}
+	
+	// ============================================
+	// 2. НАЧАЛО OAuth FLOW
+	// ============================================
+	async startOAuth(req: Request, res: Response) {
+		try {
+			const { platform } = req.params as { platform: OAuthPlatform };
+			const { account_id } = req.query; // Для привязки провайдера
+			
+			if (!['telegram', 'vk', 'google'].includes(platform)) {
+				return res.status(400).json({
+					success: false,
+					error: 'Неизвестный провайдер',
+				});
+			}
+			
+			// Telegram использует Login Widget на фронтенде
+			if (platform === 'telegram') {
+				return res.json({
+					success: true,
+					message: 'Используйте Telegram Login Widget на фронтенде',
+				});
+			}
+			
+			// Генерируем состояние для защиты от CSRF
+			const state = generateOAuthState();
+			this.oauthStates.set(state, {
+				platform,
+				accountId: account_id ? Number(account_id) : undefined,
+				timestamp: Date.now(),
+			});
+			
+			// Получаем URL для редиректа
+			let authUrl: string;
+			if (platform === 'vk') {
+				authUrl = getVKAuthUrl(state);
+			} else if (platform === 'google') {
+				authUrl = getGoogleAuthUrl(state);
+			} else {
+				return res.status(400).json({
+					success: false,
+					error: 'Неизвестный провайдер',
+				});
+			}
+			
+			return res.json({
+				success: true,
+				authUrl,
+			});
+		} catch (error) {
+			console.error('Error starting OAuth:', error);
+			return res.status(500).json({
+				success: false,
+				error: 'Ошибка начала OAuth',
+			});
+		}
+	}
+	
+	// ============================================
+	// 3. CALLBACK ОТ OAuth ПРОВАЙДЕРА
+	// ============================================
+	async oauthCallback(req: Request, res: Response) {
+		try {
+			const { platform } = req.params as { platform: OAuthPlatform };
+			const { code, state } = req.query as { code?: string; state?: string };
+			
+			// Для Telegram данные приходят в body
+			const telegramData = req.body as TelegramAuthData;
+			
+			// Проверяем состояние (кроме Telegram)
+			if (platform !== 'telegram') {
+				if (!state || !this.oauthStates.has(state)) {
+					return res.status(400).json({
+						success: false,
+						error: 'Неверное состояние OAuth',
+					});
+				}
+			}
+			
+			// Получаем данные пользователя от провайдера
+			const providerData = await handleOAuthCallback(
+				platform,
+				code,
+				platform === 'telegram' ? telegramData : undefined
+			);
+			
+			// Проверяем, существует ли аккаунт с этим провайдером
+			const existingProvider = this.db
+				.prepare(
+					'SELECT account_id FROM account_providers WHERE platform_name = ? AND platform_user_id = ?'
+				)
+				.get(providerData.platform, providerData.platform_user_id) as
+				| { account_id: number }
+				| undefined;
+			
+			if (existingProvider) {
+				// Аккаунт существует - создаём сессию
+				const account = this.getAccountById(existingProvider.account_id);
+				if (!account) {
+					throw new AuthError(
+						AuthErrorCode.ACCOUNT_NOT_FOUND,
+						'Аккаунт не найден',
+						404
+					);
+				}
+				
+				const session = await this.createSession(
+					account.id,
+					extractRequestMetadata(req)
+				);
+				
+				await this.logLogin(
+					account.id,
+					platform,
+					true,
+					extractRequestMetadata(req)
+				);
+				
+				const response: AuthResponse = {
+					success: true,
+					account: this.formatAccountInfo(account),
+					session: {
+						token: session.token,
+						expires_at: session.expires_at,
+						account_uid: account.account_uid,
+					},
+				};
+				
+				return res.json(response);
+			} else {
+				// Аккаунт не существует - нужна регистрация
+				const response: AuthResponse = {
+					success: true,
+					needs_registration: true,
+					message: 'Требуется регистрация',
+				};
+				
+				// Сохраняем данные провайдера в сессии для последующей регистрации
+				req.session = req.session || {};
+				req.session.tempProviderData = providerData;
+				
+				return res.json(response);
+			}
+		} catch (error) {
+			console.error('Error in OAuth callback:', error);
+			if (error instanceof AuthError) {
+				return res.status(error.statusCode).json({
+					success: false,
+					error: error.message,
+				});
+			}
+			return res.status(500).json({
+				success: false,
+				error: 'Ошибка OAuth авторизации',
+			});
+		}
+	}
+	
+	// ============================================
+	// 4. РЕГИСТРАЦИЯ ПОСЛЕ OAuth
+	// ============================================
+	async registerWithOAuth(req: Request, res: Response) {
+		try {
+			const registrationData: RegistrationRequest = req.body;
+			
+			// Валидация никнейма
+			const usernameValidation = validateUsername(registrationData.username);
+			if (!usernameValidation.valid) {
+				return res.status(400).json({
+					success: false,
+					error: usernameValidation.error,
+				});
+			}
+			
+			// Проверяем, что никнейм свободен
+			const existingUser = this.db
+				.prepare('SELECT id FROM accounts WHERE username = ?')
+				.get(registrationData.username);
+			
+			if (existingUser) {
+				return res.status(400).json({
+					success: false,
+					error: 'Никнейм уже занят',
+				});
+			}
+			
+			// Проверяем, что провайдер не привязан к другому аккаунту
+			const existingProvider = this.db
+				.prepare(
+					'SELECT account_id FROM account_providers WHERE platform_name = ? AND platform_user_id = ?'
+				)
+				.get(
+					registrationData.provider_data.platform,
+					registrationData.provider_data.platform_user_id
+				);
+			
+			if (existingProvider) {
+				return res.status(400).json({
+					success: false,
+					error: 'Этот аккаунт провайдера уже привязан к другому пользователю',
+				});
+			}
+			
+			// Создаём аккаунт
+			const accountUid = generateAccountUid();
+			const now = formatDateForSQLite(new Date());
+			
+			const insertAccount = this.db.prepare(`
+                INSERT INTO accounts (
+                    account_uid, username, encrypted_account_key,
+                    encrypted_validation, salt, created_at, last_login, is_active
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, 1)
             `);
-
-            const result = stmt.run(
-                accountUid,
-                email,
-                passwordHash,
-                encryptedAccountKey,
-                salt,
-                now,
-                now
-            );
-
-            // Создаем настройки по умолчанию
-            const settingsStmt = db.prepare(`
-                INSERT INTO account_settings (account_id, show_animations, theme, notification_new_grade)
-                VALUES (?, 1, 'system', 1)
-            `);
-            settingsStmt.run(result.lastInsertRowid);
-
-            res.status(201).json({
-                success: true,
-                account: {
-                    uid: accountUid,
-                    email: email,
-                    created_at: now,
-                },
-                message: "Аккаунт успешно создан",
-            });
-        } catch (error: any) {
-            console.error("Ошибка регистрации:", error);
-
-            // Проверяем на уникальность constraint
-            if (error.message && error.message.includes("UNIQUE constraint failed")) {
-                return res.status(400).json({
-                    error: "Пользователь с таким email уже существует",
-                });
-            }
-
-            res.status(500).json({
-                error: "Ошибка при создании аккаунта",
-            });
-        }
-    }
-
-
-    // 3. Логин - клиент присылает хеш пароля для проверки
-    async login(req: Request, res: Response) {
-        try {
-            const { email, passwordHash } = req.body;
-
-            if (!email || !passwordHash) {
-                return res.status(400).json({
-                    error: "Email и passwordHash обязательны",
-                });
-            }
-
-            // Ищем аккаунт
-            const account = db
-                .prepare(`
-                    SELECT * FROM accounts 
-                    WHERE email = ? AND is_active = 1
-                `)
-                .get(email) as Account || undefined;
-
-            if (!account) {
-                return res.status(401).json({
-                    error: "Неверный email или пароль",
-                });
-            }
-
-            // Сравниваем хеши паролей
-            if (account.password_hash !== passwordHash) {
-                return res.status(401).json({
-                    error: "Неверный email или пароль",
-                });
-            }
-
-            // Обновляем время последнего входа
-            db.prepare("UPDATE accounts SET last_login = ? WHERE id = ?").run(
-                new Date().toISOString(),
-                account.id
-            );
-
-            // Получаем группы пользователя
-            const groups = await this.getUserGroups(account.id);
-
-            // Получаем настройки пользователя
-            const settings = db
-                .prepare(`
-                    SELECT * FROM account_settings 
+			
+			const result = insertAccount.run(
+				accountUid,
+				registrationData.username,
+				registrationData.encrypted_account_key,
+				registrationData.encrypted_validation,
+				registrationData.salt,
+				now,
+				now
+			);
+			
+			const accountId = result.lastInsertRowid as number;
+			
+			// Привязываем OAuth провайдер
+			this.linkProviderToAccount(accountId, registrationData.provider_data);
+			
+			// Создаём сессию
+			const session = await this.createSession(
+				accountId,
+				extractRequestMetadata(req)
+			);
+			
+			// Логируем вход
+			await this.logLogin(
+				accountId,
+				registrationData.provider_data.platform,
+				true,
+				extractRequestMetadata(req)
+			);
+			
+			const account = this.getAccountById(accountId);
+			if (!account) {
+				throw new Error('Failed to retrieve created account');
+			}
+			
+			const response: AuthResponse = {
+				success: true,
+				account: this.formatAccountInfo(account),
+				session: {
+					token: session.token,
+					expires_at: session.expires_at,
+					account_uid: accountUid,
+				},
+				message: 'Регистрация успешна',
+			};
+			
+			return res.json(response);
+		} catch (error) {
+			console.error('Error registering with OAuth:', error);
+			return res.status(500).json({
+				success: false,
+				error: 'Ошибка регистрации',
+			});
+		}
+	}
+	
+	// ============================================
+	// 5. ВХОД ПО ПАРОЛЮ
+	// ============================================
+	async loginWithPassword(req: Request, res: Response) {
+		try {
+			const { username }: LoginPasswordRequest = req.body;
+			
+			if (!username) {
+				return res.status(400).json({
+					success: false,
+					error: 'Никнейм обязателен',
+				});
+			}
+			
+			// Находим аккаунт
+			const account = this.db
+				.prepare('SELECT * FROM accounts WHERE username = ?')
+				.get(username) as Account | undefined;
+			
+			if (!account) {
+				return res.status(404).json({
+					success: false,
+					error: 'Аккаунт не найден',
+				});
+			}
+			
+			if (!account.is_active) {
+				return res.status(403).json({
+					success: false,
+					error: 'Аккаунт отключён',
+				});
+			}
+			
+			// Возвращаем зашифрованные данные для расшифровки на клиенте
+			const response: LoginPasswordResponse = {
+				success: true,
+				encrypted_account_key: account.encrypted_account_key,
+				encrypted_validation: account.encrypted_validation,
+				salt: account.salt,
+				account_uid: account.account_uid,
+				message: 'Данные для расшифровки получены',
+			};
+			
+			return res.json(response);
+		} catch (error) {
+			console.error('Error logging in with password:', error);
+			return res.status(500).json({
+				success: false,
+				error: 'Ошибка входа',
+			});
+		}
+	}
+	
+	// ============================================
+	// 6. ПОДТВЕРЖДЕНИЕ ВХОДА (после расшифровки на клиенте)
+	// ============================================
+	async confirmLogin(req: Request, res: Response) {
+		try {
+			const { account_uid, validation_success } = req.body;
+			
+			if (!validation_success) {
+				return res.status(401).json({
+					success: false,
+					error: 'Неверный пароль',
+				});
+			}
+			
+			const account = this.db
+				.prepare('SELECT * FROM accounts WHERE account_uid = ?')
+				.get(account_uid) as Account | undefined;
+			
+			if (!account) {
+				return res.status(404).json({
+					success: false,
+					error: 'Аккаунт не найден',
+				});
+			}
+			
+			// Создаём сессию
+			const session = await this.createSession(
+				account.id,
+				extractRequestMetadata(req)
+			);
+			
+			// Логируем вход
+			await this.logLogin(
+				account.id,
+				'password',
+				true,
+				extractRequestMetadata(req)
+			);
+			
+			// Обновляем last_login
+			this.db
+				.prepare('UPDATE accounts SET last_login = ? WHERE id = ?')
+				.run(formatDateForSQLite(new Date()), account.id);
+			
+			const response: AuthResponse = {
+				success: true,
+				account: this.formatAccountInfo(account),
+				session: {
+					token: session.token,
+					expires_at: session.expires_at,
+					account_uid: account.account_uid,
+				},
+			};
+			
+			return res.json(response);
+		} catch (error) {
+			console.error('Error confirming login:', error);
+			return res.status(500).json({
+				success: false,
+				error: 'Ошибка подтверждения входа',
+			});
+		}
+	}
+	
+	// ============================================
+	// ВСПОМОГАТЕЛЬНЫЕ МЕТОДЫ
+	// ============================================
+	
+	private async createSession(
+		accountId: number,
+		metadata: ReturnType<typeof extractRequestMetadata>
+	): Promise<Session> {
+		const token = generateSessionToken();
+		const expiresAt = getSessionExpiry(30);
+		
+		const insert = this.db.prepare(`
+            INSERT INTO sessions (
+                account_id, token, expires_at, user_agent,
+                ip_address, device_info, location, is_active
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, 1)
+        `);
+		
+		const result = insert.run(
+			accountId,
+			token,
+			formatDateForSQLite(expiresAt),
+			metadata.userAgent,
+			metadata.ip,
+			metadata.device,
+			metadata.location || null
+		);
+		
+		return this.db
+			.prepare('SELECT * FROM sessions WHERE id = ?')
+			.get(result.lastInsertRowid) as Session;
+	}
+	
+	private linkProviderToAccount(accountId: number, providerData: OAuthProviderData) {
+		const insert = this.db.prepare(`
+            INSERT INTO account_providers (
+                account_id, platform_name, platform_user_id,
+                platform_access_token, platform_data
+            ) VALUES (?, ?, ?, ?, ?)
+        `);
+		
+		insert.run(
+			accountId,
+			providerData.platform,
+			providerData.platform_user_id,
+			providerData.access_token || null,
+			JSON.stringify(providerData.profile)
+		);
+	}
+	
+	private async logLogin(
+		accountId: number,
+		method: 'password' | 'telegram' | 'vk' | 'google',
+		success: boolean,
+		metadata: ReturnType<typeof extractRequestMetadata>,
+		error?: string
+	) {
+		const insert = this.db.prepare(`
+            INSERT INTO login_logs (
+                account_id, login_method, success, ip_address,
+                user_agent, device_info, location, error_message
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        `);
+		
+		insert.run(
+			accountId,
+			method,
+			success ? 1 : 0,
+			metadata.ip,
+			metadata.userAgent,
+			metadata.device,
+			metadata.location || null,
+			error || null
+		);
+	}
+	
+	private getAccountById(id: number): Account | undefined {
+		return this.db
+			.prepare('SELECT * FROM accounts WHERE id = ?')
+			.get(id) as Account | undefined;
+	}
+	
+	private formatAccountInfo(account: Account): AccountInfo {
+		const providers = this.db
+			.prepare('SELECT * FROM account_providers WHERE account_id = ?')
+			.all(account.id) as AccountProvider[];
+		
+		return {
+			account_uid: account.account_uid,
+			username: account.username,
+			created_at: account.created_at,
+			last_login: account.last_login,
+			providers: providers.map((p) => ({
+				platform: p.platform_name,
+				display_name: JSON.parse(p.platform_data || '{}').display_name || '',
+				avatar: JSON.parse(p.platform_data || '{}').avatar,
+				connected_at: p.created_at,
+			})),
+		};
+	}
+	
+	private cleanExpiredStates() {
+		const now = Date.now();
+		const expiry = 10 * 60 * 1000; // 10 минут
+		
+		for (const [state, data] of this.oauthStates.entries()) {
+			if (now - data.timestamp > expiry) {
+				this.oauthStates.delete(state);
+			}
+		}
+	}
+	
+	// ============================================
+	// 7. ВЫХОД ИЗ СИСТЕМЫ
+	// ============================================
+	async logout(req: Request, res: Response) {
+		try {
+			const authHeader = req.headers.authorization;
+			const token = extractTokenFromHeader(authHeader);
+			
+			if (!token) {
+				return res.status(401).json({
+					success: false,
+					error: 'Токен не предоставлен',
+				});
+			}
+			
+			// Деактивируем сессию
+			this.db
+				.prepare('UPDATE sessions SET is_active = 0 WHERE token = ?')
+				.run(token);
+			
+			return res.json({
+				success: true,
+				message: 'Выход выполнен',
+			});
+		} catch (error) {
+			console.error('Error logging out:', error);
+			return res.status(500).json({
+				success: false,
+				error: 'Ошибка выхода',
+			});
+		}
+	}
+	
+	// ============================================
+	// 8. ПОЛУЧИТЬ ТЕКУЩУЮ СЕССИЮ
+	// ============================================
+	async getCurrentSession(req: Request, res: Response) {
+		try {
+			const authHeader = req.headers.authorization;
+			const token = extractTokenFromHeader(authHeader);
+			
+			if (!token) {
+				return res.status(401).json({
+					success: false,
+					error: 'Токен не предоставлен',
+				});
+			}
+			
+			const session = this.db
+				.prepare('SELECT * FROM sessions WHERE token = ? AND is_active = 1')
+				.get(token) as Session | undefined;
+			
+			if (!session) {
+				return res.status(401).json({
+					success: false,
+					error: 'Сессия не найдена',
+				});
+			}
+			
+			if (isSessionExpired(session.expires_at)) {
+				return res.status(401).json({
+					success: false,
+					error: 'Сессия истекла',
+				});
+			}
+			
+			const account = this.getAccountById(session.account_id);
+			if (!account) {
+				return res.status(404).json({
+					success: false,
+					error: 'Аккаунт не найден',
+				});
+			}
+			
+			return res.json({
+				success: true,
+				account: this.formatAccountInfo(account),
+				session: {
+					token: session.token,
+					expires_at: session.expires_at,
+					account_uid: account.account_uid,
+				},
+			});
+		} catch (error) {
+			console.error('Error getting current session:', error);
+			return res.status(500).json({
+				success: false,
+				error: 'Ошибка получения сессии',
+			});
+		}
+	}
+	
+	// ============================================
+	// 9. ПОЛУЧИТЬ ИСТОРИЮ СЕССИЙ
+	// ============================================
+	async getSessionHistory(req: Request, res: Response) {
+		try {
+			const authHeader = req.headers.authorization;
+			const token = extractTokenFromHeader(authHeader);
+			
+			if (!token) {
+				return res.status(401).json({
+					success: false,
+					error: 'Токен не предоставлен',
+				});
+			}
+			
+			const currentSession = this.db
+				.prepare('SELECT * FROM sessions WHERE token = ? AND is_active = 1')
+				.get(token) as Session | undefined;
+			
+			if (!currentSession) {
+				return res.status(401).json({
+					success: false,
+					error: 'Сессия не найдена',
+				});
+			}
+			
+			const sessions = this.db
+				.prepare(`
+                    SELECT * FROM sessions
                     WHERE account_id = ?
+                    ORDER BY created_at DESC
+                    LIMIT 50
                 `)
-                .get(account.id) || {
-                    show_animations: true,
-                    theme: 'system',
-                    notification_new_grade: true
-                };
-
-            // Возвращаем данные аккаунта + группы + настройки
-            res.json({
-                success: true,
-                account: {
-                    id: account.id,
-                    uid: account.account_uid,
-                    email: account.email,
-                    last_login: account.last_login,
-                    encrypted_account_key: account.encrypted_account_key,
-                    created_at: account.created_at
-                },
-                groups: groups,
-                settings: settings,
-                isLoggedIn: true
-            });
-        } catch (error: any) {
-            console.error("Ошибка авторизации:", error);
-            res.status(500).json({
-                error: "Ошибка авторизации",
-            });
-        }
-    }
-
-    /**
-     * Вспомогательная функция для получения групп пользователя
-     */
-    private async getUserGroups(accountId: number): Promise<any[]> {
-        const userGroups: any[] = [];
-
-        // 1. Получаем группы, где пользователь является владельцем
-        const ownedGroupsQuery = db.prepare(`
-            SELECT g.*, 'owner' as role 
-            FROM groups g 
-            WHERE g.owner_id = ? AND g.is_active = 1
-        `);
-        const ownedGroups = ownedGroupsQuery.all(accountId);
-
-        // 2. Получаем группы, где пользователь подключен как студент
-        const studentGroupsQuery = db.prepare(`
-            SELECT g.*, gs.*, 'student' as role
-            FROM groups g
-            INNER JOIN group_students gs ON g.id = gs.group_id
-            WHERE gs.account_id = ? AND g.is_active = 1
-        `);
-        const studentGroups = studentGroupsQuery.all(accountId) as DatabaseGroupStudent[];
-
-        // 4. Обработка групп-студента
-        for (const record of studentGroups) {
-            // Получаем количество студентов в группе
-            const studentCountQuery = db.prepare(`
-                SELECT COUNT(*) as count 
-                FROM group_students 
-                WHERE group_id = ?
-            `);
-            const studentCount = studentCountQuery.get(record.id) as CountResult;
-
-            userGroups.push({
-                group: {
-                    id: record.id,
-                    group_uid: record.group_uid,
-                    encrypted_group_key: record.encrypted_group_key,
-                    schedule_read_token: record.schedule_read_token,
-                    schedule_write_token: record.schedule_write_token,
-                    owner_id: record.owner_id,
-                    created_at: record.created_at,
-                    is_active: record.is_active === 1,
-                    student_count: studentCount?.count || 0,
-                },
-                studentRecord: {
-                    id: record.id,
-                    group_id: record.group_id,
-                    account_id: record.account_id,
-                    student_uid: record.student_uid,
-                    encrypted_grade_key: record.encrypted_grade_key,
-                    encrypted_schedule_read_key: record.encrypted_schedule_read_key,
-                    temp_key: record.temp_key,
-                    isModerator: record.isModerator === 1,
-                    can_set_grades: record.can_set_grades === 1,
-                    can_add_remove_students: record.can_add_remove_students === 1,
-                    can_add_remove_disciplines: record.can_add_remove_disciplines === 1,
-                    can_make_notifications: record.can_make_notifications === 1,
-                    added_at: record.added_at,
-                    subgroup_id: record.subgroup_id
-                },
-                isOwner: false,
-                role: 'student',
-                permissions: {
-                    canSetGrades: record.can_set_grades === 1,
-                    canAddRemoveStudents: record.can_add_remove_students === 1,
-                    canAddRemoveDisciplines: record.can_add_remove_disciplines === 1,
-                    canMakeNotifications: record.can_make_notifications === 1
-                }
-            });
-        }
-
-        return userGroups;
-    }
+				.all(currentSession.account_id) as Session[];
+			
+			const history = sessions.map((s) => ({
+				id: s.id,
+				created_at: s.created_at,
+				last_activity: s.last_activity,
+				ip_address: s.ip_address || 'unknown',
+				device_info: s.device_info || 'unknown',
+				location: s.location,
+				is_current: s.token === token,
+				is_active: Boolean(s.is_active),
+			}));
+			
+			return res.json({
+				success: true,
+				sessions: history,
+			});
+		} catch (error) {
+			console.error('Error getting session history:', error);
+			return res.status(500).json({
+				success: false,
+				error: 'Ошибка получения истории сессий',
+			});
+		}
+	}
+	
+	// ============================================
+	// 10. ПРИВЯЗАТЬ НОВЫЙ ПРОВАЙДЕР
+	// ============================================
+	async linkProvider(req: Request, res: Response) {
+		try {
+			const authHeader = req.headers.authorization;
+			const token = extractTokenFromHeader(authHeader);
+			
+			if (!token) {
+				return res.status(401).json({
+					success: false,
+					error: 'Токен не предоставлен',
+				});
+			}
+			
+			const session = this.db
+				.prepare('SELECT * FROM sessions WHERE token = ? AND is_active = 1')
+				.get(token) as Session | undefined;
+			
+			if (!session) {
+				return res.status(401).json({
+					success: false,
+					error: 'Сессия не найдена',
+				});
+			}
+			
+			const { provider_data }: { provider_data: OAuthProviderData } = req.body;
+			
+			// Проверяем лимит провайдеров
+			const providerCount = this.db
+				.prepare('SELECT COUNT(*) as count FROM account_providers WHERE account_id = ?')
+				.get(session.account_id) as { count: number };
+			
+			if (!canAddProvider(providerCount.count)) {
+				return res.status(400).json({
+					success: false,
+					error: `Максимум ${MAX_OAUTH_PROVIDERS} провайдера на аккаунт`,
+				});
+			}
+			
+			// Проверяем, что этот провайдер не привязан к другому аккаунту
+			const existingProvider = this.db
+				.prepare(
+					'SELECT account_id FROM account_providers WHERE platform_name = ? AND platform_user_id = ?'
+				)
+				.get(provider_data.platform, provider_data.platform_user_id);
+			
+			if (existingProvider) {
+				return res.status(400).json({
+					success: false,
+					error: 'Этот провайдер уже привязан к другому аккаунту',
+				});
+			}
+			
+			// Проверяем, что этот тип провайдера ещё не привязан
+			const existingPlatform = this.db
+				.prepare(
+					'SELECT id FROM account_providers WHERE account_id = ? AND platform_name = ?'
+				)
+				.get(session.account_id, provider_data.platform);
+			
+			if (existingPlatform) {
+				return res.status(400).json({
+					success: false,
+					error: 'Провайдер этого типа уже привязан',
+				});
+			}
+			
+			// Привязываем провайдер
+			this.linkProviderToAccount(session.account_id, provider_data);
+			
+			const account = this.getAccountById(session.account_id);
+			if (!account) {
+				throw new Error('Account not found');
+			}
+			
+			return res.json({
+				success: true,
+				account: this.formatAccountInfo(account),
+				message: 'Провайдер успешно привязан',
+			});
+		} catch (error) {
+			console.error('Error linking provider:', error);
+			return res.status(500).json({
+				success: false,
+				error: 'Ошибка привязки провайдера',
+			});
+		}
+	}
+	
+	// ============================================
+	// 11. ОТВЯЗАТЬ ПРОВАЙДЕР
+	// ============================================
+	async unlinkProvider(req: Request, res: Response) {
+		try {
+			const authHeader = req.headers.authorization;
+			const token = extractTokenFromHeader(authHeader);
+			
+			if (!token) {
+				return res.status(401).json({
+					success: false,
+					error: 'Токен не предоставлен',
+				});
+			}
+			
+			const session = this.db
+				.prepare('SELECT * FROM sessions WHERE token = ? AND is_active = 1')
+				.get(token) as Session | undefined;
+			
+			if (!session) {
+				return res.status(401).json({
+					success: false,
+					error: 'Сессия не найдена',
+				});
+			}
+			
+			const { platform } = req.params as { platform: OAuthPlatform };
+			
+			// Проверяем, что останется хотя бы один способ входа
+			const providerCount = this.db
+				.prepare('SELECT COUNT(*) as count FROM account_providers WHERE account_id = ?')
+				.get(session.account_id) as { count: number };
+			
+			if (providerCount.count <= 1) {
+				return res.status(400).json({
+					success: false,
+					error: 'Нельзя отвязать последний провайдер',
+				});
+			}
+			
+			// Удаляем провайдер
+			const result = this.db
+				.prepare(
+					'DELETE FROM account_providers WHERE account_id = ? AND platform_name = ?'
+				)
+				.run(session.account_id, platform);
+			
+			if (result.changes === 0) {
+				return res.status(404).json({
+					success: false,
+					error: 'Провайдер не найден',
+				});
+			}
+			
+			const account = this.getAccountById(session.account_id);
+			if (!account) {
+				throw new Error('Account not found');
+			}
+			
+			return res.json({
+				success: true,
+				account: this.formatAccountInfo(account),
+				message: 'Провайдер отвязан',
+			});
+		} catch (error) {
+			console.error('Error unlinking provider:', error);
+			return res.status(500).json({
+				success: false,
+				error: 'Ошибка отвязки провайдера',
+			});
+		}
+	}
+	
+	// ============================================
+	// 12. ПОЛУЧИТЬ ПРИВЯЗАННЫЕ ПРОВАЙДЕРЫ
+	// ============================================
+	async getProviders(req: Request, res: Response) {
+		try {
+			const authHeader = req.headers.authorization;
+			const token = extractTokenFromHeader(authHeader);
+			
+			if (!token) {
+				return res.status(401).json({
+					success: false,
+					error: 'Токен не предоставлен',
+				});
+			}
+			
+			const session = this.db
+				.prepare('SELECT * FROM sessions WHERE token = ? AND is_active = 1')
+				.get(token) as Session | undefined;
+			
+			if (!session) {
+				return res.status(401).json({
+					success: false,
+					error: 'Сессия не найдена',
+				});
+			}
+			
+			const providers = this.db
+				.prepare('SELECT * FROM account_providers WHERE account_id = ?')
+				.all(session.account_id) as AccountProvider[];
+			
+			const formattedProviders: ProviderInfo[] = providers.map((p) => {
+				const profile = JSON.parse(p.platform_data || '{}');
+				return {
+					platform: p.platform_name,
+					display_name: profile.display_name || '',
+					avatar: profile.avatar,
+					connected_at: p.created_at,
+				};
+			});
+			
+			return res.json({
+				success: true,
+				providers: formattedProviders,
+				max_providers: MAX_OAUTH_PROVIDERS,
+				can_add_more: canAddProvider(providers.length),
+			});
+		} catch (error) {
+			console.error('Error getting providers:', error);
+			return res.status(500).json({
+				success: false,
+				error: 'Ошибка получения провайдеров',
+			});
+		}
+	}
 }

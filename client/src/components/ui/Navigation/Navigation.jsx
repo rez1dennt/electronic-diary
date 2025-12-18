@@ -181,10 +181,6 @@ export const Navigation = React.memo(() => {
     const isAccountPage = location.pathname === '/account' || location.pathname === '/settings';
     const isGroupPage = location.pathname.includes('/group/');
     
-    console.log("=== Navigation Mobile ===");
-    console.log("Путь:", location.pathname);
-    console.log("Тип:", { isAccountPage, isGroupPage, groupId });
-    console.log("Пользователь:", user);
 
     // === КОНТЕЙНЕРЫ ДЛЯ ТЕСТА ===
     
@@ -233,7 +229,7 @@ export const Navigation = React.memo(() => {
     }
     // На других страницах ничего не показываем
     else {
-        console.log("На других страницах навигация не показывается");
+  
     }
 
     // === РЕНДЕРИНГ ===
