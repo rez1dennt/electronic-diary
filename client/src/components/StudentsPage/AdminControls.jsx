@@ -38,8 +38,8 @@ const AdminControls = ({isAddingStudent, startAddingStudent, searchQuery, setSea
 				Приглашения
 			</Button>
 			</Layout>
-			<Layout style  = {{alignItems : "center"}} className="hide-on-desktop " space_between={true} marginBottom="30px">
-				<Layout gap="10px">
+			<Layout style  = {{alignItems : "center"}} className="hide-on-desktop " space_between={true} >
+				<Layout  gap="10px">
 					<Button icon={<PlusIcon/>} variant="border" isFloating="true" gap="0px"
 					        onClick={startAddingStudent}
 					        disabled={isAddingStudent}>

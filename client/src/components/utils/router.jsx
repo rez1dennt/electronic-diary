@@ -1,6 +1,7 @@
 // router/index.jsx
 import { lazy, Suspense, memo } from 'react';
 import { Routes, Route } from 'react-router-dom';
+import GroupPage from "../../pages/GroupPage.jsx";
 import ProtectedRoute from './protectRouter.jsx';
 
 
@@ -70,6 +71,12 @@ const Router = memo(() => {
                         <GradesPage />
                     </ProtectedRoute>
                 } />
+	            
+	            <Route path="/group/:groupId/MyGroup" element={
+		            <ProtectedRoute>
+			            <GroupPage/>
+		            </ProtectedRoute>
+	            } />
 
                 {/* 404 */}
                 <Route path="*" element={<div> 404 </div>} />

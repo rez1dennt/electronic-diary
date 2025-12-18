@@ -88,9 +88,9 @@ export const StudentsPage = () => {
 	
 	return (
 		<InputSuggestionsProvider>
-			<ContentView orientation="vertical" className="marginTop-is-default-padding AdminPanelNavNew" isPage={true}
+			<ContentView gap = "30px" orientation="vertical" className="marginTop-is-default-padding AdminPanelNavNew" isPage={true}
 			
-			editBar={<>
+			editBar ={<>
 				<Button variant="borderBlur" borderRadius="capsule"
 						onClick={() => openModal("inviteModalFirst")}
 						disabled={isAddingStudent}>
@@ -136,8 +136,9 @@ export const StudentsPage = () => {
 						onStudentContextMenu={handleStudentContextMenu}
 						onEmptyContextMenu={handleEmptyContextMenu}
 					/>
+					
 				</Layout>
-				
+			
 				<ModalRoot
 					activeModal={activeModal}
 					modalProps={modalProps}
