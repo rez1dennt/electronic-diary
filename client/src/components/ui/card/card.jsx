@@ -114,7 +114,9 @@ export const CardStandart = ({
                         )
                     )}
                 </Layout>
-                {element}
+              <Text
+	              variant="body"
+	              style={{ opacity: dimmedAdditionalText ? 0.5 : 1 }}>  {element}</Text>
             </Layout>
         </CardBase>
     );

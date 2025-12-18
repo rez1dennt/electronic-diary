@@ -4,11 +4,11 @@ import { Button } from "../button/button";
 import { Layout } from "../layout/layout";
 import { Text } from "../text/text";
 import { useAuth } from "../../../hook/useAuth.jsx";
-import { 
-    HomeIcon, 
-    JournalIcon, 
-    SettingsIcon, 
-    UserIcon,
+import {
+	HomeIcon,
+	JournalIcon,
+	SettingsIcon, TrashIcon,
+	UserIcon,
 } from "../icons/icons";
 import "./NavigationDesktop.scss";
 
@@ -32,14 +32,14 @@ const NavigationDesktop = React.memo(({
  
     
     // Контейнер аккаунта
-    const accountContainer = true ? {
-        id: 0,
-        label: "Аккаунт",
-        items: [
-            { path: "/account", icon: <UserIcon />, label: "Мой аккаунт" },
-            { path: "/settings", icon: <SettingsIcon />, label: "Настройки" },
-        ]
-    } : null;
+    const accountContainer = {
+	    id: 0,
+	    label: "Аккаунт",
+	    items: [
+		    {path: "/account", icon: <UserIcon/>, label: "Мой аккаунт"},
+		    {path: "/settings", icon: <SettingsIcon/>, label: "Настройки"},
+	    ]
+    };
     
     // Контейнер группы (публичный)
     const groupContainer = isGroupPage ? {
@@ -49,6 +49,7 @@ const NavigationDesktop = React.memo(({
             { path: `/account`, icon: <UserIcon />, label: "Аккаунт" },
             { path: `/group/${groupId}/`, icon: <HomeIcon />, label: "Главная" },
             { path: `/group/${groupId}/timetable`, icon: <UserIcon />, label: "Расписание" },
+	        {path : `/group/${groupId}/MyGroup`, icon: <TrashIcon/>, label: "Группа"},
         ]
     } : null;
     
