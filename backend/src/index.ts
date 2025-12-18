@@ -10,6 +10,7 @@ import morgan from 'morgan';
 import Database from 'better-sqlite3';
 import path from 'path';
 import dotenv from 'dotenv';
+import router from "./routes";
 
 // Загружаем переменные окружения
 dotenv.config();
@@ -58,6 +59,12 @@ const app: Express = express();
 // MIDDLEWARE
 // ============================================
 
+
+console.log('🔍 Checking registered routes...');
+
+
+
+
 // Безопасность
 app.use(helmet({
 	contentSecurityPolicy: false, // Отключаем для разработки
@@ -103,9 +110,32 @@ setInterval(() => {
 
 console.log(`🧹 Session cleanup scheduled every ${SESSION_CLEANUP_INTERVAL / 1000}s`);
 
+
+
+
+app.use((req, res, next) => {
+	console.log(`${new Date().toISOString()} ${req.method} ${req.url}`);
+	
+	if (req.method === 'POST' && req.url.includes('/oauth/telegram/callback')) {
+		console.log('Telegram callback body:', req.body);
+	}
+	
+	next();
+});
+
+// Или добавь глобальный обработчик ошибок:
+process.on('uncaughtException', (error) => {
+	console.error('💥 UNCAUGHT EXCEPTION:', error);
+	console.error('Stack:', error.stack);
+});
+
+
 // ============================================
 // API МАРШРУТЫ
 // ============================================
+
+
+
 
 // Health check
 app.get('/api/health', (req: Request, res: Response) => {
@@ -118,6 +148,7 @@ app.get('/api/health', (req: Request, res: Response) => {
 
 // Аутентификация (публичные маршруты)
 app.use('/api/auth', createAuthRoutes(db));
+
 
 // Группы (защищённые маршруты)
 app.use('/api/groups', authMiddleware.authenticate, createGroupRoutes(db));

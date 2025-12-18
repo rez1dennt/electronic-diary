@@ -155,7 +155,27 @@ export class AuthController {
 	// ============================================
 	async oauthCallback(req: Request, res: Response) {
 		try {
-			const { platform } = req.params as { platform: OAuthPlatform };
+			// ПОЛУЧАЕМ platform ИЗ URL ПАРАМЕТРОВ ИЛИ ИЗ ТЕЛА ЗАПРОСА
+			let platform: OAuthPlatform;
+			
+			// Если platform есть в URL params (для GET запросов)
+			if (req.params.platform) {
+				platform = req.params.platform as OAuthPlatform;
+			}
+			// Иначе если это Telegram POST запрос
+			else if (req.body && req.body.id) {
+				platform = 'telegram';
+			}
+			// Иначе ошибка
+			else {
+				return res.status(400).json({
+					success: false,
+					error: 'Не указан провайдер OAuth',
+				});
+			}
+			
+			console.log('🔐 OAuth callback for platform:', platform);
+			
 			const { code, state } = req.query as { code?: string; state?: string };
 			
 			// Для Telegram данные приходят в body

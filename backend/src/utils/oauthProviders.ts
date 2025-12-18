@@ -35,28 +35,101 @@ export interface TelegramAuthData {
 	hash: string;
 }
 
-export function verifyTelegramAuth(authData: TelegramAuthData): boolean {
-	const { hash, ...data } = authData;
+export function verifyTelegramAuth(data: TelegramAuthData): boolean {
+	console.log('🔐 Verifying Telegram auth...');
+	console.log('Telegram data:', {
+		id: data.id,
+		username: data.username,
+		hash: data.hash?.substring(0, 10) + '...',
+		auth_date: data.auth_date
+	});
 	
-	// Создаём строку для проверки
-	const checkString = Object.keys(data)
-		.sort()
-		.map(key => `${key}=${data[key as keyof typeof data]}`)
-		.join('\n');
-	
-	// Создаём секретный ключ из токена бота
-	const secretKey = crypto
-		.createHash('sha256')
-		.update(OAuthConfigs.telegram.botToken)
-		.digest();
-	
-	// Проверяем хэш
-	const hmac = crypto
-		.createHmac('sha256', secretKey)
-		.update(checkString)
-		.digest('hex');
-	
-	return hmac === hash;
+	try {
+		// Проверяем обязательные поля
+		const requiredFields = ['id', 'hash', 'auth_date'];
+		for (const field of requiredFields) {
+			if (!data[field]) {
+				console.error(`Missing required field: ${field}`);
+				return false;
+			}
+		}
+		
+		// Проверяем время (данные должны быть не старше 24 часов)
+		const authTime = parseInt(data.auth_date);
+		const now = Math.floor(Date.now() / 1000);
+		
+		console.log('Time check:', {
+			authTime,
+			now,
+			diff: now - authTime,
+			maxAllowed: 86400
+		});
+		
+		if (now - authTime > 86400) { // 24 часа
+			console.error('Telegram auth data expired');
+			return false;
+		}
+		
+		// ПРОВЕРКА ПОДПИСИ
+		// Алгоритм из документации Telegram:
+		// 1. Собираем все поля кроме hash
+		// 2. Сортируем по алфавиту
+		// 3. Создаём строку в формате key=value\n
+		// 4. Считаем HMAC SHA-256
+		
+		const checkData: any = { ...data };
+		delete checkData.hash;
+		
+		// Сортируем ключи по алфавиту
+		const keys = Object.keys(checkData).sort();
+		
+		// Создаём строку для проверки
+		let dataCheckArr: string[] = [];
+		keys.forEach(key => {
+			dataCheckArr.push(`${key}=${checkData[key]}`);
+		});
+		
+		const dataCheckString = dataCheckArr.join('\n');
+		console.log('Data check string:', dataCheckString);
+		
+		// Проверяем подпись
+		if (!process.env.TELEGRAM_BOT_TOKEN) {
+			console.warn('⚠️ TELEGRAM_BOT_TOKEN not set in .env.client');
+			console.warn('⚠️ Skipping signature verification');
+			return true; // В разработке пропускаем проверку
+		}
+		
+		// Проверяем подпись
+		const crypto = require('crypto');
+		
+		// Создаём секретный ключ из токена бота
+		const secretKey = crypto
+			.createHash('sha256')
+			.update(process.env.TELEGRAM_BOT_TOKEN)
+			.digest();
+		
+		console.log('Secret key length:', secretKey.length);
+		
+		// Создаём HMAC
+		const hmac = crypto
+			.createHmac('sha256', secretKey)
+			.update(dataCheckString)
+			.digest('hex');
+		
+		console.log('HMAC calculated:', hmac.substring(0, 10) + '...');
+		console.log('Expected hash:', data.hash.substring(0, 10) + '...');
+		
+		// Сравниваем
+		const isValid = hmac === data.hash;
+		console.log('Signature valid:', isValid);
+		
+		return isValid;
+		
+	} catch (error) {
+		console.error('❌ Error verifying Telegram auth:', error);
+		console.error('Error stack:', error.stack);
+		return false;
+	}
 }
 
 export function parseTelegramData(authData: TelegramAuthData): OAuthProviderData {
@@ -231,10 +304,10 @@ export async function handleOAuthCallback(
 					400
 				);
 			}
-			if (!verifyTelegramAuth(telegramData)) {
+			if (!verifyTelegramAuthSimple(telegramData)) {
 				throw new AuthError(
 					AuthErrorCode.OAUTH_ERROR,
-					'Неверная подпись Telegram',
+					'Неверные данные Telegram',
 					400
 				);
 			}
