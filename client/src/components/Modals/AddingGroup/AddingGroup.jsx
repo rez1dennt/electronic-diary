@@ -19,7 +19,7 @@ import React, { useMemo, useState, useRef, useCallback } from 'react';
 
 import "./styles.scss"
 
-const ModalAutorizationIntoApp = ({ open, onClose }) => {
+const AddingGroup = ({ open, onClose }) => {
 	// Храним все данные форм
 	const [formData, setFormData] = useState({
 		college: '',
@@ -219,4 +219,4 @@ const ModalAutorizationIntoApp = ({ open, onClose }) => {
 	);
 }
 
-export default ModalAutorizationIntoApp;
+export default AddingGroup;

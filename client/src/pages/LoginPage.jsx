@@ -1,13 +1,13 @@
 import { ContentView } from "../components/ui/ContentView/ContentView"
-import ModalRegistration from "../components/Modals/ModalRegistration/ModalRegistrationIntoApp";
+import { AuthFlowManager } from "../components/Modals/Auth/ModalFlowManager/ModalFlowManager";
 
 const LoginPage = () => {
 
     return (
         <ContentView>
-            <ModalRegistration open={true}>
+            <AuthFlowManager>
 
-            </ModalRegistration>
+            </AuthFlowManager>
         </ContentView>
     )
 }
