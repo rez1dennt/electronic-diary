@@ -53,37 +53,6 @@ try {
 		console.log(`   - ${table.name} (${count.count} rows)`);
 	});
 	
-	// Создаём тестового пользователя (опционально)
-	if (process.argv.includes('--with-test-data')) {
-		console.log('\n🧪 Creating test data...');
-		
-		const testAccount = {
-			account_uid: '00000000-0000-0000-0000-000000000001',
-			username: 'test_user',
-			// Для тестирования: пароль "Test123!" зашифрованный фиктивными ключами
-			encrypted_account_key: 'test_encrypted_key',
-			encrypted_validation: 'test_encrypted_validation',
-			salt: 'test_salt',
-		};
-		
-		db.prepare(`
-            INSERT INTO accounts (
-                account_uid, username, encrypted_account_key,
-                encrypted_validation, salt
-            ) VALUES (?, ?, ?, ?, ?)
-        `).run(
-			testAccount.account_uid,
-			testAccount.username,
-			testAccount.encrypted_account_key,
-			testAccount.encrypted_validation,
-			testAccount.salt
-		);
-		
-		console.log('✅ Test account created:');
-		console.log(`   Username: ${testAccount.username}`);
-		console.log(`   UID: ${testAccount.account_uid}`);
-	}
-	
 	// Закрываем соединение
 	db.close();
 	
