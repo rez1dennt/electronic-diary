@@ -12,7 +12,7 @@ import { Button } from "../../ui/button/button";
 import { useState, useEffect, useMemo, useCallback } from "react";
 
 // Замените на корректный импорт
-import { CardFlip } from "../../ui/card/CardFlip"; 
+import { CardFlip } from "../../ui/card/cardFlip";
 // Или используйте CardGrade вместо CardFlip
 
 // Функции для работы с датами

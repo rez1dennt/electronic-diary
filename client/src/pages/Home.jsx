@@ -4,7 +4,7 @@ import { HomeTimeTable } from "../components/home/HomeTimeTable/HomeTimeTable.js
 import HomeWork from "../components/home/HomeWork/HomeWork.jsx";
 import Notifications from "../components/home/notifications/notifications.jsx";
 import PrioritySection from "../components/home/PrioritySection.jsx";
-import ModalRegistrationIntoApp from "../components/Modals/ModalRegistration/ModalRegistrationIntoApp.jsx";
+
 import {Button} from "../components/ui/button/button.jsx";
 import { ContentView } from "../components/ui/ContentView/ContentView.jsx";
 import { Layout } from "../components/ui/layout/layout.jsx";
@@ -41,7 +41,7 @@ const Home = () => {
 
 				<HomeFooter onOpenAbsence={handleOpenAbsence} />
 			</ContentView>
-			<ModalRegistrationIntoApp open={isModalOpen} onClose={() => setIsModalOpen(false)} ></ModalRegistrationIntoApp>
+		
 		</>
 	);
 };

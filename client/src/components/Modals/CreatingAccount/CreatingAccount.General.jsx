@@ -5,7 +5,7 @@ import { Button } from "../../ui/button/button.jsx";
 import { ArrowLeftIcon } from "../../ui/icons/icons.jsx";
 import { ContentView } from "../../ui/ContentView/ContentView.jsx";
 import Start from "./CreatingAccount.Start.jsx";
-import Username from "./CreatingAccount.username.jsx";
+import Username from "./CreatingAccount.Username.jsx";
 import Password from "./CreatingAccount.Password.jsx";
 import ConfirmPassword from "./CreatingAccount.ConfirmPassword.jsx";
 
