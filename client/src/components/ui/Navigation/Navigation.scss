@@ -1,5 +1,5 @@
-@import "/client/src/styles/variables";
-@import "/client/src/styles/mixins";
+@use "../../../styles/variables" as *;
+@use "../../../styles/mixins" as *;
 
 .navigation {
 	// ДОБАВЛЯЕМ CSS-переменную для базового размера

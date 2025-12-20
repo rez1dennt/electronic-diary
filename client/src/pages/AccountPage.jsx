@@ -4,7 +4,6 @@ import {ContentView} from "../components/ui/ContentView/ContentView.jsx";
 import {Text} from "../components/ui/text/text.jsx";
 import {Layout} from "../components/ui/layout/layout.jsx";
 import { PlusIcon } from "../components/ui/icons/icons.jsx"; // не забудь импорт
-
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import AddingGroup from "../components/Modals/AddingGroup/AddingGroup.jsx";
@@ -76,7 +75,7 @@ const AccountPage = () => {
 
 			<AddingGroup open={addGroup} onClose={() => setAddGroup(false)}/>
 
-			<ModalCreatingAccount open={true}></ModalCreatingAccount>
+			<ModalCreatingAccount open={false}></ModalCreatingAccount>
 		</>
 	);
 };

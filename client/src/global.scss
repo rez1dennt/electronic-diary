@@ -1,13 +1,12 @@
 // global.scss
-@import 'styles/variables';
-@import 'styles/mixins';
+@use 'styles/variables' as *;
+@use 'styles/mixins' as *;
 
 
 body {
 
 	font-family: $font-family;
 	line-height: $line-height;
-	font-weight: $font-weight;
 	font-size: 25px; // default minimal
 
 	overflow-x: hidden;

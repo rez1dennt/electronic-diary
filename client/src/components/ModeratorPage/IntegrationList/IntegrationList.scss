@@ -1,4 +1,4 @@
-@import "/client/src/styles/variables";
+@use "../../../styles/variables" as *;
 
 .IntegrationsList {
 	padding: 20px 0;

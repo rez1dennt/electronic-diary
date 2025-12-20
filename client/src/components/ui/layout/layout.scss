@@ -1,4 +1,4 @@
-@import "/client/src/styles/variables";
+@use "../../../styles/variables" as *;
 
 .layout {
 	display: flex;

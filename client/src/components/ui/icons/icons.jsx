@@ -3,7 +3,7 @@ import UIComponent from "../UIComponent/UIComponent";
 
 // Base Object for Icon
 /*
-color => (from variables.scss)
+color => (from scss)
 	green;
 	red:;
 	blue;

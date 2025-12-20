@@ -1,4 +1,4 @@
-@use "/client/src/styles/variables";
+@use "../../styles/variables" as *;
 
 .AdminPanel {
 
@@ -10,7 +10,7 @@
 	}
 	
 	&__button {
-		border: 1px solid variables.$white;
+		border: 1px solid $white;
 	}
 	
 	&__card-view {

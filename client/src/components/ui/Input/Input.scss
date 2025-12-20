@@ -1,5 +1,5 @@
-@import "/client/src/styles/variables";
-@import "/client/src/styles/mixins.scss";
+@use "../../../styles/variables.scss" as *;
+@use "../../../styles/mixins.scss" as *;
 
 .input {
 

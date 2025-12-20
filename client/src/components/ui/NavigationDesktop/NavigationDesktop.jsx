@@ -117,7 +117,7 @@ const NavigationDesktop = React.memo(({
                                 className={`navigationDesktop__item ${
                                     isActive(item.path) ? 'active' : ''
                                 }`}
-                                fullWidth
+                               
                             >
                                 {item.label}
                             </Button>
