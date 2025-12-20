@@ -83,7 +83,7 @@ export class AccountService {
             
             return row?.id || null;
         } catch (error) {
-            console.error('Error getting provider ID:', error);
+            console.error('Errr getting provider ID:', error);
             return null;
         }
     }
