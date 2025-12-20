@@ -8,6 +8,7 @@ import { PlusIcon } from "../components/ui/icons/icons.jsx"; // не забуд�
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import AddingGroup from "../components/Modals/AddingGroup/AddingGroup.jsx";
+import ModalCreatingAccount from "../components/Modals/CreatingAccount/CreatingAccount.General.jsx";
 
 const AccountPage = () => {
 
@@ -74,6 +75,8 @@ const AccountPage = () => {
 			</ContentView>
 
 			<AddingGroup open={addGroup} onClose={() => setAddGroup(false)}/>
+
+			<ModalCreatingAccount open={true}></ModalCreatingAccount>
 		</>
 	);
 };
