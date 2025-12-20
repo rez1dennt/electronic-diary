@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import authRoutes from './auth';
-import groupRoutes from './group';
+import accountRoutes from './account';
+import loginRoutes from './loginAttempts';
+import telegramRoutes from './telegram';
 // Импортируем другие роутеры по мере создания
 // import groupRoutes from './groupRoutes';
 // import gradeRoutes from './gradeRoutes';
@@ -9,7 +11,9 @@ const router = Router();
 
 // Основные маршруты
 router.use('/auth', authRoutes);
-router.use('/group', groupRoutes);
+router.use('/account', accountRoutes);
+router.use('/attempts', loginRoutes);
+router.use('/telegram', telegramRoutes);
 // router.use('/groups', groupRoutes);
 // router.use('/grades', gradeRoutes);
 
