@@ -72,8 +72,8 @@ export const ThemeProvider = ({ children, theme: propTheme }) => {
 
     const toggleTheme = () => {
         const themes = ["system", "light", "dark"];
-        const currentIndex = themes.indexOf(selectedTheme);
-        const nextIndex = (currentIndex + 1) % themes.length;
+        const currentIndex = indexOf(selectedTheme);
+        const nextIndex = (currentIndex + 1) % length;
         setSelectedTheme(themes[nextIndex]);
     };
 

@@ -100,7 +100,7 @@ const ModalAbsence = ({
 							title="Болеет"
 							additionalText="По справке"
 							size="double"
-							dimmedAdditionalText={true}
+							dimmedAdditionalText="true"
 							// Убираем active={true} - это теперь управляется через CardView
 						/>
 

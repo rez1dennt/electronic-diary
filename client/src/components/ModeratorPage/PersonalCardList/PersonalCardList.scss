@@ -1,4 +1,4 @@
-@import "/client/src/styles/variables";
+@use "../../../styles/variables" as *;
 
 .PersonalCard__nav {
 	display: grid !important;

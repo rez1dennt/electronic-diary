@@ -1,5 +1,5 @@
-@use "/client/src/styles/variables.scss" as *;
-@use "/client/src/styles/mixins.scss" as *;
+@use "../../../styles/variables.scss";
+@use "../../../styles/mixins.scss" as *;
 
 // Базовая iOS-анимация покачивания
 @keyframes iosWiggle {

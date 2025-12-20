@@ -1,11 +1,10 @@
-@import "/client/src/styles/variables";
-@import "/client/src/styles/mixins.scss";
+@use "../../../styles/variables" as *;
+@use "../../../styles/mixins.scss" as *;
 
 // styles
 .text {
-    font-weight: 300;
 
-
+    font-weight: 200;
     &__dimmed {
         color: var(--color-dimmedText) !important;
     }
