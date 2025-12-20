@@ -2,8 +2,8 @@
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.telegramBot = void 0;
 const grammy_1 = require("grammy");
-const API_URL = "https://dolores-subtransparent-unrobustly.ngrok-free.dev/api"; //   https://delpha-nonirrigable-estella.ngrok-free.dev  сашук твой
-const BOT_TOKEN = "8290407637:AAFRhwCx317zESvL4rbedRP_p2etBr9ZVq0";
+const API_URL = process.env.API_URL; //   https://delpha-nonirrigable-estella.ngrok-free.dev  сашук твой
+const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || "";
 exports.telegramBot = new grammy_1.Bot(BOT_TOKEN);
 const userTokens = new Map();
 exports.telegramBot.command("start", async (ctx) => {
