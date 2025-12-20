@@ -4,14 +4,13 @@ import { HomeTimeTable } from "../components/home/HomeTimeTable/HomeTimeTable.js
 import HomeWork from "../components/home/HomeWork/HomeWork.jsx";
 import Notifications from "../components/home/notifications/notifications.jsx";
 import PrioritySection from "../components/home/PrioritySection.jsx";
-import HomeModals from "../components/home/HomeModals.jsx";
 import ModalRegistrationIntoApp from "../components/Modals/ModalRegistration/ModalRegistrationIntoApp.jsx";
 import {Button} from "../components/ui/button/button.jsx";
 import { ContentView } from "../components/ui/ContentView/ContentView.jsx";
 import { Layout } from "../components/ui/layout/layout.jsx";
 import { useModal } from "../components/Modals/hookUseModal/hookUseModal.jsx";
 
-import ModalAutorizationIntoApp from "../components/Modals/ModalAutorization/ModalAutorizationIntoApp.jsx";
+
 import { useState } from "react";
 
 const Home = () => {
@@ -42,9 +41,6 @@ const Home = () => {
 
 				<HomeFooter onOpenAbsence={handleOpenAbsence} />
 			</ContentView>
-
-			<HomeModals activeModal={activeModal} modalProps={modalProps} onClose={closeModal} />
-			<ModalAutorizationIntoApp open={isAuthModalOpen} onClose={() => setIsAuthModalOpen(false)} ></ModalAutorizationIntoApp>
 			<ModalRegistrationIntoApp open={isModalOpen} onClose={() => setIsModalOpen(false)} ></ModalRegistrationIntoApp>
 		</>
 	);

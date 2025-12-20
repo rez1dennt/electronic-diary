@@ -1,4 +1,4 @@
-const API_URL = 'https://delpha-nonirrigable-estella.ngrok-free.dev/api';
+const API_URL = 'https://dolores-subtransparent-unrobustly.ngrok-free.dev/api';
 
 // GET запрос
 export async function apiGet(endpoint) {

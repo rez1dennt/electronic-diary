@@ -1,6 +1,6 @@
-import { Bot, Context } from "grammy";
+import { Bot, Context } from 'grammy';
 
-const API_URL = "https://delpha-nonirrigable-estella.ngrok-free.dev/api"; // https://yourdomain.com/api
+const API_URL = "https://dolores-subtransparent-unrobustly.ngrok-free.dev/api"; //   https://delpha-nonirrigable-estella.ngrok-free.dev  сашук твой
 const BOT_TOKEN = "8290407637:AAFRhwCx317zESvL4rbedRP_p2etBr9ZVq0";
 
 export const telegramBot = new Bot<Context>(BOT_TOKEN);

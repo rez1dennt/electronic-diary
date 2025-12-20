@@ -14,7 +14,7 @@ import RegisterPassword from "./RegisterPassword.jsx";
 import RegisterPasswordConfirm from "./RegisterPasswordConfirm.jsx";
 import RegisterCheckEmail from "./RegisterCheckEmail.jsx";
 
-import { checkEmailAPI } from "../../../api/auth.jsx";
+import { checkEmailAPI } from "../../../api/responces/auth.jsx";
 
 const ModalRegistration = ({ open, onClose }) => {
 	const [formData, setFormData] = useState({

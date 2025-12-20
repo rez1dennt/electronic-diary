@@ -41,7 +41,7 @@ app.use((error: Error, req: Request, res: Response, next: Function) => {
 
 import { telegramBot } from "./bots/telegram/bot";
 
-const WEBHOOK_URL = "https://delpha-nonirrigable-estella.ngrok-free.dev";
+const WEBHOOK_URL = "https://dolores-subtransparent-unrobustly.ngrok-free.dev";
 if (!WEBHOOK_URL) {
     throw new Error("WEBHOOK_URL is not set");
 }
