@@ -3,12 +3,13 @@ import { Layout } from "../../ui/layout/layout.jsx";
 import { Button } from "../../ui/button/button.jsx";
 import { Text } from "../../ui/text/text.jsx";
 import { CheckerRequirements, Requirement } from "../../ui/CheckerReuirements/CheckerRequirements.jsx";
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 
 const Username = ({ navigateTo, name, onNameChange }) => {
     const [hasStartedTyping, setHasStartedTyping] = useState(false);
 
     const handleChange = (e) => {
+        const value = e.target.value.replace(/[а-яА-ЯёЁ]/g, ""); // Блокировка русских букв
         onNameChange(value);
         
         if (!hasStartedTyping && value.length > 0) {

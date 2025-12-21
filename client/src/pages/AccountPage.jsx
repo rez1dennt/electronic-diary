@@ -75,7 +75,7 @@ const AccountPage = () => {
 
 			<AddingGroup open={addGroup} onClose={() => setAddGroup(false)}/>
 
-			<ModalCreatingAccount open={false}></ModalCreatingAccount>
+			<ModalCreatingAccount open={true}></ModalCreatingAccount>
 		</>
 	);
 };

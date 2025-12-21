@@ -24,9 +24,6 @@ const Password = ({ navigateTo, password, onPasswordChange }) => {
     }, [password]);
 
     // Что показывать:
-    // 1. Если пароль пустой → показываем текст
-    // 2. Если пароль не пустой И валидный → показываем текст  
-    // 3. Если пароль не пустой И НЕ валидный → показываем требования
     const shouldShowText = password === '' || isValid;
 
     return (

@@ -48,11 +48,14 @@ const ConfirmPassword = ({ navigateTo, password, onPasswordChange, originalPassw
             
             <Button
                 onClick={() => {
-                    if (isValid) navigateTo("email");
+                    if (isValid) {
+                        // Здесь будет финальный шаг регистрации
+                        console.log("Регистрация завершена!");
+                    }
                 }}
                 disabled={!isValid}
             >
-                Продолжить
+                Завершить регистрацию
             </Button>
         </Layout>
     );

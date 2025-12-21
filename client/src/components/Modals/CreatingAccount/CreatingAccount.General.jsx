@@ -42,7 +42,11 @@ const ModalCreatingAccount = ({ open }) => {
                 originalPassword={registrationData.password}
             />
         ),
-    }), [registrationData.username, registrationData.password]);
+    }), [
+        registrationData.username, 
+        registrationData.password, 
+        registrationData.confirmPassword
+    ]);
 
     return (
         <Modal
