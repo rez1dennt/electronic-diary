@@ -1,4 +1,4 @@
-import { AuthSessionController } from "../controllers/new/authController";
+import { AuthSessionController } from "../controllers/authController";
 import { Router } from 'express';
 
 const router = Router();

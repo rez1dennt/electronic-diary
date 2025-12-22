@@ -4,78 +4,133 @@ import {ContentView} from "../components/ui/ContentView/ContentView.jsx";
 import {Text} from "../components/ui/text/text.jsx";
 import {Layout} from "../components/ui/layout/layout.jsx";
 import { PlusIcon } from "../components/ui/icons/icons.jsx"; // не забудь импорт
+import { AccountServiceInstance } from "../api/services/accountService.jsx";
 import { useNavigate } from "react-router-dom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import AddingGroup from "../components/Modals/AddingGroup/AddingGroup.jsx";
 import ModalCreatingAccount from "../components/Modals/CreatingAccount/CreatingAccount.General.jsx";
+import { useAuth } from "../hook/useAuth.jsx";
+import { GroupServiceInstance } from "../api/services/groupService.jsx";
+import { DatabaseManager } from "../components/Plugins/Storage/DatabaseManager.jsx";
+import GetPassword from "../components/Modals/GetPassword/GetPassword.General.jsx";
 
 const AccountPage = () => {
-
+	const { token } = useAuth();
 	const [addGroup, setAddGroup] = useState(false);
+	const [showRegistration, setShowRegistration] = useState(false);
+
+	const [openGetPassword, setOpenGetPassword] = useState(false);
+
+	const [groups, setGroups] = useState([]); 
+
+
+	useEffect(() => {
+		const handleRegistration = async () => {
+			if (!token) return;
+
+			try {
+				const res = await AccountServiceInstance.getDataBySession(token);
+
+				if (!res?.success) return;
+
+				if (res.is_compilted === 0) {
+					setShowRegistration(true);
+				}
+				else {
+
+					setShowRegistration(false);
+
+					const key = await DatabaseManager.get("keys", "account_key")
+
+					if (!key) {
+						setOpenGetPassword(true)
+					}
+
+					const groupsRes = await GroupServiceInstance.getAllGroups();
+
+					if (groupsRes?.success && Array.isArray(groupsRes.groups)) {
+						setGroups(groupsRes.groups);
+					}
+				}
+			} catch (error) {
+				console.error("Ошибка при получении данных:", error);
+			}
+		};
+
+		handleRegistration();
+	}, [token]);
+
 
 	const navigate = useNavigate();
-	const handleTestGroup = () => navigate("/group/:groupId/");
-
 
 	return (
 		<>
-			<ContentView orientation="vertical" isPage={true}>
-				<Layout orientation="vertical" gap="10px">
-					<Text>2 группы</Text>
-					<Text>Мои группы</Text>
-					<CardView  >
-						<CardStandart
-							title="TJ-60"
-							additionalText="21 октября 2025"
-							onClick={handleTestGroup}
-						/>
-						<CardStandart
-							title={
-								<Layout orientation="horizontal" align="center" gap="5px">
-									<PlusIcon />
-									<Text variant="title">Добавить</Text>
-								</Layout>
-							}
-							additionalText="Новая группа"
-							onClick={() => setAddGroup(true)}
-						/>
-					</CardView>
-					
-					<Text variant= "header">Обо мне</Text>
-					
-					<CardView>
-						<CardStandart
-						title="login"
-						additionalText="password"
-						/>
-					</CardView>
-					
-					
-					<Text variant= "header">Привязанные входы</Text>
-					<CardView>
-						<CardStandart
-						title= "Telegram"
-						additionalText= "@username"
-						/>
-						<CardStandart
-							title= "VK ID"
+			{!showRegistration && (<>
+				<ContentView orientation="vertical" isPage={true}>
+					<Layout orientation="vertical" gap="10px">
+						<Text>2 группы</Text>
+						<Text>Мои группы</Text>
+						<CardView  >
+							{groups.map(group => (
+								<CardStandart
+									title={group.slice(8)}
+									// additionalText={new Date(group.created_at).toLocaleDateString()}
+									onClick={() => navigate(`/group/${group}`)}
+								/>
+							))}
+
+							<CardStandart
+								title={
+									<Layout orientation="horizontal" align="center" gap="5px">
+										<PlusIcon />
+										<Text variant="title">Добавить</Text>
+									</Layout>
+								}
+								additionalText="Новая группа"
+								onClick={() => setAddGroup(true)}
+							/>
+						</CardView>
+						
+						<Text variant= "header">Обо мне</Text>
+						
+						<CardView>
+							<CardStandart
+							title="login"
+							additionalText="password"
+							/>
+						</CardView>
+						
+						
+						<Text variant= "header">Привязанные входы</Text>
+						<CardView>
+							<CardStandart
+							title= "Telegram"
 							additionalText= "@username"
-						/>
-						<CardStandart
-							title= "Max"
-							additionalText= "@username"
-						/>
-						<CardStandart
-							title= "УлГТУ"
-							additionalText= "@username"
-						/>
-					</CardView>
-				</Layout>
-			</ContentView>
+							/>
+							<CardStandart
+								title= "VK ID"
+								additionalText= "@username"
+							/>
+							<CardStandart
+								title= "Max"
+								additionalText= "@username"
+							/>
+							<CardStandart
+								title= "УлГТУ"
+								additionalText= "@username"
+							/>
+						</CardView>
+					</Layout>
+				</ContentView>
+			
 
 			<AddingGroup open={addGroup} onClose={() => setAddGroup(false)}/>
+				</>
+			)}
 
-			<ModalCreatingAccount open={false}></ModalCreatingAccount>
+			<ModalCreatingAccount open={showRegistration}></ModalCreatingAccount>
+
+			<GetPassword open={openGetPassword} onClose={() => setOpenGetPassword(false)}></GetPassword>
 		</>
 	);
 };

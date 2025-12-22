@@ -1,4 +1,3 @@
-
 import { Input } from "../../ui/Input/Input.jsx";
 import { Layout } from "../../ui/layout/layout";
 import { Button } from "../../ui/button/button";
@@ -13,7 +12,7 @@ const Start = ({ navigateTo }) => {
                     {"Осталось\nчуть-чуть..."}
                 </Text>
             
-                <Text marginBottom  = "30px" color="var(--color-gray)" variant="title">
+                <Text marginBottom="30px" color="var(--color-gray)" variant="title">
                     Пожалуйста, заполните важные данные для последующего использования
                 </Text>
             </Layout>

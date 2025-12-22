@@ -1,6 +1,11 @@
 import { Bot, Context } from 'grammy';
+import dotenv from 'dotenv';
+import path from 'path';
 
-const API_URL = process.env.API_URL; //   https://delpha-nonirrigable-estella.ngrok-free.dev  сашук твой
+// Укажите путь к .env относительно файла bot.ts
+dotenv.config({ path: path.resolve(__dirname, '../../../.env') });
+
+const API_URL = process.env.API_URL;
 const BOT_TOKEN = process.env.TELEGRAM_BOT_TOKEN || "";
 
 export const telegramBot = new Bot<Context>(BOT_TOKEN);

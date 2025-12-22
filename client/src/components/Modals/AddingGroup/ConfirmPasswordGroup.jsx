@@ -27,7 +27,7 @@ export const ConfirmPasswordGroup = ({ navigateTo, password, onConfirm,  }) => {
 				onConfirm();
 			} else {
 
-				navigateTo('groupSize');
+				navigateTo('CreateSubgroups');
 			}
 		} else {
 			setError("Пароли не совпадают");

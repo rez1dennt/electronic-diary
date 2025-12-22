@@ -1,4 +1,4 @@
-import { AuthSessionServiceInstance, LoginAttemptServiceInstance, AccountServiceInstance } from "../../services";
+import { AuthSessionServiceInstance, LoginAttemptServiceInstance, AccountServiceInstance } from "../services";
 import { Request, Response } from 'express';
 
 
@@ -16,7 +16,7 @@ export class AuthSessionController {
                     success: true,
                     data: {
                         token: session.token,
-                        user: session.account_id // в uid преобразовать
+                        // user: AccountServiceInstance.findByID(session.account_id)?.account_uid // в uid преобразовать
                     }
                 })
                 
@@ -128,7 +128,6 @@ export class AuthSessionController {
                 refresh_token: session.refresh_token,
                 account: {
                     uid: account.account_uid,
-                    username: account.username,
                     id: account.id,
                     is_new: isNewAccount
                 },

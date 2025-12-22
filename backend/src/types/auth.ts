@@ -9,7 +9,6 @@ export type OAuthPlatform = 'telegram' | 'vk' | 'google';
 export interface Account {
 	id: number;
 	account_uid: string;
-	username: string;
 	encrypted_account_key: string;
 	encrypted_validation: string;
 	salt: string;

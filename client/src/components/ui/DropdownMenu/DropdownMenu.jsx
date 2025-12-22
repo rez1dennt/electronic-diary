@@ -138,7 +138,7 @@ const DropdownMenu = ({
                 {selectedValue ? (
                     <Text variant={textVariant} dimmed={textDimmed}>{selectedValue.label}</Text>
                 ) : (
-                    children
+                    <Text variant={textVariant} dimmed={textDimmed}>{children}</Text>
                 )}
                 <ChevronDownIcon className={`dropdownMenu__chevron`} size="small"></ChevronDownIcon>
             </Layout>

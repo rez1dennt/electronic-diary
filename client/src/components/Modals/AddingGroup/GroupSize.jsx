@@ -1,90 +1,96 @@
-import { useState, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { Button } from "../../ui/button/button.jsx";
 import { Input } from "../../ui/Input/Input.jsx";
 import { Layout } from "../../ui/layout/layout.jsx";
 import { Text } from "../../ui/text/text.jsx";
+import { CheckerRequirements, Requirement } from "../../ui/CheckerReuirements/CheckerRequirements.jsx";
+import { GroupServiceInstance } from "../../../api/services/groupService.jsx";
 
-export const GroupSize = ({ navigateTo, groupSize, onGroupSizeChange }) => {
-	const [error, setError] = useState("");
-	const [touched, setTouched] = useState(false);
-	
-	useEffect(() => {
-		if (touched && groupSize) {
-			const size = parseInt(groupSize);
-			if (isNaN(size) || size <= 0) {
-				setError("Введите корректное число больше 0");
-			} else if (size > 100) {
-				setError("Слишком большое число. Максимум 40 студентов");
-			} else {
-				setError("");
+export const GroupSize = ({ navigateTo, password, groupSize, onGroupSizeChange }) => {
+	const [hasStartedTyping, setHasStartedTyping] = useState(false);
+
+	const handleChange = (e) => {
+		const value = e.target.value.replace(/\D/g, "");
+		onGroupSizeChange(parseInt(value));
+
+		if (!hasStartedTyping && value.length > 0) {
+			setHasStartedTyping(true);
+		}
+	};
+
+	const size = Number(groupSize);
+
+	// Требования
+	const requirements = {
+		isNumber: groupSize !== "" && !isNaN(size),
+		min: size >= 1,
+		max: size <= 100,
+	};
+
+	const isValid = useMemo(() => {
+		return Object.values(requirements).every(Boolean);
+	}, [groupSize]);
+
+	const shouldShowHint = groupSize === "" || isValid;
+
+	const handleSubmit = async () => {
+		if (isValid) {
+			const res = await GroupServiceInstance.createGroup({
+				password,
+				groupSize,
+			});
+
+			if (res.success) {
+				const students = await GroupServiceInstance.getStudentsUid(res.group.uid);
+				if (students.success) {
+					navigateTo("CreateSubgroups");
+				}	
 			}
 		}
-	}, [groupSize, touched]);
-	
-	const handleInputChange = (value) => {
-		// Оставляем только цифры
-		const numbersOnly = value.replace(/\D/g, '');
-		setTouched(true);
-		
-		if (onGroupSizeChange) {
-			onGroupSizeChange(numbersOnly);
-		}
 	};
-	
-	const handleSubmit = () => {
-		const size = parseInt(groupSize);
-		if (!groupSize || isNaN(size) || size <= 0 || size > 100 || size < 5) {
-			setError("Введите корректное число от 5 до 100");
-			return;
-		}
-		navigateTo('CreateSubgroups'); // или 'nextStep'
-	};
-	
-	const handleKeyPress = (e) => {
-		if (e.key === 'Enter' && !error && groupSize) {
-			handleSubmit();
-		}
-	};
-	
+
 	return (
 		<Layout orientation="vertical" gap="30px">
 			<Layout orientation="vertical" gap="15px">
-				{/* Заголовок */}
-				
-				
-				{/* Поле для ввода количества */}
 				<Layout orientation="vertical" gap="10px">
 					<Input
 						variant="display"
 						placeholder="Сколько студентов в группе?"
 						value={groupSize || ""}
-						onChange={(e) => handleInputChange(e.target.value)}
-						onKeyPress={handleKeyPress}
+						onChange={handleChange}
 						type="text"
 						inputMode="numeric"
 						autoFocus
 					/>
-					
-					{/* Отображение ошибок */}
-					{error && (
-						<Text variant="caption" color="error" style={{ textAlign: "center" }}>
-							{error}
-						</Text>
-					)}
-					
-				
-						<Text variant="title" dimmed={true} style={{ textAlign: "center" }}>
-							Только число
-						</Text>
-					
+
+					<Layout orientation="vertical" gap="5px">
+						{shouldShowHint ? (
+							<Text variant="title" dimmed style={{ textAlign: "center" }}>
+								Только число
+							</Text>
+						) : (
+							<CheckerRequirements>
+								<Requirement onCheck={() => requirements.isNumber}>
+									Введите число
+								</Requirement>
+
+								<Requirement onCheck={() => requirements.min}>
+									Минимум 1 студент
+								</Requirement>
+
+								<Requirement onCheck={() => requirements.max}>
+									Максимум 100 студентов
+								</Requirement>
+							</CheckerRequirements>
+						)}
+					</Layout>
 				</Layout>
 			</Layout>
-			
-			{/* Кнопка Продолжить */}
+
 			<Button
 				onClick={handleSubmit}
-				disabled={!groupSize || !!error}
-				variant="primary"
+				disabled={!isValid}
+				variant={isValid ? "primary" : "disabled"}
 			>
 				Продолжить
 			</Button>

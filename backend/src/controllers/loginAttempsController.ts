@@ -1,4 +1,4 @@
-import { LoginAttemptServiceInstance } from "../../services";
+import { LoginAttemptServiceInstance } from "../services";
 import { Request, Response } from 'express';
 
 export class LoginAttemptController {
@@ -17,7 +17,7 @@ export class LoginAttemptController {
             console.log(result, token)
             if (result) {
                 if (result.confirmed) {
-                    return res.json({confirmed: true, token: result.token})
+                    return res.json({confirmed: true, token: result.token })
                 } else {
                     return res.json({confirmed: false})
                 }
