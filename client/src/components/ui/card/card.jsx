@@ -9,6 +9,7 @@ import UIComponent from "../UIComponent/UIComponent";
 // Базовый компонент карточки
 export const CardBase = ({
     title,
+    textVariant = "title",
     children,
     theme,
     variant = "fill",
@@ -58,7 +59,7 @@ export const CardBase = ({
             {...props}
         >
             {typeof title === "string" ? (
-                <Text variant="title" className="card__title">
+                <Text variant={`${textVariant}`} className="card__title">
                     {title}
                 </Text>
             ) : (

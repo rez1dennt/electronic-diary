@@ -13,7 +13,7 @@ const YourGroup = ({ navigateTo, group, onGroupChange }) => {
                     value={group}
                     onChange={(e) => onGroupChange(e.target.value)}
                 />
-                <Text variant="header" dimmed={true}>Укажите полное название</Text>
+                <Text variant="header" dimmed={true}>Можно указать любое название</Text>
             </Layout>
 
             <Button onClick={() => {navigateTo('setGroupPassword')}} disabled={!group?.trim()}>

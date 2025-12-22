@@ -1,141 +1,125 @@
-import { useState, useCallback } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "../../ui/button/button.jsx";
 import { Input } from "../../ui/Input/Input.jsx";
 import { Layout } from "../../ui/layout/layout.jsx";
 import { Text } from "../../ui/text/text.jsx";
-import { PlusIcon } from "../../ui/icons/icons.jsx";
 import DropdownMenu from "../../ui/DropdownMenu/DropdownMenu.jsx";
+import { PanelView } from "../../ui/PanelView/PanelView.jsx";
+import { PlusIcon } from "../../ui/icons/icons.jsx";
+
+const generateUid = () => Math.random().toString(36).substring(2, 10);
 
 const EnterLastNames = ({
-	                        navigateTo,
-	                        subgroups = [],
-	                        onLastNamesChange
-                        }) => {
-	const [names, setNames] = useState([{ name: "", subgroup: 0 }]);
-	
-	const addNameField = useCallback(() => {
-		setNames([...names, { name: "", subgroup: 0 }]);
-	}, [names]);
-	
-	const updateName = useCallback((index, value) => {
-		const newNames = [...names];
-		newNames[index].name = value;
-		setNames(newNames);
-		
-		// Сохраняем ВСЕ данные, включая subgroup
-		if (onLastNamesChange) {
-			// Фильтруем только заполненные имена, но сохраняем subgroup
-			const filtered = newNames.filter(item => item.name.trim() !== "");
-			onLastNamesChange(filtered);
-		}
-	}, [names, onLastNamesChange]);
-	
-	const updateSubgroup = useCallback((index, subgroupIndex) => {
-		const newNames = [...names];
-		newNames[index].subgroup = subgroupIndex;
-		setNames(newNames);
-		
-		// Сохраняем ВСЕ данные при изменении subgroup
-		if (onLastNamesChange) {
-			const filtered = newNames.filter(item => item.name.trim() !== "");
-			onLastNamesChange(filtered);
-		}
-	}, [names, onLastNamesChange]);
-	
+	navigateTo,
+	groupSize = 1,
+	subgroups = [],
+	lastNames = [],
+	onLastNamesChange,
+	onGroupSize
+}) => {
+	const [names, setNames] = useState(() =>
+		Array.from({ length: groupSize }, (_, i) => {
+			const existing = lastNames[i];
+			return existing
+				? { ...existing }
+				: { name: "", subgroup: 0, uid: generateUid(), index: i };
+		})
+	);
 
-	
-	const getGroupItems = useCallback(() => {
-		if (subgroups.length > 0) {
-			return subgroups.map((subgroup, index) => ({
-				label: `${index + 1} п/г`,
-				value: index,
-				onClick: () => {}
-			}));
+	// Синхронизация с внешними lastNames и groupSize
+	useEffect(() => {
+		const needed = groupSize - names.length;
+		if (needed > 0) {
+			const newNames = [...names];
+			for (let i = 0; i < needed; i++) {
+				newNames.push({ name: "", subgroup: 0, uid: generateUid(), index: names.length + i });
+			}
+			setNames(newNames);
+			onLastNamesChange?.(newNames);
 		}
-		
-		return [
-			{ label: "1 п/г", value: 0, onClick: () => {} },
-			{ label: "2 п/г", value: 1, onClick: () => {} }
-		];
-	}, [subgroups]);
-	
-	const handleContinue = useCallback(() => {
-		
-		
-		// Сохраняем данные перед переходом
-		const filtered = names.filter(item => item.name.trim() !== "");
-		if (onLastNamesChange) {
-			onLastNamesChange(filtered);
-		}
-		
-		navigateTo('saveFile');
-	}, [names, navigateTo, onLastNamesChange]);
-	
-	const groupItems = getGroupItems();
-	
-	
+	}, [groupSize, lastNames]);
+
+	const handleNameChange = (index, value) => {
+		const updated = [...names];
+		updated[index] = { ...updated[index], name: value };
+		setNames(updated);
+		onLastNamesChange?.(updated);
+	};
+
+	const handleSubgroupChange = (index, subgroup) => {
+		const updated = [...names];
+		updated[index] = { ...updated[index], subgroup };
+		setNames(updated);
+		onLastNamesChange?.(updated);
+	};
+
+	const handleAddStudent = () => {
+		const newStudent = {
+			name: "",
+			subgroup: 0,
+			uid: generateUid(),
+			index: names.length
+		};
+		const updated = [...names, newStudent];
+		setNames(updated);
+		onLastNamesChange?.(updated);
+		onGroupSize?.(updated.length); // обновляем groupSize у родителя
+	};
+
+	const allFilled = names.every(item => item.name.trim() !== "");
+
+	const handleContinue = () => {
+		if (allFilled) navigateTo("whoOwner");
+	};
+
 	return (
 		<Layout orientation="vertical" gap="30px">
 			<Layout orientation="vertical" gap="10px">
 				<Text variant="h1">Укажите фамилии</Text>
-				<Text variant="header" dimmed={true}>
-					Эти данные не будут хранится у нас <br/> Передавайте их только администраторам группы
+				<Text variant="header" dimmed>
+					Эти данные не будут храниться у нас. Передавайте их только администраторам группы.
 				</Text>
 			</Layout>
-			
+
 			<Layout orientation="vertical" gap="20px">
 				{names.map((item, index) => (
-					<Layout
-						key={index}
-						orientation="horizontal"
-						gap="10px"
-						style={{ alignItems: "center" }}
-					>
-						<Text variant="header" style={{ minWidth: "30px" }}>
-							{index + 1}.
-						</Text>
-						
+					<PanelView key={item.uid} orientation="horizontal" gap="10px">
+						<Text dimmed variant="header">{index + 1}</Text>
+
 						<Input
-							variant="display"
-							placeholder="Фамилия Имя"
+							variant="header"
+							placeholder={`Фамилия Имя`}
 							value={item.name}
-							onChange={(e) => updateName(index, e.target.value)}
-							style={{ flex: 1 }}
+							onChange={(e) => handleNameChange(index, e.target.value)}
 						/>
-						
-						<div style={{ minWidth: "100px" }}>
-							<DropdownMenu
-								items={groupItems}
-								initialValue={item.subgroup}
-								onChange={(value) => updateSubgroup(index, value)}
-								variant="border"
-								size="small"
-							/>
-						</div>
-						
-						
-					</Layout>
+
+						<DropdownMenu
+							items={subgroups.map((sg, i) => ({
+								label: sg || `${i + 1} п/г`,
+								value: i
+							}))}
+							textVariant="header"
+							value={item.subgroup}
+							onValueChange={(value) => handleSubgroupChange(index, value)}
+						>
+							{subgroups[item.subgroup] || "Выберите подгруппу"}
+						</DropdownMenu>
+					</PanelView>
 				))}
-				
+
 				<Button
-					onClick={addNameField}
-					variant="glass"
-					
-					icon={<PlusIcon />}
+					variant="transparent"
+					gap="5px"
+					icon={<PlusIcon size="small" />}
+					onClick={handleAddStudent}
 				>
 					Добавить студента
 				</Button>
 			</Layout>
-			
-			<Layout orientation="horizontal">
-				<Button
-					onClick={handleContinue}
-					variant="primary"
-					style={{ flex: 1 }}
-				>
-					Продолжить
-				</Button>
-			</Layout>
+
+			<Button onClick={handleContinue} variant="primary" disabled={!allFilled}>
+				Продолжить
+			</Button>
 		</Layout>
 	);
 };

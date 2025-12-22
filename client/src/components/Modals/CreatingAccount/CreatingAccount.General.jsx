@@ -21,32 +21,37 @@ const ModalCreatingAccount = ({ open }) => {
         setRegistrationData(prev => ({ ...prev, [field]: value }));
     };
 
-    const memoizedPages = useMemo(() => ({
-        main: <Start />,
-        username: (
-            <Username 
-                name={registrationData.username} 
-                onNameChange={value => updateRegistrationData("username", value)} 
-            />
-        ),
-        password: (
-            <Password 
-                password={registrationData.password} 
-                onPasswordChange={value => updateRegistrationData("password", value)} 
-            />
-        ),
-        confirmPassword: (
-            <ConfirmPassword 
-                password={registrationData.confirmPassword} 
-                onPasswordChange={value => updateRegistrationData("confirmPassword", value)} 
-                originalPassword={registrationData.password}
-            />
-        ),
-    }), [
-        registrationData.username, 
-        registrationData.password, 
-        registrationData.confirmPassword
-    ]);
+    // ИСПРАВЛЕНИЕ: Выносим рендер-функции за пределы мемоизации, 
+    // чтобы они всегда вызывались в одинаковом порядке
+    const renderStart = (navigateTo) => (
+        <Start navigateTo={navigateTo} />
+    );
+
+    const renderUsername = (navigateTo) => (
+        <Username 
+            navigateTo={navigateTo}
+            name={registrationData.username} 
+            onNameChange={value => updateRegistrationData("username", value)} 
+        />
+    );
+
+    const renderPassword = (navigateTo) => (
+        <Password 
+            navigateTo={navigateTo}
+            password={registrationData.password} 
+            onPasswordChange={value => updateRegistrationData("password", value)} 
+        />
+    );
+
+    const renderConfirmPassword = (navigateTo) => (
+        <ConfirmPassword 
+            navigateTo={navigateTo}
+            username={registrationData.username} 
+            password={registrationData.confirmPassword} 
+            onPasswordChange={value => updateRegistrationData("confirmPassword", value)} 
+            originalPassword={registrationData.password}
+        />
+    );
 
     return (
         <Modal
@@ -76,25 +81,19 @@ const ModalCreatingAccount = ({ open }) => {
                     </ContentView>
                 );
 
-                const views = useMemo(() => ({
-                    main: renderWithNavigation(
-                        React.cloneElement(memoizedPages.main, { navigateTo })
-                    ),
-                    username: renderWithNavigation(
-                        React.cloneElement(memoizedPages.username, { navigateTo }), 
-                        true
-                    ),
-                    password: renderWithNavigation(
-                        React.cloneElement(memoizedPages.password, { navigateTo }), 
-                        true
-                    ),
-                    confirmPassword: renderWithNavigation(
-                        React.cloneElement(memoizedPages.confirmPassword, { navigateTo }), 
-                        true
-                    )
-                }), [memoizedPages, navigateTo]);
-
-                return views[currentView] || null;
+                // ОЧЕНЬ ВАЖНО: Всегда рендерим одинаковое количество компонентов
+                switch(currentView) {
+                    case "main":
+                        return renderWithNavigation(renderStart(navigateTo), false);
+                    case "username":
+                        return renderWithNavigation(renderUsername(navigateTo), true);
+                    case "password":
+                        return renderWithNavigation(renderPassword(navigateTo), true);
+                    case "confirmPassword":
+                        return renderWithNavigation(renderConfirmPassword(navigateTo), true);
+                    default:
+                        return renderWithNavigation(renderStart(navigateTo), false);
+                }
             }}
         </Modal>
     );

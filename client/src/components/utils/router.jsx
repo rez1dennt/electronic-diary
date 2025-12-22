@@ -24,59 +24,72 @@ const Router = memo(() => {
         <Suspense fallback={<div>Загрузка...</div>}>
             <Routes>
                 {/* Public */}
-                <Route path="/" element={<div>main</div>} />
-                <Route path="/login" element={<LoginPage />} />
+                <Route path="/" element={<div>
+                    main
+                    </div>} />
+                <Route path="/login" element={
+                    <LoginPage> 
+        
+                    </LoginPage>
+                } />
 
                 {/* Account (protected) */}
                 <Route path="/account" element={
-                    <ProtectedRoute>
+                    <ProtectedRoute requireAuth={true}>
+
                         <AccountPage />
                     </ProtectedRoute>
                 } />
 
                 <Route path="/settings" element={
-                    <ProtectedRoute>
+                    <ProtectedRoute requireAuth={true}>
+
                         <SettingsPage />
                     </ProtectedRoute>
                 } />
 
                 {/* Group public (protected) */}
                 <Route path="/group/:groupId/" element={
-                    <ProtectedRoute>
+                    <ProtectedRoute requireAuth={true}>
+
                         <Home />
                     </ProtectedRoute>
                 } />
 
                 <Route path="/group/:groupId/timetable" element={
-                    <ProtectedRoute>
+                    <ProtectedRoute requireAuth={true}>
+
                         <TimeTable />
                     </ProtectedRoute>
                 } />
 
                 {/* Group moderator (protected) */}
                 <Route path="/group/:groupId/students" element={
-                    <ProtectedRoute>
+                    <ProtectedRoute requireAuth={true}>
+       
                         <StudentsPage />
                     </ProtectedRoute>
                 } />
 
                 <Route path="/group/:groupId/journal" element={
-                    <ProtectedRoute>
+                    <ProtectedRoute requireAuth={true}>
+
                         <ModeratorPage />
                     </ProtectedRoute>
                 } />
 
                 <Route path="/group/:groupId/grades" element={
-                    <ProtectedRoute>
+                    <ProtectedRoute requireAuth={true}>
+
                         <GradesPage />
                     </ProtectedRoute>
                 } />
-	            
-	            <Route path="/group/:groupId/MyGroup" element={
-		            <ProtectedRoute>
-			            <GroupPage/>
-		            </ProtectedRoute>
-	            } />
+
+                <Route path="/group/:groupId/MyGroup" element={
+                    <ProtectedRoute requireAuth={true}>
+                        <GroupPage />
+                    </ProtectedRoute>
+                } />
 
                 {/* 404 */}
                 <Route path="*" element={<div> 404 </div>} />

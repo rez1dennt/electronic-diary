@@ -16,7 +16,6 @@ class AuthService {
                     success: true,
                     needsCode: false,
                     token: response.data.token,
-                    uset: response.data.user
                 };
             }
             else {

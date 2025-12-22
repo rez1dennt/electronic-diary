@@ -2,9 +2,15 @@ import { Input } from "../../ui/Input/Input.jsx";
 import { Layout } from "../../ui/layout/layout.jsx";
 import { Button } from "../../ui/button/button.jsx";
 import { Text } from "../../ui/text/text.jsx";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
+import { AccountServiceInstance } from "../../../api/services/accountService.jsx"; 
+import { useAuth } from "../../../hook/useAuth.jsx";
+import { DatabaseManager } from "../../Plugins/Storage/DatabaseManager.jsx";
+import { decryptKeyWithPassword } from "../../../api/services/cryptoService.jsx"
 
-const ConfirmPassword = ({ navigateTo, password, onPasswordChange, originalPassword }) => {
+const ConfirmPassword = ({ navigateTo, username, password, onPasswordChange, originalPassword }) => {
+    const {token} = useAuth();
+    
     const handleChange = (e) => {
         const value = e.target.value;
         onPasswordChange(value);
@@ -15,6 +21,40 @@ const ConfirmPassword = ({ navigateTo, password, onPasswordChange, originalPassw
         return password === originalPassword && password.length > 0;
     }, [password, originalPassword]);
 
+    const handleRegistration = async () => {
+        if (!isValid) return;
+        
+        try {
+            const result = await AccountServiceInstance.createAccount(token, username, password);
+            
+            if (result.success) {
+                console.log("✅ Регистрация завершена!");
+                // Можно вызвать callback для родительского компонента
+                // Например: onRegistrationComplete?.();
+                const keyHex = await decryptKeyWithPassword(
+                    result.key,
+                    password,
+                    result.salt,
+                    result.iv
+                );
+
+                console.log(keyHex);
+                await DatabaseManager.set("keys", "account_key", keyHex)
+
+                
+                // Переход на другую страницу через 2 секунды
+                // setTimeout(() => {
+                //     //
+                // }, 2000);
+            } else {
+                setError(result.error || "Ошибка регистрации");
+            }
+        } catch (err) {
+            console.error("❌ Ошибка при регистрации:", err);
+        } finally {
+        }
+    };
+    
     return (
         <Layout orientation="vertical" gap="30px">
             <Layout orientation="vertical" gap="10px">
@@ -49,7 +89,7 @@ const ConfirmPassword = ({ navigateTo, password, onPasswordChange, originalPassw
             <Button
                 onClick={() => {
                     if (isValid) {
-                        // Здесь будет финальный шаг регистрации
+                        handleRegistration()
                         console.log("Регистрация завершена!");
                     }
                 }}
