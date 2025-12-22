@@ -32,13 +32,16 @@ try {
 	console.log('✅ Database connection established');
 	
 	// Читаем схему
-	const schema = fs.readFileSync(SCHEMA_PATH, 'utf8');
-	
-	// Выполняем SQL команды
-	console.log('📝 Executing schema...');
-	db.exec(schema);
-	
-	console.log('✅ Schema executed successfully');
+	// Читаем схему
+    let schema = fs.readFileSync(SCHEMA_PATH, 'utf8');
+
+    // BOOLEAN → INTEGER (везде)
+    schema = schema.replace(/\bBOOLEAN\b/gi, 'INTEGER');
+
+    // Выполняем SQL команды
+    console.log('📝 Executing schema...');
+    db.exec(schema);
+
 	
 	// Проверяем созданные таблицы
 	const tables = db.prepare(`

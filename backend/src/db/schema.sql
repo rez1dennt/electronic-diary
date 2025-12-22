@@ -6,9 +6,9 @@
 CREATE TABLE IF NOT EXISTS accounts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     account_uid TEXT UNIQUE NOT NULL,
-    username TEXT UNIQUE NOT NULL,
     encrypted_account_key TEXT NOT NULL,
     encrypted_validation TEXT NOT NULL,
+    encrypted_iv TEXT NOT NULL,
     salt TEXT NOT NULL,
     is_active BOOLEAN DEFAULT 1,
     is_completed BOOLEAN DEFAULT 0,
@@ -154,25 +154,29 @@ CREATE TABLE IF NOT EXISTS colleges (
 CREATE TABLE IF NOT EXISTS groups (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     group_uid TEXT UNIQUE NOT NULL,
-    group_name TEXT NOT NULL,
+    group_name TEXT,
     group_type TEXT,
     college_id INTEGER,
-    encrypted_group_key TEXT NOT NULL,
+
+    encrypted_group_key TEXT NOT NULL,                  -- by owner_account_id
+    encrypted_group_iv TEXT NOT NULL,                  -- by owner_account_id
+    group_data_iv TEXT NOT NULL,                        -- global iv for group_key
+    
     schedule_read_token TEXT UNIQUE,
     schedule_write_token TEXT UNIQUE,
-    owner_account_id INTEGER NOT NULL,
+
+    owner_student_uid TEXT,
     description TEXT,
     academic_year INTEGER,
     semester INTEGER,
     is_active BOOLEAN DEFAULT 1,
     is_archived BOOLEAN DEFAULT 0,
-    max_students INTEGER DEFAULT 50,
+    max_students INTEGER DEFAULT 1,
     settings TEXT,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     archived_at DATETIME,
-    FOREIGN KEY (college_id) REFERENCES colleges(id) ON DELETE SET NULL,
-    FOREIGN KEY (owner_account_id) REFERENCES accounts(id) ON DELETE CASCADE
+    FOREIGN KEY (college_id) REFERENCES colleges(id) ON DELETE SET NULL
 );
 
 -- 10. СВЯЗЬ ГРУППА-АККАУНТ
@@ -180,30 +184,38 @@ CREATE TABLE IF NOT EXISTS group_accounts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     account_id INTEGER NOT NULL,
     group_id INTEGER NOT NULL,
-    role TEXT DEFAULT 'student',
     joined_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-    invited_by INTEGER,
     invitation_token TEXT UNIQUE,
     invitation_expires_at DATETIME,
     UNIQUE(account_id, group_id),
     FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE,
-    FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE CASCADE,
-    FOREIGN KEY (invited_by) REFERENCES accounts(id) ON DELETE SET NULL
+    FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE CASCADE
 );
 
 -- 11. СТУДЕНТЫ В ГРУППАХ
 CREATE TABLE IF NOT EXISTS group_students (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     group_id INTEGER NOT NULL,
-    account_id INTEGER NOT NULL,
+    account_id INTEGER,
     student_uid TEXT NOT NULL,
-    encrypted_grade_key TEXT NOT NULL,
+
+    encrypted_group_key TEXT NOT NULL,                  -- by account_key
+    encrypted_group_iv TEXT NOT NULL,
+
+    encrypted_grade_key TEXT NOT NULL,                  -- by group_key
+    encrypted_grade_iv TEXT NOT NULL,
+
     encrypted_schedule_read_key TEXT,
+    encrypted_schedule_write_key TEXT,
+
+    allowedStudents TEXT,
+
     subgroup_id INTEGER,
     is_moderator BOOLEAN DEFAULT 0,
     is_active BOOLEAN DEFAULT 1,
     permissions TEXT,
     metadata TEXT,
+    status TEXT DEFAULT "EMPTY",
     added_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     removed_at DATETIME,
     UNIQUE(group_id, account_id),
@@ -366,7 +378,6 @@ CREATE TABLE IF NOT EXISTS backup_codes (
 
 -- Аккаунты
 CREATE INDEX IF NOT EXISTS idx_accounts_uid ON accounts(account_uid);
-CREATE INDEX IF NOT EXISTS idx_accounts_username ON accounts(username);
 CREATE INDEX IF NOT EXISTS idx_accounts_active ON accounts(is_active);
 
 -- Настройки
@@ -394,7 +405,7 @@ CREATE INDEX IF NOT EXISTS idx_login_logs_account ON login_logs(account_id);
 
 -- Группы
 CREATE INDEX IF NOT EXISTS idx_groups_uid ON groups(group_uid);
-CREATE INDEX IF NOT EXISTS idx_groups_owner ON groups(owner_account_id);
+CREATE INDEX IF NOT EXISTS idx_groups_owner ON groups(owner_student_uid);
 
 -- Студенты групп
 CREATE INDEX IF NOT EXISTS idx_group_students_group ON group_students(group_id);

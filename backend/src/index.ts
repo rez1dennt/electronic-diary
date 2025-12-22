@@ -1,6 +1,10 @@
 import express, { Express, Request, Response } from 'express';
 import cors from 'cors';
 import router from './routes/index';
+import { telegramBot } from "./bots/telegram/bot";
+import requestLogger from './middleware/logging';
+
+const WEBHOOK_URL = process.env.API_URL;
 
 const app: Express = express();
 const PORT = process.env.PORT || 3000;
@@ -8,6 +12,7 @@ const PORT = process.env.PORT || 3000;
 // Middleware
 app.use(cors());
 app.use(express.json());
+app.use(requestLogger);
 
 // Подключаем маршруты
 app.use('/api', router);
@@ -38,10 +43,6 @@ app.use((error: Error, req: Request, res: Response, next: Function) => {
     });
 });
 
-
-import { telegramBot } from "./bots/telegram/bot";
-
-const WEBHOOK_URL = "https://dolores-subtransparent-unrobustly.ngrok-free.dev";
 if (!WEBHOOK_URL) {
     throw new Error("WEBHOOK_URL is not set");
 }
@@ -50,7 +51,7 @@ if (!WEBHOOK_URL) {
     await telegramBot.init();
 
     await telegramBot.api.setWebhook(
-        `${WEBHOOK_URL}/api/telegram/webhook`
+        `${WEBHOOK_URL}/telegram/webhook`
     );
     console.log("🤖 Telegram webhook установлен");
 })();

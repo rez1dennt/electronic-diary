@@ -1,4 +1,4 @@
-import { LoginAttemptController } from "../controllers/new/loginAttempsController";
+import { LoginAttemptController } from "../controllers/loginAttempsController";
 import { Router } from 'express';
 
 const router = Router();
