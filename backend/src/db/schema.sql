@@ -94,6 +94,19 @@ CREATE TABLE IF NOT EXISTS sessions (
     FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
 );
 
+-- ИНВАЙТЫ В ГРУППЫ
+CREATE TABLE IF NOT EXISTS invites (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    group_id INTEGER NOT NULL,
+    token TEXT UNIQUE NOT NULL,
+    expires_at DATETIME NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    current_uses INTEGER DEFAULT 0, 
+    max_uses INTEGER DEFAULT 1,
+    is_active BOOLEAN DEFAULT 1,
+    FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE CASCADE
+);
+
 -- 6. ПОПЫТКИ ВХОДА
 CREATE TABLE IF NOT EXISTS login_attempts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -209,6 +222,8 @@ CREATE TABLE IF NOT EXISTS group_students (
     encrypted_schedule_write_key TEXT,
 
     allowedStudents TEXT,
+
+    joinHash TEXT,
 
     subgroup_id INTEGER,
     is_moderator BOOLEAN DEFAULT 0,

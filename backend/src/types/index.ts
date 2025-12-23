@@ -83,3 +83,14 @@ export interface ConfirmTokenResponse {
     token?: string;      // сессия токен, если confirmed = true
     message?: string;    // опциональное описание ошибки или статуса
 }
+
+export interface Invite {
+    id: number;
+    group_id: number;
+    token: string;
+    expires_at: string;
+    created_at: string;
+    current_uses: number;
+    max_uses: number;
+    is_active: boolean;
+}

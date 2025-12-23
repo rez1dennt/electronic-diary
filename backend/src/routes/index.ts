@@ -4,6 +4,7 @@ import accountRoutes from './account';
 import loginRoutes from './loginAttempts';
 import telegramRoutes from './telegram';
 import groupRoutes from './group';
+import invitrRoutes from './invites';
 // Импортируем другие роутеры по мере создания
 // import groupRoutes from './groupRoutes';
 // import gradeRoutes from './gradeRoutes';
@@ -16,6 +17,7 @@ router.use('/account', accountRoutes);
 router.use('/attempts', loginRoutes);
 router.use('/telegram', telegramRoutes);
 router.use('/group', groupRoutes);
+router.use('/invites', invitrRoutes);
 // router.use('/groups', groupRoutes);
 // router.use('/grades', gradeRoutes);
 

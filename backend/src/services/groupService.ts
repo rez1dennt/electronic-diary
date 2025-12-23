@@ -130,35 +130,53 @@ export class GroupService {
     }
 
 
+    public setStatus(group_id: number, student_uid: string, status: string): boolean {
 
+        try {
+            const stmt = this.db.prepare(`
+                UPDATE group_students
+                SET status = ?
+                WHERE group_id = ? AND student_uid = ?
+            `);
+
+            stmt.run(status, group_id, student_uid);
+
+            return true;
+
+        } catch (error) {
+            console.error('Error setting status:', error);
+            return false;
+        }
+    }
 
     /**
-     * Метод для привязки account_id к существующему student_uid в группе
-     * Добавляет только если status = 'empty'
-     */
+ * Метод для привязки account_id к существующему student_uid в группе
+ * Добавляет только если status = 'empty' || 'invite'
+ */
     public addStudentAccount(group_id: number, student_uid: string, account_id: number): boolean {
         try {
             const row = this.db.prepare(`
-                SELECT id, status
-                FROM group_students
-                WHERE group_id = ? AND student_uid = ?
-            `).get(group_id, student_uid) as { id: number, status: string };
+            SELECT id, status
+            FROM group_students
+            WHERE group_id = ? AND student_uid = ?
+        `).get(group_id, student_uid) as { id: number, status: string };
 
             if (!row) {
                 console.warn(`Student UID ${student_uid} not found in group ${group_id}`);
                 return false;
             }
 
-            if (row.status !== 'empty') {
-                console.warn(`Student UID ${student_uid} in group ${group_id} already has account assigned`);
+            // Исправленная проверка статуса
+            if (row.status !== 'empty' && row.status !== 'invite') {
+                console.warn(`Student UID ${student_uid} in group ${group_id} already has account assigned or wrong status: ${row.status}`);
                 return false;
             }
 
             this.db.prepare(`
-                UPDATE group_students
-                SET account_id = ?, status = 'active'
-                WHERE id = ?
-            `).run(account_id, row.id);
+            UPDATE group_students
+            SET account_id = ?, status = 'active'
+            WHERE id = ?
+        `).run(account_id, row.id);
 
             return true;
         } catch (error) {
@@ -168,15 +186,15 @@ export class GroupService {
     }
 
 
-    public isOwner(group_id: number, account_id: number): boolean | undefined {
+    public isOwner(group_id: number, student_uid: string): boolean | undefined {
         try {
             const row = this.db.prepare(`
-                SELECT owner_account_id
+                SELECT owner_student_uid
                 FROM groups
                 WHERE id = ?
-            `).get(group_id) as { owner_account_id: number } | undefined;
+            `).get(group_id) as { owner_student_uid: string } | undefined;
             if (row) {
-                if (row.owner_account_id === account_id) {
+                if (row.owner_student_uid === student_uid) {
                     return true;
                 } else {
                     return false;
@@ -275,6 +293,44 @@ export class GroupService {
             WHERE group_id = ? AND account_id = ?
         `).get(group_id, account_id);
         return (row as GroupStudent) || null;
+    }
+
+    public getStudentDataByJoinHash(group_id: number, join_hash: string): GroupStudent | null {
+        try {
+            const row = this.db.prepare(`
+            SELECT * 
+            FROM group_students 
+            WHERE group_id = ? AND join_hash = ?
+        `).get(group_id, join_hash);
+
+            return (row as GroupStudent) || null;
+        } catch (error) {
+            console.error('Error getting student data by join hash:', error);
+            return null;
+        }
+    }
+
+    public setJoinHash(student_uid: string, joinHash: string): boolean {
+        try {
+            if (!joinHash) {
+                return false;
+            }
+
+            const stmt = this.db.prepare(`
+            UPDATE group_students
+            SET join_hash = ?
+            WHERE student_uid = ?
+        `);
+
+            const result = stmt.run(joinHash, student_uid);
+
+            // Проверяем, была ли обновлена хотя бы одна строка
+            return result.changes > 0;
+
+        } catch (error) {
+            console.error('Error setting join hash:', error);
+            return false;
+        }
     }
 
     getAll(): Group[] {

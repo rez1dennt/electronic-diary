@@ -42,7 +42,7 @@ export class AuthSessionService {
         if (!row) return null;
 
         const expiresAt = new Date(row.expires_at);
-        // if (expiresAt.getTime() < Date.now()) return null;
+        if (expiresAt.getTime() < Date.now()) return null;
 
         return {
             id: row.id,
