@@ -1,18 +1,39 @@
 import express, { Express, Request, Response } from 'express';
+import dotenv from 'dotenv';
+dotenv.config();
+
 import cors from 'cors';
 import router from './routes/index';
+import cookieParser from 'cookie-parser';
 import { telegramBot } from "./bots/telegram/bot";
 import requestLogger from './middleware/logging';
+import { initializeMiddleware } from './middleware';
+
+
+initializeMiddleware()
 
 const WEBHOOK_URL = process.env.API_URL;
 
 const app: Express = express();
 const PORT = process.env.PORT || 3000;
 
+// CORS с динамическим origin
+const corsOptions = {
+    origin: function (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) {
+        callback(null, true);
+    },
+    optionsSuccessStatus: 200,
+    allowedHeaders: ['Content-Type', 'Authorization'],
+};
+
+app.use(cors(corsOptions));
+
 // Middleware
-app.use(cors());
+app.use(cookieParser());
 app.use(express.json());
+
 app.use(requestLogger);
+
 
 // Подключаем маршруты
 app.use('/api', router);

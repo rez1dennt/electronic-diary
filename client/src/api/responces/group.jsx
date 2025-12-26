@@ -1,77 +1,34 @@
 import { API_URL } from ".";
+import { RequestService } from "../services/requestService";
 
 export async function createGroup(
-                account_uid,
-                owner_student_uid,
-                encrypted_group_key,
-                encrypted_group_iv,
-                group_data_iv,
-                max_students,
-                group_name = '',
-                students,
-                group_type = 'study') {
-    const response = await fetch(`${API_URL}/group/createGroup`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-            account_uid,
-            owner_student_uid,
-            encrypted_group_key,
-            encrypted_group_iv,
-            group_data_iv,
-            max_students,
-            group_name,
-            students,
-            group_type
-        }),
+    owner_student_uid,
+    max_students,
+    students,
+    group_name = '',
+    group_type = 'study'
+) {
+    return RequestService.post(`${API_URL}/group/createGroup`, {
+        owner_student_uid,
+        max_students,
+        students,
+        group_name,
+        group_type
     });
-    if (!response.ok) throw new Error(`POST failed: ${response.error}`);
-    return response.json();
 }
 
-export async function getAllGroups(
-                account_uid) {
-    const response = await fetch(`${API_URL}/group/all`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-            account_uid
-        }),
-    });
-    if (!response.ok) throw new Error(`POST failed: ${response.statusText}`);
-    return response.json();
+export async function getAllGroups() {
+    return RequestService.post(`${API_URL}/group/all`, {});
 }
 
-export async function getGroupData(
-                account_uid, group_uid) {
-    const response = await fetch(`${API_URL}/group/getPublic`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-            account_uid, group_uid
-        }),
+
+
+export async function getGroupData(group_uid) {
+    return RequestService.post(`${API_URL}/group/${group_uid}/getPublic`, {
+        account_uid
     });
-    if (!response.ok) throw new Error(`POST failed: ${response.statusText}`);
-    return response.json();
 }
 
-export async function getStudentsUid(
-                account_uid, group_uid) {
-    const response = await fetch(`${API_URL}/group/getStudentUid`, {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-            account_uid, group_uid
-        }),
-    });
-    if (!response.ok) throw new Error(`POST failed: ${response.statusText}`);
-    return response.json();
+export async function getStudentsUid(group_uid) {
+    return RequestService.post(`${API_URL}/group/${group_uid}/getStudentUid`, {});
 }

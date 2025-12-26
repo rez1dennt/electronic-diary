@@ -26,13 +26,14 @@ export class AuthSessionService {
 
         return {
             id: info.lastInsertRowid as number,
-            session_uid,
+            session_uid: session_uid,
             account_id: user_id,
-            token,
-            refresh_token,
+            token: token,
+            refresh_token: refresh_token,
             token_type: 'bearer',
-            expires_at,
-            created_at: new Date()
+            expires_at: expires_at,
+            created_at: new Date(),
+            is_active: true
         };
     }
 
@@ -52,7 +53,8 @@ export class AuthSessionService {
             refresh_token: row.refresh_token,
             token_type: row.token_type,
             expires_at: expiresAt,
-            created_at: new Date(row.created_at)
+            created_at: new Date(row.created_at),
+            is_active: true
         };
     }
 

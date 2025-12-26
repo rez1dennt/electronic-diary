@@ -4,29 +4,41 @@ import {CardView} from "../components/ui/cardView/cardView.jsx";
 import {ContentView} from "../components/ui/ContentView/ContentView.jsx";
 import {Layout} from "../components/ui/layout/layout.jsx";
 import {Text} from "../components/ui/text/text.jsx";
-
+import InviteCreate from "../components/Modals/Invite/Invite.General.jsx";
+import { useModalActions } from "../context/modalContext.jsx";
 
 const GroupPage = () => {
+	const { openModal } = useModalActions();
 	
 	const navigate = useNavigate();
 	
 	const handleSubjectsPageClick = () => {
 		navigate('/group/:groupId/grades');
 	}
+
+	const openInvite = async () => {
+		await openModal(InviteCreate, {}, {
+						title: 'Пригласить',
+						showBack: true,
+						showNext: true
+					});
+	};
 	
 return (
 	
 	<ContentView orientation="vertical" className=" GroupPage no-content-view"  isPage={true}  >
 	<Layout orientation="vertical" marginBottom = "40px"  >
 	<Text marginBottom = "20px" variant="header">Моя группа</Text>
-		<CardView   scroll = {true}>
+		<CardView   scroll = {true} >
 			<CardStandart marginLeft = "0"
-				title="Студенты" onClick = {handleSubjectsPageClick}
+				title="Студенты" 
+				onClick = {handleSubjectsPageClick}
 				additionalText="25 из 30"
 			/>
 			<CardStandart
 				title="Приглашения"
 				additionalText="2 заявки"
+				onClick={openInvite}
 			/>
 		</CardView>
 	</Layout>

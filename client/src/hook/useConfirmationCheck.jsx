@@ -11,12 +11,9 @@ export const useConfirmationCheck = (token, onConfirmed) => {
             if (res?.confirmed) {
                 clearInterval(interval);
                 onConfirmed?.();
-                console.log("TOKEN_CONFIRMED")
             } else {
-                console.log(token)
-                console.log("TOKEN_NONE")
             }
-        }, 3000); // проверка каждые 3 сек
+        }, 2000); // проверка каждые 3 сек
 
         return () => clearInterval(interval);
     }, [token, onConfirmed]);

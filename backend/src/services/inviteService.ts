@@ -26,19 +26,19 @@ export class InviteService {
     }
 
     // Основные ошибки были здесь:
-    createInvite(group_id: number | null, max_uses: number = 1): Invite | null {
+    createInvite(group_id: number | null, max_uses: number = 1, codeHash: string, salt: string): Invite | null {
         const token = this.generateToken();
         const expiresAt = this.expiresAt();
 
         const stmt = this.db.prepare(`
             INSERT INTO invites
-            (group_id, token, expires_at, max_uses)
-            VALUES (?, ?, ?, ?)  -- ← было лишняя запятая: ?, ?, ?, ?,)
+            (group_id, token, expires_at, max_uses, salt, code)
+            VALUES (?, ?, ?, ?, ?, ?)  -- ← было лишняя запятая: ?, ?, ?, ?,)
         `);
-        
+
         try {
-            const info = stmt.run(group_id, token, expiresAt, max_uses);
-            
+            const info = stmt.run(group_id, token, expiresAt, max_uses, salt, codeHash);
+
             if (info.lastInsertRowid) {
                 return this.getByID(Number(info.lastInsertRowid)); // ← явное преобразование
             }
@@ -49,10 +49,26 @@ export class InviteService {
         }
     }
 
+    getByToken(token: string): Invite | null {
+        const stmt = this.db.prepare(`SELECT * FROM invites WHERE token = ?`);
+        const row = stmt.get(token) as Invite | null;
+        return row;
+    }
+
+    checkCode(id: number, codeHash: string): boolean {
+        const stmt = this.db.prepare(`SELECT code FROM invites WHERE id = ?`);
+        const row = stmt.get(id) as { code: string } | undefined;
+
+        if (!row) return false;
+
+        // сравниваем присланный hash с хранимым
+        return row.code === codeHash;
+    }
+
     // Новый метод для проверки и использования инвайта
     validateInvite(token: string): { success: boolean; inviteId: number | null; message: string } {
         const now = this.now();
-        
+
         // Проверяем инвайт
         const stmt = this.db.prepare(`
             SELECT * FROM invites 
@@ -61,21 +77,21 @@ export class InviteService {
             AND expires_at > ?
             AND current_uses < max_uses
         `);
-        
+
         const invite = stmt.get(token, now) as Invite | undefined;
-        
+
         if (!invite) {
-            return { 
-                success: false, 
-                inviteId: null, 
-                message: "Инвайт не найден, истек или достиг лимита" 
+            return {
+                success: false,
+                inviteId: null,
+                message: "Инвайт не найден, истек или достиг лимита"
             };
         }
-        
-        return { 
-            success: true, 
-            inviteId: invite.id, 
-            message: "Валидный инвайт" 
+
+        return {
+            success: true,
+            inviteId: invite.id,
+            message: "Валидный инвайт"
         };
     }
 
@@ -87,7 +103,7 @@ export class InviteService {
                 is_active = CASE WHEN current_uses + 1 >= max_uses THEN 0 ELSE 1 END
             WHERE id = ?
         `);
-        
+
         updateStmt.run(id);
 
         return true;
@@ -111,7 +127,7 @@ export class InviteService {
     }
 
     // Удалил метод validate - он не нужен, так как у нас есть useInvite
-    
+
     getAll(): Invite[] {
         const rows = this.db.prepare(`SELECT * FROM invites`).all() as Invite[];
         return rows;

@@ -4,6 +4,7 @@ import { Button } from "../../ui/button/button.jsx";
 import { Layout } from "../../ui/layout/layout.jsx";
 import { Text } from "../../ui/text/text.jsx";
 import { GroupServiceInstance } from "../../../api/services/groupService.jsx";
+import { DatabaseManager } from "../../Plugins/Storage/DatabaseManager.jsx";
 
 export const SaveFile = ({ navigateTo, formData, onSave, applyModalBackground }) => {
 	// Применяем фон при монтировании
@@ -22,25 +23,40 @@ export const SaveFile = ({ navigateTo, formData, onSave, applyModalBackground })
 
 	const handleSubmit = async () => {
 		if (!formData) return;
-		const students = formData.lastNames.map((student, index) => ({
-			uid: student.uid, // если uid уже есть, используем его, иначе генерируем
-			index,
-			name: student.name,
-			subgroup: student.subgroup || 0
-		}));
+
+		const students = [];
+		for (const student of formData.lastNames) {
+			students.push(student.uid);
+		}
 
 
 		const res = await GroupServiceInstance.createGroup({
 			owner_student_uid: formData.owner_uid,
 			max_students: formData.groupSize,
-			students,
+			students: students,
 			group_name: formData.group,
 			group_type: 'study'
 		});
 
 		if (res.success) {
 			onSave(); // сохраняем локально
-			navigateTo('getStarted');
+			console.log(students)
+
+			try {
+				await DatabaseManager.set("data", "students", formData.lastNames);
+				console.log("Студенты сохранены в IndexedDB");
+				
+				// Проверяем, что сохранилось
+				const saved = await DatabaseManager.get("data", "students");
+				console.log("Проверка сохранения:", saved);
+				
+				onSave(); // вызываем callback
+				
+			} catch (dbError) {
+				console.error("Ошибка сохранения в IndexedDB:", dbError);
+			}
+			// await DatabaseManager.set("data", "students", students)
+			// navigateTo('getStarted');
 		}
 	};
 

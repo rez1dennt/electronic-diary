@@ -1,5 +1,6 @@
 import { InviteServiceInstance, GroupServiceInstance, AuthSessionServiceInstance, AccountServiceInstance } from "../services";
 import { Request, Response } from 'express';
+import { GroupStudent } from "../types";
 
 export class InviteController {
     constructor() {
@@ -7,10 +8,18 @@ export class InviteController {
 
     async createInvite(req: Request, res: Response) {
         try {
-            const { group_uid, students, session_token } = req.body;
+            const { group_uid, students, codeHash, salt } = req.body;
 
-            if (!group_uid || !students || !session_token) {
+            if (!req.user) {
                 return res.status(400).json({
+                    success: false,
+                    message: "Invalid request"
+                });
+            }
+
+            if (!group_uid || !codeHash || !salt || !students) {
+                return res.status(400).json({
+                    success: false,
                     message: "Invalid request"
                 });
             }
@@ -19,23 +28,16 @@ export class InviteController {
             const group = GroupServiceInstance.getGroupDataByUID(group_uid);
             if (!group) {
                 return res.status(404).json({
+                    success: false,
                     message: "Group not found"
                 });
             }
 
-            // Проверка session и получение account_id
-            const sessionValidation = AuthSessionServiceInstance.validateSession(session_token);
-            if (!sessionValidation || !sessionValidation.account_id) {
-                return res.status(401).json({
-                    message: "Invalid session"
-                });
-            }
-            const account_id = sessionValidation.account_id;
-
             // Получить student_uid текущего пользователя в группе
-            const ownerStudent = GroupServiceInstance.getStudentData(group.id, account_id);
+            const ownerStudent = GroupServiceInstance.getStudentData(group.id, req.user.id);
             if (!ownerStudent) {
                 return res.status(403).json({
+                    success: false,
                     message: "You are not a member of this group"
                 });
             }
@@ -44,6 +46,7 @@ export class InviteController {
             const isOwner = GroupServiceInstance.isOwner(group.id, ownerStudent.student_uid);
             if (!isOwner) {
                 return res.status(403).json({
+                    success: false,
                     message: "Only group owner can create invites"
                 });
             }
@@ -55,8 +58,8 @@ export class InviteController {
             const validStudents = [];
             const invalidStudents = [];
 
-            for (const student of students) {
-                if (!student.uid || !student.join_hash) {
+            for (const student of students as GroupStudent[]) {
+                if (!student.student_uid || !student.joinHash) {
                     invalidStudents.push({
                         student,
                         reason: "Missing uid or join_hash"
@@ -65,19 +68,17 @@ export class InviteController {
                 }
 
                 // Проверяем, есть ли уже такой uid в группе
-                if (existingStudentUIDs.includes(student.uid)) {
-                    invalidStudents.push({
-                        student_uid: student.uid,
-                        reason: "Already in group"
+                if (existingStudentUIDs.includes(student.student_uid)) {
+                    validStudents.push({
+                        student_uid: student.student_uid,
+                        joinHash: student.joinHash,
                     });
-                    continue;
                 }
-
-                validStudents.push(student);
             }
 
             if (validStudents.length === 0) {
                 return res.status(400).json({
+                    success: false,
                     message: "No valid students to invite",
                     invalidStudents
                 });
@@ -87,38 +88,52 @@ export class InviteController {
             const createdInvites = [];
             const failedInvites = [];
 
-            for (const student of validStudents) {
+            for (const student of validStudents as GroupStudent[]) {
                 // Создаем инвайт - устанавливаем join_hash и статус invite
-                const hashResult = GroupServiceInstance.setJoinHash(student.uid, student.join_hash);
-                const statusResult = GroupServiceInstance.setStatus(group.id, student.uid, 'invite');
-                
-                if (hashResult && statusResult) {
-                    createdInvites.push({
-                        student_uid: student.uid,
-                        join_hash: student.join_hash,
-                        success: true
-                    });
-                } else {
-                    failedInvites.push({
-                        student_uid: student.uid,
-                        reason: hashResult ? "Failed to set status" : "Failed to set join hash"
+                if (student.joinHash) {
+
+                    const hashResult = GroupServiceInstance.setJoinHash(student.student_uid, student.joinHash);
+                    const statusResult = GroupServiceInstance.setStatus(group.id, student.student_uid, 'invite');
+
+                    if (hashResult && statusResult) {
+                        createdInvites.push({
+                            student_uid: student.student_uid,
+                            join_hash: student.joinHash,
+                        });
+                    } else {
+                        failedInvites.push({
+                            student_uid: student.student_uid,
+                            reason: hashResult ? "Failed to set status" : "Failed to set join hash"
+                        });
+                    }
+                }
+
+            }
+            
+            if (createdInvites.length > 0) {
+                const invite = InviteServiceInstance.createInvite(group.id, createdInvites.length, codeHash, salt);
+                if (invite) {
+                    return res.status(200).json({
+                        success: true,
+                        message: "Invites processed",
+                        token: invite.token,
+                        created: createdInvites.length,
+                        failed: failedInvites.length,
+                        created_invites: createdInvites,
+                        invalidStudents: invalidStudents.length > 0 ? invalidStudents : undefined,
+                        failedInvites: failedInvites.length > 0 ? failedInvites : undefined
                     });
                 }
             }
 
-            return res.status(200).json({
-                message: "Invites processed",
-                group_uid,
-                created: createdInvites.length,
-                failed: failedInvites.length,
-                created_invites: createdInvites,
-                invalidStudents: invalidStudents.length > 0 ? invalidStudents : undefined,
-                failedInvites: failedInvites.length > 0 ? failedInvites : undefined
-            });
+            return res.status(500).json({
+                success: false
+            })
 
-        } catch(error) {
+        } catch (error) {
             console.error('Error in createInvite:', error);
             return res.status(500).json({
+                success: false,
                 message: "Internal server error"
             });
         }
@@ -126,72 +141,139 @@ export class InviteController {
 
     async validateInvite(req: Request, res: Response) {
         try {
-            const { group_uid, join_hash, account_uid } = req.body;
+            const { token, join_hash, codeHash } = req.body;
 
-            if (!group_uid || !join_hash || !account_uid) {
+            if (!req.user) {
                 return res.status(400).json({
-                    message: "Missing required fields"
+                    success: false,
+                    message: "account_not_found"
                 });
             }
 
-            // Найти группу
-            const group = GroupServiceInstance.getGroupDataByUID(group_uid);
+            if (!token || !join_hash || !codeHash) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Missing required fields: token, join_hash, and codeHash are required"
+                });
+            }
+
+            // 1. Проверяем валидность инвайта
+            const validation = InviteServiceInstance.validateInvite(token);
+            if (!validation.success) {
+                return res.status(400).json({
+                    success: false,
+                    message: validation.message
+                });
+            }
+
+            // 2. Получаем инвайт для информации о группе
+            const invite = InviteServiceInstance.getByToken(token);
+            if (!invite || !invite.group_id) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Invite not found or expired"
+                });
+            }
+
+            const isCorrectCode = InviteServiceInstance.checkCode(invite.id, codeHash);
+            if (!isCorrectCode) {
+                return res.status(400).json({
+                    success: false,
+                    message: "invalid_code"
+                });
+            }
+
+            // 3. Находим группу
+            const group = GroupServiceInstance.getGroupDataByID(invite.group_id);
             if (!group) {
                 return res.status(404).json({
+                    success: false,
                     message: "Group not found"
                 });
             }
 
-            // Найти студента по join_hash
+            // 4. Проверяем, не заполнена ли уже группа
+            const capacityCheck = GroupServiceInstance.canAddStudentToGroup(group.id);
+            if (!capacityCheck.canAdd) {
+                return res.status(400).json({
+                    success: false,
+                    message: capacityCheck.error || "Group is full"
+                });
+            }
+
+            // 5. Находим студента по join_hash
             const student = GroupServiceInstance.getStudentDataByJoinHash(group.id, join_hash);
             if (!student) {
                 return res.status(404).json({
-                    message: "Invalid invite or invite expired"
+                    success: false,
+                    message: "Invalid join link. Please request a new invitation."
                 });
             }
 
-            const account = AccountServiceInstance.findByUID(account_uid);
-
-            if (!account) {
-                return res.status(404).json({
-                    message: "Account not found"
+            // 6. Проверяем, не привязан ли уже аккаунт к этому студенту
+            if (student.account_id !== null) {
+                return res.status(400).json({
+                    success: false,
+                    message: "This invitation has already been used"
                 });
             }
 
-            // Добавить аккаунт к студенту
-            const result = GroupServiceInstance.addStudentAccount(group.id, student.student_uid, account.id);
-            
+            // 8. Проверяем, не состоит ли уже аккаунт в этой группе
+            const existingInGroup = GroupServiceInstance.isAccountInGroup(group.id, req.user.id)
+
+            if (existingInGroup) {
+                return res.status(400).json({
+                    success: false,
+                    message: "You are already a member of this group"
+                });
+            }
+
+            // 9. Привязываем аккаунт к студенту (ОСНОВНАЯ ОПЕРАЦИЯ)
+            const result = GroupServiceInstance.addStudentAccount(group.id, student.student_uid, req.user.id);
             if (!result) {
                 return res.status(400).json({
-                    message: "Failed to accept invite. The invite may have been used or is invalid"
+                    success: false,
+                    message: "Failed to accept invitation. Please try again."
                 });
             }
 
+            // 10. Увеличиваем счетчик использований инвайта
+            InviteServiceInstance.useInvite(invite.id);
+
             return res.status(200).json({
-                message: "Invite accepted successfully",
-                group_uid,
-                group_name: group.group_name,
-                student_uid: student.student_uid
+                success: true,
+                message: "Successfully joined the group",
+                group: {
+                    uid: group.group_uid,
+                    name: group.group_name,
+                    type: group.group_type,
+                    max_students: group.max_students
+                },
+                student: {
+                    uid: student.student_uid,
+                    role: student.is_moderator ? "moderator" : "student"
+                }
             });
 
-        } catch(error) {
+        } catch (error) {
             console.error('Error in validateInvite:', error);
             return res.status(500).json({
+                success: false,
                 message: "Internal server error"
             });
         }
     }
 
     async getAll(req: Request, res: Response) {
-            try {
-                const invites = InviteServiceInstance.getAll();
-                return res.json({ success: true, data: invites });
-            } catch (error) {
-                console.error('Error getting accounts:', error);
-                return res.status(500).json({ 
-                    success: false, 
-                    message: 'Internal server error' 
-                });
-            }
+        try {
+            const invites = InviteServiceInstance.getAll();
+            return res.json({ success: true, data: invites });
+        } catch (error) {
+            console.error('Error getting accounts:', error);
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error'
+            });
         }
+    }
 }

@@ -6,10 +6,13 @@
 CREATE TABLE IF NOT EXISTS accounts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     account_uid TEXT UNIQUE NOT NULL,
-    encrypted_account_key TEXT NOT NULL,
-    encrypted_validation TEXT NOT NULL,
-    encrypted_iv TEXT NOT NULL,
+
+    hash TEXT NOT NULL,
+    public_key TEXT NOT NULL,
+    private_key TEXT NOT NULL,
+    iv TEXT NOT NULL,
     salt TEXT NOT NULL,
+
     is_active BOOLEAN DEFAULT 1,
     is_completed BOOLEAN DEFAULT 0,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -99,6 +102,8 @@ CREATE TABLE IF NOT EXISTS invites (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     group_id INTEGER NOT NULL,
     token TEXT UNIQUE NOT NULL,
+    salt TEXT NOT NULL,
+    code TEXT NOT NULL,
     expires_at DATETIME NOT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     current_uses INTEGER DEFAULT 0, 
@@ -171,14 +176,12 @@ CREATE TABLE IF NOT EXISTS groups (
     group_type TEXT,
     college_id INTEGER,
 
-    encrypted_group_key TEXT NOT NULL,                  -- by owner_account_id
-    encrypted_group_iv TEXT NOT NULL,                  -- by owner_account_id
-    group_data_iv TEXT NOT NULL,                        -- global iv for group_key
+    group_key_server TEXT NOT NULL,                  -- by SERVER_KEY
+    group_key_iv TEXT NOT NULL,                 
     
     schedule_read_token TEXT UNIQUE,
     schedule_write_token TEXT UNIQUE,
 
-    owner_student_uid TEXT,
     description TEXT,
     academic_year INTEGER,
     semester INTEGER,
@@ -212,22 +215,24 @@ CREATE TABLE IF NOT EXISTS group_students (
     account_id INTEGER,
     student_uid TEXT NOT NULL,
 
-    encrypted_group_key TEXT NOT NULL,                  -- by account_key
-    encrypted_group_iv TEXT NOT NULL,
+    moderator_group_key TEXT NOT NULL,                  -- by public_key
+    grade_key TEXT NOT NULL,                  -- by public_key
 
-    encrypted_grade_key TEXT NOT NULL,                  -- by group_key
-    encrypted_grade_iv TEXT NOT NULL,
+    moderator_grade_key TEXT NOT NULL,                  -- by group_key
+    moderator_grade_iv TEXT NOT NULL,
 
-    encrypted_schedule_read_key TEXT,
-    encrypted_schedule_write_key TEXT,
+    schedule_read_key TEXT,
+    schedule_write_key TEXT,
 
     allowedStudents TEXT,
 
     joinHash TEXT,
 
     subgroup_id INTEGER,
+    
     is_moderator BOOLEAN DEFAULT 0,
     is_active BOOLEAN DEFAULT 1,
+    
     permissions TEXT,
     metadata TEXT,
     status TEXT DEFAULT "EMPTY",
@@ -247,7 +252,7 @@ CREATE TABLE IF NOT EXISTS subgroups (
     name TEXT NOT NULL,
     description TEXT,
     max_students INTEGER,
-    color TEXT,
+    settings TEXT,
     is_active BOOLEAN DEFAULT 1,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(group_id, subgroup_uid),
@@ -420,7 +425,6 @@ CREATE INDEX IF NOT EXISTS idx_login_logs_account ON login_logs(account_id);
 
 -- Группы
 CREATE INDEX IF NOT EXISTS idx_groups_uid ON groups(group_uid);
-CREATE INDEX IF NOT EXISTS idx_groups_owner ON groups(owner_student_uid);
 
 -- Студенты групп
 CREATE INDEX IF NOT EXISTS idx_group_students_group ON group_students(group_id);

@@ -1,188 +1,177 @@
-// Простая генерация соли
-export const generateSalt = () => {
-    const saltBytes = new Uint8Array(32); // 256 бит
-    crypto.getRandomValues(saltBytes);
-    return arrayBufferToBase64(saltBytes);
-};
+// ===============================
+// cryptoService.js
+// ===============================
 
-// Конвертация в base64
-export const arrayBufferToBase64 = (buffer) => {
+// ---------- BASE64 HELPERS ----------
+
+export function arrayBufferToBase64(buffer) {
+    let binary = '';
     const bytes = new Uint8Array(buffer);
-    return btoa(String.fromCharCode.apply(null, bytes));
-};
+    for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+    }
+    return btoa(binary);
+}
 
-// Конвертация из base64
-export const base64ToArrayBuffer = (base64) => {
+export function base64ToArrayBuffer(base64) {
+    base64 = decodeURIComponent(base64);
+    base64 = base64.replace(/-/g, '+').replace(/_/g, '/');
+
+    // Добавляем padding, если нужно
+    while (base64.length % 4) {
+        base64 += '=';
+    }
+
     const binary = atob(base64);
     const bytes = new Uint8Array(binary.length);
     for (let i = 0; i < binary.length; i++) {
         bytes[i] = binary.charCodeAt(i);
     }
     return bytes.buffer;
+}
+
+
+export function arrayBufferToHex(buffer) {
+    return Array.from(new Uint8Array(buffer))
+        .map(b => b.toString(16).padStart(2, "0"))
+        .join("");
+}
+
+// ---------- SALT ----------
+
+export const generateSalt = () => {
+    const salt = new Uint8Array(32); // 256 bit
+    crypto.getRandomValues(salt);
+    return arrayBufferToBase64(salt);
 };
 
-// Генерация ключа шифрования (256 бит)
-export const generateEncryptionKey = async () => {
-    try {
-        const key = await crypto.subtle.generateKey(
-            {
-                name: "AES-GCM",
-                length: 256
-            },
-            true, // extractable
-            ["encrypt", "decrypt"]
-        );
-        
-        // Экспортируем ключ как hex строку
-        const exported = await crypto.subtle.exportKey("raw", key);
-        const keyHex = arrayBufferToHex(exported);
-        
-        return {
-            rawKey: key,
-            keyHex: keyHex
-        };
-    } catch (error) {
-        console.error("Ошибка генерации ключа:", error);
-        throw error;
-    }
-};
+// ---------- PBKDF2 ----------
 
-// Шифрование ключа паролем
-export const encryptKeyWithPassword = async (keyHex, password, salt) => {
-    try {
-        // 1. Получаем ключ из пароля
-        const passwordKey = await deriveKeyFromPassword(password, salt);
-        
-        // 2. Конвертируем hex ключ в ArrayBuffer
-        const keyBuffer = hexToArrayBuffer(keyHex);
-        
-        // 3. Генерируем IV (Initialization Vector)
-        const iv = crypto.getRandomValues(new Uint8Array(12));
-        
-        // 4. Шифруем ключ
-        const encrypted = await crypto.subtle.encrypt(
-            {
-                name: "AES-GCM",
-                iv: iv,
-                tagLength: 128
-            },
-            passwordKey,
-            keyBuffer
-        );
-        
-        return {
-            encryptedKey: arrayBufferToBase64(encrypted),
-            iv: arrayBufferToBase64(iv),
-            salt: salt,
-            algorithm: "AES-GCM-256-PBKDF2"
-        };
-    } catch (error) {
-        console.error("Ошибка шифрования ключа:", error);
-        throw error;
-    }
-};
-
-// Получение ключа из пароля (PBKDF2)
 export const deriveKeyFromPassword = async (password, salt) => {
     const passwordBuffer = new TextEncoder().encode(password);
-    const saltBuffer = typeof salt === 'string' 
-        ? base64ToArrayBuffer(salt) 
+    const saltBuffer = typeof salt === "string"
+        ? base64ToArrayBuffer(salt)
         : salt;
-    
-    // Импортируем пароль как ключ
-    const passwordKey = await crypto.subtle.importKey(
+
+    const baseKey = await crypto.subtle.importKey(
         "raw",
         passwordBuffer,
         { name: "PBKDF2" },
         false,
         ["deriveKey"]
     );
-    
-    // Деривация ключа
+
     return crypto.subtle.deriveKey(
         {
             name: "PBKDF2",
             salt: saltBuffer,
-            iterations: 100000, // Достаточно для безопасности
+            iterations: 100000,
             hash: "SHA-256"
         },
-        passwordKey,
+        baseKey,
         { name: "AES-GCM", length: 256 },
         false,
         ["encrypt", "decrypt"]
     );
 };
 
-// Вспомогательные функции
-export const hexToArrayBuffer = (hex) => {
-    const bytes = new Uint8Array(hex.length / 2);
-    for (let i = 0; i < hex.length; i += 2) {
-        bytes[i / 2] = parseInt(hex.substr(i, 2), 16);
-    }
-    return bytes.buffer;
-};
+// ---------- PASSWORD HASH (for server validation) ----------
 
-export const arrayBufferToHex = (buffer) => {
-    const bytes = new Uint8Array(buffer);
-    return Array.from(bytes)
-        .map(b => b.toString(16).padStart(2, '0'))
-        .join('');
-};
+export const generateHash = async (password, salt) => {
+    const passwordBuffer = new TextEncoder().encode(password);
+    const saltBuffer = base64ToArrayBuffer(salt);
 
-
-export const encryptKeyWithKey = async (keyHex, wrappingKeyHex) => {
-    const wrappingKeyBuffer = hexToArrayBuffer(wrappingKeyHex);
-    const wrappingKey = await crypto.subtle.importKey(
+    const key = await crypto.subtle.importKey(
         "raw",
-        wrappingKeyBuffer,
-        { name: "AES-GCM" },
+        passwordBuffer,
+        { name: "PBKDF2" },
         false,
-        ["encrypt"]
+        ["deriveBits"]
     );
 
+    const bits = await crypto.subtle.deriveBits(
+        {
+            name: "PBKDF2",
+            salt: saltBuffer,
+            iterations: 100000,
+            hash: "SHA-256"
+        },
+        key,
+        256
+    );
+
+    return arrayBufferToHex(bits);
+};
+
+// ---------- RSA ----------
+
+export const generateRSAKeyPair = async () => {
+    return crypto.subtle.generateKey(
+        {
+            name: "RSA-OAEP",
+            modulusLength: 2048,
+            publicExponent: new Uint8Array([1, 0, 1]),
+            hash: "SHA-256"
+        },
+        true,
+        ["encrypt", "decrypt"]
+    );
+};
+
+export const exportPrivateKey = async (privateKey) => {
+    const exported = await crypto.subtle.exportKey("pkcs8", privateKey);
+    const base64 = arrayBufferToBase64(exported);
+    return `-----BEGIN PRIVATE KEY-----\n${base64}\n-----END PRIVATE KEY-----`;
+};
+
+export const exportPublicKey = async (publicKey) => {
+    const exported = await crypto.subtle.exportKey("spki", publicKey);
+    const base64 = arrayBufferToBase64(exported);
+    return `-----BEGIN PUBLIC KEY-----\n${base64}\n-----END PUBLIC KEY-----`;
+};
+
+// ---------- PRIVATE KEY ENCRYPTION ----------
+
+export const encryptPrivateKeyWithPassword = async (
+    privateKeyPem,
+    password,
+    salt
+) => {
+    const key = await deriveKeyFromPassword(password, salt);
     const iv = crypto.getRandomValues(new Uint8Array(12));
-    const data = hexToArrayBuffer(keyHex);
+
+    const data = new TextEncoder().encode(privateKeyPem);
 
     const encrypted = await crypto.subtle.encrypt(
         { name: "AES-GCM", iv },
-        wrappingKey,
+        key,
         data
     );
 
     return {
         encryptedKey: arrayBufferToBase64(encrypted),
         iv: arrayBufferToBase64(iv),
-        algorithm: "AES-GCM-256"
+        salt,
+        algorithm: "AES-GCM-256-PBKDF2"
     };
 };
 
-// Расшифровка ключа паролем
-export const decryptKeyWithPassword = async (encryptedKeyBase64, ivBase64, password, salt) => {
-    try {
-        // 1️⃣ Деривируем ключ из пароля
-        const passwordKey = await deriveKeyFromPassword(password, salt);
+export const decryptPrivateKeyWithPassword = async (
+    encryptedKeyBase64,
+    ivBase64,
+    password,
+    salt
+) => {
+    const key = await deriveKeyFromPassword(password, salt);
 
-        // 2️⃣ Конвертируем данные из base64 в ArrayBuffer
-        const encryptedKeyBuffer = base64ToArrayBuffer(encryptedKeyBase64);
-        const ivBuffer = base64ToArrayBuffer(ivBase64);
+    const decrypted = await crypto.subtle.decrypt(
+        {
+            name: "AES-GCM",
+            iv: base64ToArrayBuffer(ivBase64)
+        },
+        key,
+        base64ToArrayBuffer(encryptedKeyBase64)
+    );
 
-        // 3️⃣ Расшифровка
-        const decryptedBuffer = await crypto.subtle.decrypt(
-            {
-                name: "AES-GCM",
-                iv: ivBuffer,
-                tagLength: 128
-            },
-            passwordKey,
-            encryptedKeyBuffer
-        );
-
-        // 4️⃣ Конвертируем обратно в hex
-        const keyHex = arrayBufferToHex(decryptedBuffer);
-
-        return keyHex;
-    } catch (error) {
-        console.error("Ошибка расшифровки ключа паролем:", error);
-        throw error;
-    }
+    return new TextDecoder().decode(decrypted);
 };
