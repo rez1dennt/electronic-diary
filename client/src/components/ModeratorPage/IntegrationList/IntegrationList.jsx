@@ -23,7 +23,6 @@ const IntegrationsList = () => {
 						<Text variant="body" color="gray">Сообщения</Text>
 						<CardView orientation="vertical" gap="var(--gap-header-and-content3)">
 							<CardStandart className="IntegrationsList__card" title="неумные" additionalText="Вконтакте"/>
-						
 						</CardView>
 					</Layout>
 					<Layout orientation="vertical" gap="var(--gap-header-and-content2)">
