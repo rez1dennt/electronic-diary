@@ -8,32 +8,30 @@ export class GroupController {
 
     async getAllStudentRecordsUIDs(req: Request, res: Response) {
         try {
-            const { account_uid, group_uid } = req.body;
-
-            if (!account_uid || !group_uid) {
+            if (!req.group) {
                 return res.status(400).json({
                     success: false,
-                    error: "account_uid and group_uid are required"
+                    error: "group and are required"
                 });
             }
 
-            const account = AccountServiceInstance.findByUID(account_uid);
-            if (!account) {
-                return res.status(404).json({
+            if (!req.user) {
+                return res.status(400).json({
                     success: false,
-                    error: "Account not found"
+                    error: "user are required"
                 });
             }
 
-            const group = GroupServiceInstance.getGroupDataByUID(group_uid);
-            if (!group) {
-                return res.status(404).json({
+            const student_uid = GroupServiceInstance.getStudentData(req.group.id, req.user.id)
+
+            if (!student_uid) {
+                return res.status(403).json({
                     success: false,
-                    error: "Group not found"
+                    error: "Not the member of this group"
                 });
             }
 
-            const isOwner = GroupServiceInstance.isOwner(group.id, account.id);
+            const isOwner = GroupServiceInstance.isOwner(req.group.id, student_uid.student_uid);
             if (!isOwner) {
                 return res.status(403).json({
                     success: false,
@@ -41,7 +39,7 @@ export class GroupController {
                 });
             }
 
-            const studentsUids = GroupServiceInstance.getAllStudentRecordsUIDs(group.id);
+            const studentsUids = GroupServiceInstance.getAllStudentRecordsUIDs(req.group.id);
             if (studentsUids) {
                 return res.json({
                     success: true,
@@ -75,37 +73,35 @@ export class GroupController {
             });
         }
     }
+    async getAllStudents(req: Request, res: Response) {
+        try {
+            const groups = GroupServiceInstance.getAllStudents();
+            return res.json({ success: true, data: groups });
+        } catch (error) {
+            console.error('Error getting accounts:', error);
+            return res.status(500).json({
+                success: false,
+                message: 'Internal server error'
+            });
+        }
+    }
 
     async createGroup(req: Request, res: Response) {
         try {
             const {
-                account_uid,
                 owner_student_uid,
-                encrypted_group_key,
-                encrypted_group_iv,
-                group_data_iv,
                 max_students,
                 group_name,
-                students,
-                // {
-                //   student_uid: string;
-                //   index: string;
-                //   encrypted_grade_key: { key: string; iv: string }
-                // }
                 group_type,
+                college_id,
+                students, // string[]
             } = req.body;
 
-            // ===== 1. БАЗОВАЯ ВАЛИДАЦИЯ =====
-            if (!account_uid) {
-                return res.status(400).json({ success: false, error: "account_uid is required" });
+            if (!req.user) {
+                return res.status(400).json({ success: false, error: "user is required" });
             }
 
-            if (!encrypted_group_key || !encrypted_group_iv) {
-                return res.status(400).json({
-                    success: false,
-                    error: "encrypted_group_key and encrypted_group_iv are required"
-                });
-            }
+            // ===== 1. БАЗОВАЯ ВАЛИДАЦИЯ =====
 
             if (!Array.isArray(students) || students.length === 0) {
                 return res.status(400).json({
@@ -122,33 +118,10 @@ export class GroupController {
             }
 
             // ===== 2. ПРОВЕРКА СТУДЕНТОВ =====
-            const studentUIDs: string[] = [];
-
-            for (const s of students) {
-                if (!s.student_uid) {
-                    return res.status(400).json({
-                        success: false,
-                        error: "student_uid is required for each student"
-                    });
-                }
-
-                if (
-                    !s.encrypted_grade_key ||
-                    !s.encrypted_grade_key.key ||
-                    !s.encrypted_grade_key.iv
-                ) {
-                    return res.status(400).json({
-                        success: false,
-                        error: `encrypted_grade_key.key and iv are required for student ${s.student_uid}`
-                    });
-                }
-
-                studentUIDs.push(s.student_uid);
-            }
 
             // ===== 3. УНИКАЛЬНОСТЬ student_uid =====
-            const uniqueUIDs = new Set(studentUIDs);
-            if (uniqueUIDs.size !== studentUIDs.length) {
+            const uniqueUIDs = new Set(students);
+            if (uniqueUIDs.size !== students.length) {
                 return res.status(400).json({
                     success: false,
                     error: "students contain duplicate student_uid"
@@ -156,32 +129,21 @@ export class GroupController {
             }
 
             // ===== 4. ВЛАДЕЛЕЦ ДОЛЖЕН БЫТЬ В СПИСКЕ =====
-            if (!studentUIDs.includes(owner_student_uid)) {
+            if (!students.includes(owner_student_uid)) {
                 return res.status(400).json({
                     success: false,
                     error: "owner_student_uid must be included in students"
                 });
             }
 
-            // ===== 5. АККАУНТ =====
-            const account = AccountServiceInstance.findByUID(account_uid);
-            if (!account) {
-                return res.status(404).json({
-                    success: false,
-                    error: "Account not found"
-                });
-            }
-
             // ===== 6. СОЗДАНИЕ ГРУППЫ =====
             const result = GroupServiceInstance.createGroup({
-                owner_account_id: account.id,
+                id: req.user.id,
                 owner_student_uid,
-                encrypted_group_key,
-                encrypted_group_iv,
-                group_data_iv,
                 max_students,
                 group_name,
                 group_type,
+                college_id,
                 students
             });
 
@@ -192,17 +154,15 @@ export class GroupController {
                 });
             }
 
-            const group = GroupServiceInstance.getGroupDataByUID(result.group_uid);
-
             return res.status(201).json({
                 success: true,
                 message: "Group created successfully",
                 group: {
-                    uid: group?.group_uid,
-                    name: group?.group_name,
-                    type: group?.group_type,
-                    max_students: group?.max_students,
-                    created_at: group?.created_at
+                    uid: result?.group_uid,
+                    name: result?.group_name,
+                    type: result?.group_type,
+                    max_students: result?.max_students,
+                    created_at: result?.created_at
                 }
             });
 
@@ -215,28 +175,21 @@ export class GroupController {
         }
     }
 
+    
+
 
 
     async getAllGroupsUID(req: Request, res: Response) {
         try {
-            const { account_uid } = req.body;
 
-            if (!account_uid) {
+            if (!req.user) {
                 return res.status(400).json({
                     success: false,
                     error: "account_uid is required"
                 });
             }
 
-            const account = AccountServiceInstance.findByUID(account_uid);
-            if (!account) {
-                return res.status(404).json({
-                    success: false,
-                    error: "Account not found"
-                });
-            }
-
-            const groups = AccountServiceInstance.getGroupsUIDs(account.id);
+            const groups = AccountServiceInstance.getGroupsUIDs(req.user.id);
 
             return res.json({
                 success: true,
@@ -254,36 +207,33 @@ export class GroupController {
 
     async getGroupPublicData(req: Request, res: Response) {
         try {
-            const { account_uid, group_uid } = req.body;
 
-            if (!account_uid || !group_uid) {
+            if (!req.group) {
                 return res.status(400).json({
                     success: false,
-                    error: "account_uid and group_uid are required"
+                    error: "group are required"
+                });
+            }
+            if (!req.user) {
+                return res.status(400).json({
+                    success: false,
+                    error: "user are required"
                 });
             }
 
-            const group = AccountServiceInstance.isOwnGroupByUID(account_uid, group_uid);
-            if (group) {
-                return res.json({
-                    success: true,
-                    group: {
-                        uid: group.group_uid,
-                        name: group.group_name,
-                        type: group.group_type,
-                        description: group.description,
-                        academic_year: group.academic_year,
-                        semester: group.semester,
-                        created_at: group.created_at,
-                        max_students: group.max_students,
-                    }
-                });
-            } else {
-                return res.status(403).json({
-                    success: false,
-                    error: "Access denied or group not found"
-                });
-            }
+            return res.json({
+                success: true,
+                group: {
+                    uid: req.group.group_uid,
+                    name: req.group.group_name,
+                    type: req.group.group_type,
+                    description: req.group.description,
+                    academic_year: req.group.academic_year,
+                    semester: req.group.semester,
+                    created_at: req.group.created_at,
+                    max_students: req.group.max_students,
+                }
+            });
 
         } catch (error) {
             console.error('Error in getGroupPublicData:', error);

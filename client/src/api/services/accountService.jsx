@@ -1,77 +1,96 @@
 import { createAccount, getAllDataBySessionToken } from "../responces/account";
 import { DatabaseManager } from "../../components/Plugins/Storage/DatabaseManager";
-import { generateEncryptionKey, encryptKeyWithPassword, generateSalt } from "./cryptoService";
+import { encryptPrivateKeyWithPassword, generateSalt, generateRSAKeyPair, exportPrivateKey, exportPublicKey, generateHash } from "./cryptoService";
 
 class AccountService {
-    constructor() {
-    }
+    constructor() {}
 
-    async getDataBySession(token) {
+    async getDataBySession() {
         try {
-            if (!token) {
-                throw new Error("Токен аутентификации не найден");
-            }
-
-            const response = await getAllDataBySessionToken(token);
-            console.log(response)
+            const response = await getAllDataBySessionToken();
 
             if (response.success) {
-                await DatabaseManager.set("data", "username", response.account.uid);
-                await DatabaseManager.set("keys", "encrypted_account_key", response.account.encrypted_key);
-                await DatabaseManager.set("keys", "encrypted_account_key_iv", response.account.encrypted_iv);
-                await DatabaseManager.set("keys", "encrypted_account_key_salt", response.account.salt);
+                // Сохраняем данные в локальное хранилище
+                await DatabaseManager.set("keys", "account_enc_key", response.account.private_key);
+                await DatabaseManager.set("keys", "account_iv", response.account.iv);
+                await DatabaseManager.set("keys", "account_salt", response.account.salt);
+                await DatabaseManager.set("data", "public_key", response.account.public_key);
 
                 return {
                     success: true,
                     account: {...response.account},
-                    is_compilted: response.account.is_compilted
+                    is_completed: response.account.is_completed
                 };
             }
+
+            return {
+                success: false,
+                message: response.message || "Ошибка получения данных",
+                is_completed: false,
+            };
         } catch (error) {
-            console.log(`Error ${error}`);
+            console.error(`Error ${error}`);
+            return {
+                success: false,
+                message: error.message,
+                is_completed: false,
+            };
         }
     }
 
-    async createAccount(token, username, password) {
+    async createAccount(username, password) {
         try {
-            if (!token) {
-                throw new Error("Токен аутентификации не найден");
-            }
 
-            // 1. Генерируем соль (просто вызови функцию)
+            // 1. Генерируем соль для пароля
             const salt = generateSalt(); // 32 байта в base64
             
-            // 2. Генерируем мастер-ключ аккаунта
-            const keyData = await generateEncryptionKey();
+            // 2. Генерируем пару ключей RSA (публичный/приватный)
+            const keyPair = await generateRSAKeyPair();
             
-            // 3. Шифруем ключ аккаунта паролем пользователя
-            const encryptedData = await encryptKeyWithPassword(
-                keyData.keyHex, 
+            // 3. Экспортируем ключи
+            const privateKeyPem = await exportPrivateKey(keyPair.privateKey);
+            const publicKeyPem = await exportPublicKey(keyPair.publicKey);
+            
+            // 4. Шифруем приватный ключ с помощью пароля пользователя
+            const encryptedPrivateKey = await encryptPrivateKeyWithPassword(
+                privateKeyPem, 
                 password, 
                 salt
             );
 
-            console.log(keyData.keyHex, password, salt)
-            console.log(encryptedData.encryptedKey, encryptedData.iv)
+            console.log("Ключи созданы:", {
+                privateKeyLength: privateKeyPem.length,
+                publicKeyLength: publicKeyPem.length,
+                saltLength: salt.length,
+                publicKeyPreview: publicKeyPem.substring(0, 100) + "...",
+                privateKeyPempreview: privateKeyPem.substring(0, 100) + "..."
+            });
 
-            // 4. Отправляем данные на сервер
+            const validationHash = await generateHash(password, salt)
+
+            // 5. Отправляем данные на сервер
             const response = await createAccount(
-                token,
                 username,
-                encryptedData.encryptedKey, // зашифрованный ключ
-                encryptedData.iv,           // IV для расшифровки
-                '',
-                salt                        // соль для пароля
+                publicKeyPem, // публичный ключ в PEM формате
+                encryptedPrivateKey.encryptedKey, // зашифрованный приватный ключ
+                validationHash, // validation (можно оставить пустым или добавить хеш)
+                salt, // соль для пароля
+                encryptedPrivateKey.iv // IV для шифрования
             );
 
             if (response.success) {
-                
+                // Сохраняем данные локально
+                await DatabaseManager.set("data", "username", username);
+                await DatabaseManager.set("keys", "account_enc_key", encryptedPrivateKey.encryptedKey);
+                await DatabaseManager.set("keys", "account_iv", encryptedPrivateKey.iv);
+                await DatabaseManager.set("keys", "account_salt", salt);
+                await DatabaseManager.set("data", "public_key", publicKeyPem);
+
                 console.log("Аккаунт успешно создан");
                 return {
                     success: true,
                     message: "Аккаунт создан успешно",
-                    key: encryptedData.encryptedKey,
-                    iv: encryptedData.iv,
+                    username: username,
                     salt: salt
                 };
             } else {
@@ -84,10 +103,25 @@ class AccountService {
         }
     }
 
-    // Дополнительно: функция для расшифровки ключа при логине
     async decryptAccountKey(encryptedKeyBase64, ivBase64, saltBase64, password) {
-        // Твоя логика расшифровки здесь
-        // Используй crypto.subtle.decrypt
+        try {
+            // Здесь будет логика расшифровки приватного ключа при входе
+            // Используй crypto.subtle.decrypt
+            
+            // 1. Создаем ключ из пароля и соли
+            // 2. Расшифровываем приватный ключ
+            // 3. Импортируем ключ обратно в CryptoKey
+            
+            // Эта функция будет использоваться при входе в аккаунт
+            console.log("Расшифровка ключа аккаунта...");
+            
+            // TODO: Реализовать логику расшифровки
+            
+            return null;
+        } catch (error) {
+            console.error("Ошибка расшифровки ключа:", error);
+            throw error;
+        }
     }
 }
 

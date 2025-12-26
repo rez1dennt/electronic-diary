@@ -3,7 +3,7 @@ import { lazy, Suspense, memo } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import GroupPage from "../../pages/GroupPage.jsx";
 import ProtectedRoute from './protectRouter.jsx';
-
+import { GroupProvider } from "../../context/GroupContext.jsx"
 
 // Ленивая загрузка
 const Home = lazy(() => import('../../pages/Home.jsx'));
@@ -17,6 +17,7 @@ const TimeTable = lazy(() => import('../../pages/TimeTable.jsx'));
 import ModeratorPage from '../../pages/ModeratorPage.jsx';
 import { StudentsPage } from '../../pages/StudentsPage.jsx';
 import GradesPage from '../../pages/GradesPage.jsx';
+import InvitePage from '../../pages/InvitePage.jsx';
 
 
 const Router = memo(() => {
@@ -31,6 +32,10 @@ const Router = memo(() => {
                     <LoginPage> 
         
                     </LoginPage>
+                } />
+
+                <Route path="/invite/:inviteId/" element={
+                    <InvitePage />
                 } />
 
                 {/* Account (protected) */}
@@ -51,8 +56,9 @@ const Router = memo(() => {
                 {/* Group public (protected) */}
                 <Route path="/group/:groupId/" element={
                     <ProtectedRoute requireAuth={true}>
-
-                        <Home />
+                        <GroupProvider>
+                            <Home />
+                        </GroupProvider>
                     </ProtectedRoute>
                 } />
 

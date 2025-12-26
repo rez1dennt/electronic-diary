@@ -7,56 +7,64 @@ export class AccountController {
 
     async createAccount(req: Request, res: Response) {
         try {
-            const { token, username, encrypted_account_key, encrypted_iv, encrypted_validation, salt } = req.body;
-            const session = AuthSessionServiceInstance.validateSession(token);
+            // НЕ проверяем сессию - она уже проверена middleware!
+            // Пользователь доступен через req.user
             
-            if (session) {
-                const account = AccountServiceInstance.createAccount(session.account_id, username, encrypted_account_key, encrypted_iv, encrypted_validation, salt);
-                if (account) {
-                    const resu = AccountServiceInstance.markProfileCompleted(account.id);
-                    
-                    if (resu) {
-                        return res.json({ success: true });
-                    }
-                    return res.json({ success: false });
-                }
-                return res.json({ success: false });
+            if (!req.user) {
+                return res.status(401).json({ success: false });
             }
+            
+            const { username, public_key, private_key, hash, salt, iv } = req.body;
+            console.log(req.user)
+            console.log(req.body)
+            
+            // Используем req.user.id вместо session.account_id
+            const account = AccountServiceInstance.createAccount(
+                req.user.id, // <-- Вот это ключевое изменение!
+                username,
+                public_key, 
+                private_key, 
+                hash, 
+                salt,
+                iv
+            );
+            
+            if (account) {
+                const resu = AccountServiceInstance.markProfileCompleted(account.id);
+                return res.json({ success: resu });
+            }
+            
             return res.json({ success: false });
+            
         } catch (error) {
             console.error('Error creating account:', error);
+            return res.status(500).json({ success: false, error: 'Internal error' });
         }
     }
 
     async getAccountDataBySessionToken(req: Request, res: Response) {
         try {
-            const { token } = req.body;
-            const session = AuthSessionServiceInstance.validateSession(token);
-            
-            if (session) {
-                const account = AccountServiceInstance.findByID(session.account_id);
-                if (account) {
-                    return res.json({ 
-                        success: true,
-                        account: {
-                            uid: account.account_uid,
-                            encrypted_key: account.encrypted_account_key,
-                            encrypted_validation: account.encrypted_validation,
-                            encrypted_iv: account.encrypted_iv,
-                            salt: account.salt,
-                            created_at: account.created_at,
-                            updated_at: account.updated_at,
-                            is_compilted: account.is_completed,
-                        }
-                    });
-                }
+            // Тоже не проверяем сессию - она уже есть
+            if (!req.user) {
+                return res.status(401).json({ success: false, code: 401 });
             }
-            return res.status(404).json({ 
-                success: false,
-                code: 404
+            
+            // Используем req.user напрямую
+            return res.json({ 
+                success: true,
+                account: {
+                    uid: req.user.account_uid,
+                    public_key: req.user.public_key,
+                    private_key: req.user.private_key,
+                    salt: req.user.salt,
+                    iv: req.user.iv,
+                    is_completed: req.user.is_completed,
+                }
             });
+            
         } catch (error) {
             console.error('Error getting account data:', error);
+            return res.status(500).json({ success: false });
         }
     }
 

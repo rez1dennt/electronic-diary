@@ -12,19 +12,21 @@ export class AccountService {
     createAccount(
         id: number,
         username: string,
-        encrypted_account_key: string,
-        encrypted_iv: string,
-        encrypted_validation: string,
-        salt: string
+        public_Key: string,
+        private_key: string,
+        hash: string,
+        salt: string,
+        iv: string
     ): Account | null {
         try {
             const stmt = this.db.prepare(`
                 UPDATE accounts 
                 SET account_uid = ?, 
-                    encrypted_account_key = ?, 
-                    encrypted_validation = ?,
+                    hash = ?, 
+                    public_key = ?,
+                    private_key = ?,
+                    iv = ?,
                     salt = ?,
-                    encrypted_iv = ?,
                     is_completed = 1,
                     updated_at = CURRENT_TIMESTAMP
                 WHERE id = ?
@@ -32,10 +34,11 @@ export class AccountService {
             
             const info = stmt.run(
                 username,
-                encrypted_account_key,
-                encrypted_validation,
+                hash,
+                public_Key,
+                private_key,
+                iv,
                 salt,
-                encrypted_iv,
                 id
             );
             
@@ -69,8 +72,8 @@ export class AccountService {
     createEmptyUser(): Account {
         const uid = `${Date.now()}-${Math.floor(Math.random() * 1000)}`;
         const stmt = this.db.prepare(`
-            INSERT INTO accounts (account_uid, encrypted_account_key, encrypted_iv, encrypted_validation, salt)
-            VALUES (?, '', '', '', '')
+            INSERT INTO accounts (account_uid, hash, public_key, private_key, iv, salt)
+            VALUES (?, '', '', '', '', '')
         `);
         const info = stmt.run(uid);
         return this.findByID(info.lastInsertRowid as number)!;
@@ -192,18 +195,20 @@ export class AccountService {
         }
     }
 
-    getGroupsUIDs(account_id: number): string[] {
+    public getGroupsUIDs(account_id: number): string[] {
         try {
             const rows = this.db.prepare(`
-                SELECT g.group_uid
-                FROM group_accounts ga
-                JOIN groups g ON g.id = ga.group_id
-                WHERE ga.account_id = ?
+                SELECT g.group_uid 
+                FROM groups g
+                INNER JOIN group_accounts ga ON g.id = ga.group_id
+                WHERE ga.account_id = ? 
+                AND g.is_active = 1
+                ORDER BY ga.joined_at DESC
             `).all(account_id) as { group_uid: string }[];
 
             return rows.map(row => row.group_uid);
         } catch (error) {
-            console.error('Error getting group UIDs:', error);
+            console.error('Error getting group UIDs for account:', error);
             return [];
         }
     }
@@ -229,21 +234,111 @@ export class AccountService {
         }
     }
 
-    isOwnGroupByUID(account_uid: string, group_uid: string): Group | null {
+    public getAllAccountGroups(account_uid: string): Array<{
+        group_uid: string;
+        group_name: string;
+        group_type: string;
+        joined_at: string;
+        is_owner: boolean;
+        role: string;
+    }> {
         try {
-            // Ищем группу по UID и проверяем связь с аккаунтом по UID
-            const row = this.db.prepare(`
-                SELECT g.*
+            // Находим account_id
+            const account = this.db.prepare(`
+                SELECT id FROM accounts WHERE account_uid = ?
+            `).get(account_uid) as { id: number } | undefined;
+
+            if (!account) {
+                return [];
+            }
+
+            const rows = this.db.prepare(`
+                SELECT 
+                    g.group_uid,
+                    g.group_name,
+                    g.group_type,
+                    ga.joined_at,
+                    CASE 
+                        WHEN gs.permissions = 1 THEN 1 
+                        ELSE 0 
+                    END as is_owner,
+                    CASE 
+                        WHEN gs.is_moderator = 1 THEN 'moderator'
+                        ELSE 'student'
+                    END as role
                 FROM groups g
                 INNER JOIN group_accounts ga ON g.id = ga.group_id
-                INNER JOIN accounts a ON ga.account_id = a.id
-                WHERE a.account_uid = ? AND g.group_uid = ?
-            `).get(account_uid, group_uid);
+                INNER JOIN group_students gs ON g.id = gs.group_id AND gs.account_id = ga.account_id
+                WHERE ga.account_id = ? 
+                AND g.is_active = 1
+                AND gs.is_active = 1
+                ORDER BY ga.joined_at DESC
+            `).all(account.id) as Array<{
+                group_uid: string;
+                group_name: string;
+                group_type: string;
+                joined_at: string;
+                is_owner: number;
+                role: string;
+            }>;
 
-            return (row as Group) || null;
+            return rows.map(row => ({
+                group_uid: row.group_uid,
+                group_name: row.group_name,
+                group_type: row.group_type,
+                joined_at: row.joined_at,
+                is_owner: row.is_owner === 1,
+                role: row.role
+            }));
+        } catch (error) {
+            console.error('Error getting account groups:', error);
+            return [];
+        }
+    }
+
+    public isOwnGroupByUID(account_uid: string, group_uid: string): Group | null {
+        try {
+            // 1. Находим account_id по account_uid
+            const account = this.db.prepare(`
+                SELECT id FROM accounts WHERE account_uid = ?
+            `).get(account_uid) as { id: number } | undefined;
+
+            if (!account) {
+                return null;
+            }
+
+            // 2. Проверяем связь аккаунта с группой через group_accounts
+            const group = this.db.prepare(`
+                SELECT g.* 
+                FROM groups g
+                INNER JOIN group_accounts ga ON g.id = ga.group_id
+                WHERE g.group_uid = ? 
+                AND ga.account_id = ?
+                AND g.is_active = 1
+            `).get(group_uid, account.id) as Group | undefined;
+
+            return group || null;
         } catch (error) {
             console.error('Error checking group ownership:', error);
             return null;
+        }
+    }
+
+    public getGroupsForAccount(account_id: number): Group[] {
+        try {
+            const rows = this.db.prepare(`
+                SELECT g.* 
+                FROM groups g
+                INNER JOIN group_accounts ga ON g.id = ga.group_id
+                WHERE ga.account_id = ? 
+                AND g.is_active = 1
+                ORDER BY g.created_at DESC
+            `).all(account_id) as Group[];
+
+            return rows;
+        } catch (error) {
+            console.error('Error getting groups for account:', error);
+            return [];
         }
     }
 }

@@ -8,20 +8,13 @@ import PrioritySection from "../components/home/PrioritySection.jsx";
 import {Button} from "../components/ui/button/button.jsx";
 import { ContentView } from "../components/ui/ContentView/ContentView.jsx";
 import { Layout } from "../components/ui/layout/layout.jsx";
-import { useModal } from "../components/Modals/hookUseModal/hookUseModal.jsx";
-
-
-import { useState } from "react";
+import { useModalActions } from "../context/modalContext.jsx";
 
 const Home = () => {
-	const { openModal, activeModal, modalProps, closeModal } = useModal();
 
 	const handleOpenAbsence = () => {
 		openModal('absence');
 	};
-	
-	const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
-	const [isModalOpen, setIsModalOpen] = useState(false);
 
 	return (
 		<>
@@ -29,9 +22,6 @@ const Home = () => {
 				<Layout orientation="vertical" gap="var(--gap-header-and-content)">
 					<PrioritySection onOpenAbsence={handleOpenAbsence} />
 				</Layout>
-
-				<Button onClick={() => setIsAuthModalOpen(true)}>Войти</Button>
-				<Button onClick={() => setIsModalOpen(true)}>Открыть модалку</Button>
 				
 				<Grades />
 				<HomeTimeTable />

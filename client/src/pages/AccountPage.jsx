@@ -9,15 +9,15 @@ import { useNavigate } from "react-router-dom";
 import { useEffect, useState } from "react";
 import AddingGroup from "../components/Modals/AddingGroup/AddingGroup.jsx";
 import ModalCreatingAccount from "../components/Modals/CreatingAccount/CreatingAccount.General.jsx";
-import { useAuth } from "../hook/useAuth.jsx";
 import { GroupServiceInstance } from "../api/services/groupService.jsx";
 import { DatabaseManager } from "../components/Plugins/Storage/DatabaseManager.jsx";
 import GetPassword from "../components/Modals/GetPassword/GetPassword.General.jsx";
+import { useModalActions } from "../context/modalContext.jsx";
 
 const AccountPage = () => {
-	const { token } = useAuth();
 	const [addGroup, setAddGroup] = useState(false);
 	const [showRegistration, setShowRegistration] = useState(false);
+	const { openModal } = useModalActions();
 
 	const [openGetPassword, setOpenGetPassword] = useState(false);
 
@@ -26,28 +26,30 @@ const AccountPage = () => {
 
 	useEffect(() => {
 		const handleRegistration = async () => {
-			if (!token) return;
-
 			try {
-				const res = await AccountServiceInstance.getDataBySession(token);
+				const res = await AccountServiceInstance.getDataBySession();
 
 				if (!res?.success) return;
 
-				if (res.is_compilted === 0) {
-					setShowRegistration(true);
+				if (res.is_completed === 0) {
+					openModal(ModalCreatingAccount, {}, {
+						title: 'Завершение регистрации',
+						showBack: true,
+						showNext: false
+					});
 				}
 				else {
 
 					setShowRegistration(false);
 
-					const key = await DatabaseManager.get("keys", "account_key")
+					const key = await DatabaseManager.get("data", "private_key")
 
 					if (!key) {
 						setOpenGetPassword(true)
 					}
 
 					const groupsRes = await GroupServiceInstance.getAllGroups();
-
+					
 					if (groupsRes?.success && Array.isArray(groupsRes.groups)) {
 						setGroups(groupsRes.groups);
 					}
@@ -58,7 +60,7 @@ const AccountPage = () => {
 		};
 
 		handleRegistration();
-	}, [token]);
+	}, []);
 
 
 	const navigate = useNavigate();
@@ -127,8 +129,6 @@ const AccountPage = () => {
 			<AddingGroup open={addGroup} onClose={() => setAddGroup(false)}/>
 				</>
 			)}
-
-			<ModalCreatingAccount open={showRegistration}></ModalCreatingAccount>
 
 			<GetPassword open={openGetPassword} onClose={() => setOpenGetPassword(false)}></GetPassword>
 		</>

@@ -1,6 +1,7 @@
 // context/AuthContext.jsx
 import { createContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { DatabaseManager } from '../components/Plugins/Storage/DatabaseManager';
+import { CookieManager } from '../components/Plugins/Storage/CookieManager';
 
 export const AuthContext = createContext(null);
 
@@ -16,7 +17,8 @@ export const AuthProvider = ({ children }) => {
         const initializeAuth = async () => {
             try {
                 // Получаем токен из IndexedDB
-                const token = await DatabaseManager.get("keys", "auth_token");
+                // const token = CookieManager.get("session_token");
+                const token = await DatabaseManager.get("keys", "session_token");
                 
                 // Проверяем валидность токена
                 const isValidToken = token && token !== "-1" && token !== "null" && token !== "";

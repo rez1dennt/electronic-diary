@@ -5,7 +5,7 @@ import { Text } from "../../ui/text/text.jsx";
 import { CheckerRequirements, Requirement } from "../../ui/CheckerReuirements/CheckerRequirements.jsx";
 import { useState, useMemo } from "react";
 import { Modal } from "../../ui/ModalView/ModalView.jsx";
-import { decryptKeyWithPassword } from "../../../api/services/cryptoService.jsx";
+import { decryptPrivateKeyWithPassword } from "../../../api/services/cryptoService.jsx";
 import { DatabaseManager } from "../../Plugins/Storage/DatabaseManager.jsx";
 
 const GetPassword = ({ open = false, onClose, className, ...props }) => {
@@ -13,17 +13,18 @@ const GetPassword = ({ open = false, onClose, className, ...props }) => {
     const [password, setPassword] = useState('');
 
     const handleCheck = async () => {
-        const enc_key = await DatabaseManager.get("keys", "encrypted_account_key")
-        const enc_iv = await DatabaseManager.get("keys", "encrypted_account_key_iv")
-        const enc_salt = await DatabaseManager.get("keys", "encrypted_account_key_salt")
+        const enc_key = await DatabaseManager.get("keys", "account_enc_key")
+        const enc_iv = await DatabaseManager.get("keys", "account_iv")
+        const enc_salt = await DatabaseManager.get("keys", "account_salt")
 
-        const key = await decryptKeyWithPassword(enc_key, enc_iv, password, enc_salt);
-
-        console.log(key)
+        const key = await decryptPrivateKeyWithPassword(enc_key, enc_iv, password, enc_salt);
 
         if (key) {
-            await DatabaseManager.set("keys", "account_key", key)
+            await DatabaseManager.set("data", "private_key", key)
         }
+
+        onClose();
+        window.location.reload();
     }
 
     const handleChange = (e) => {

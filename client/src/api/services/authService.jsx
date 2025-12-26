@@ -1,5 +1,6 @@
 import { checkSession, checkConfirmedLogin } from "../responces/auth";
 import { DatabaseManager } from "../../components/Plugins/Storage/DatabaseManager";
+import { CookieManager } from "../../components/Plugins/Storage/CookieManager";
 
 class AuthService {
     constructor() {
@@ -9,8 +10,8 @@ class AuthService {
         try {
             const response = await checkSession(token, platform);
             if (response.success) {
-                await DatabaseManager.set("keys", "auth_token", response.data.token);
-                await DatabaseManager.set("keys", "auth_user", response.data.user);
+                await DatabaseManager.set("keys", "session_token", response.data.token)
+                // CookieManager.set("session_token", response.data.token, 30);
 
                 return {
                     success: true,
@@ -19,11 +20,6 @@ class AuthService {
                 };
             }
             else {
-                await DatabaseManager.delete("keys", "login_token");
-                await DatabaseManager.delete("keys", "login_code");
-                await DatabaseManager.set("keys", "login_token", response.data.token);
-                await DatabaseManager.set("keys", "login_code", response.data.code);
-
                 return {
                     success: false,
                     needsCode: true,
@@ -44,7 +40,8 @@ class AuthService {
         const response = await checkConfirmedLogin(token);
 
         if (response.confirmed) {
-            await DatabaseManager.set("keys", "auth_token", response.token);
+            await DatabaseManager.set("keys", "session_token", response.token)
+            // CookieManager.set("session_token", response.token, 30);
         }
         return response
     }
