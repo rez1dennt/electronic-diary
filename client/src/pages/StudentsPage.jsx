@@ -56,17 +56,17 @@ export const StudentsPage = () => {
 	
 	const handleSaveStudent = (id, { subgroup, isAdmin, status }) => {
 		setStudents(prev =>
-			prev.map(s =>
-				s.id === id
+			prev.map(student =>
+				student.id === id
 					? {
-						...s,
+						...student,
 						subgroup,
 						group: subgroup === 0 ? "1 п/г" : "2 п/г",
 						isAdmin,
 						status,
 						colorScheme: status === "Болеет" ? "blue" : status === "По документу" ? "purple" : isAdmin ? "purple" : "default"
 					}
-					: s
+					: student
 			)
 		);
 	};

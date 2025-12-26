@@ -6,7 +6,7 @@ export const createToggleAdmin = (setStudents) => (studentId) => {
 	} : student));
 };
 export const createDeleteStudent = (setStudents, setSelectedStudentId) => (studentId) => {
-	setStudents(prev => prev.filter(s => s.id !== studentId));
+	setStudents(prev => prev.filter(student => student.id !== studentId));
 	setSelectedStudentId(null);
 };
 export const createStartAddingStudent = (setIsAddingStudent, setFullName, setGroup) => () => {

@@ -1,5 +1,5 @@
 
-const API_URL = import.meta.env.VITE_API_URL;
+const API_URL = 'https://dolores-subtransparent-unrobustly.ngrok-free.dev/api';
 
 // GET запрос
 export async function apiGet(endpoint) {
