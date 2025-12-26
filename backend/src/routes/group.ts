@@ -11,7 +11,7 @@ router.post('/createGroup', groupController.createGroup.bind(groupController));
 router.post('/all', groupController.getAllGroupsUID.bind(groupController));
 
 // scoped routes - с :id
-routerScoped.get('/getPublic', groupController.getGroupPublicData.bind(groupController))
+routerScoped.post('/getPublic', groupController.getGroupPublicData.bind(groupController))
 routerScoped.post('/getStudentUid', groupController.getAllStudentRecordsUIDs.bind(groupController))
 
 // Dev routes

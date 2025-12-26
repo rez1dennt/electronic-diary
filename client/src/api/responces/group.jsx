@@ -24,9 +24,7 @@ export async function getAllGroups() {
 
 
 export async function getGroupData(group_uid) {
-    return RequestService.post(`${API_URL}/group/${group_uid}/getPublic`, {
-        account_uid
-    });
+    return RequestService.post(`${API_URL}/group/${group_uid}/getPublic`, {});
 }
 
 export async function getStudentsUid(group_uid) {

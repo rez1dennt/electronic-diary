@@ -375,8 +375,7 @@ export class GroupService {
                     account_id = ?,
                     grade_key = ?,
                     status = 'active',
-                    joinHash = NULL,
-                    updated_at = CURRENT_TIMESTAMP
+                    joinHash = NULL
                 WHERE id = ?
             `).run(
                     account_id,
