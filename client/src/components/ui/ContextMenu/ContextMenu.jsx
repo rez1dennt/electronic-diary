@@ -1,31 +1,31 @@
 import "./ContextMenu.scss";
-import React, { useEffect, useRef, useState, useLayoutEffect } from "react";
+import React, { useEffect, useRef, useState, useLayoutEffect, useCallback, useMemo } from "react";
 import { Layout } from "../layout/layout.jsx";
 import { Text } from "../text/text.jsx";
 import { ChevronDownIcon } from "../icons/icons.jsx";
 import ReactDOM from 'react-dom';
 
-export const ContextMenu = ({
-  items = [],
-  onClose,
-  isSubmenu = false,
-  className = "",
-  textOnly = false,
-  x = 0,
-  y = 0,
-  parentRef,
-  parentItemIndex
-}) => {
+export const ContextMenu = React.memo(({
+                                         items = [],
+                                         onClose,
+                                         isSubmenu = false,
+                                         className = "",
+                                         textOnly = false,
+                                         x = 0,
+                                         y = 0,
+                                         parentRef,
+                                         parentItemIndex
+                                       }) => {
   const ref = useRef(null);
   const [submenu, setSubmenu] = useState(null);
   const [hoveredIndex, setHoveredIndex] = useState(null);
   const [position, setPosition] = useState({ x, y });
   const [isPositioned, setIsPositioned] = useState(false);
-
+  
   // ПОЗИЦИОНИРОВАНИЕ ДЛЯ ОСНОВНОГО МЕНЮ
   useLayoutEffect(() => {
     if (isSubmenu || !ref.current) return;
-
+    
     const calculatePosition = () => {
       if (!ref.current) return;
       
@@ -50,7 +50,7 @@ export const ContextMenu = ({
       setPosition({ x: Math.max(safetyMargin, posX), y: Math.max(safetyMargin, posY) });
       setIsPositioned(true);
     };
-
+    
     const timer = setTimeout(calculatePosition, 10);
     
     window.addEventListener('resize', calculatePosition);
@@ -60,11 +60,11 @@ export const ContextMenu = ({
       window.removeEventListener('resize', calculatePosition);
     };
   }, [x, y, isSubmenu]);
-
+  
   // ПОЗИЦИОНИРОВАНИЕ ДЛЯ SUBMENU
   useLayoutEffect(() => {
     if (!isSubmenu || !ref.current || !parentRef?.current) return;
-
+    
     const calculateSubmenuPosition = () => {
       if (!ref.current || !parentRef.current) return;
       
@@ -94,12 +94,12 @@ export const ContextMenu = ({
       setPosition({ x: posX, y: posY });
       setIsPositioned(true);
     };
-
+    
     const timer = setTimeout(calculateSubmenuPosition, 10);
     
     return () => clearTimeout(timer);
   }, [isSubmenu, parentRef]);
-
+  
   // Закрытие при клике вне и Escape
   useEffect(() => {
     if (isSubmenu) return;
@@ -128,8 +128,9 @@ export const ContextMenu = ({
       document.removeEventListener("keydown", handleEscape);
     };
   }, [onClose, isSubmenu]);
-
-  const clearHoverClasses = () => {
+  
+  // ✅ ОПТИМИЗАЦИЯ: Мемоизируем функцию очистки hover классов
+  const clearHoverClasses = useCallback(() => {
     if (ref.current) {
       ref.current.classList.remove(
         "hover-color-red",
@@ -141,9 +142,10 @@ export const ContextMenu = ({
         "hover-color-black"
       );
     }
-  };
-
-  const handleItemMouseEnter = (index, item) => {
+  }, []);
+  
+  // ✅ ОПТИМИЗАЦИЯ: Мемоизируем обработчики
+  const handleItemMouseEnter = useCallback((index, item) => {
     setHoveredIndex(index);
     
     if (!textOnly) {
@@ -153,6 +155,7 @@ export const ContextMenu = ({
       }
     }
     
+    // ✅ ОПТИМИЗАЦИЯ: Ленивая загрузка submenu только при hover
     if (item.children) {
       setSubmenu({
         items: item.children,
@@ -161,28 +164,53 @@ export const ContextMenu = ({
     } else {
       setSubmenu(null);
     }
-  };
-
-  const handleItemMouseLeave = (item) => {
+  }, [textOnly, clearHoverClasses]);
+  
+  const handleItemMouseLeave = useCallback((item) => {
     if (!item.children) {
       setHoveredIndex(null);
     }
-  };
-
-  const handleItemClick = (e, item) => {
+  }, []);
+  
+  const handleItemClick = useCallback((e, item) => {
     e.stopPropagation();
     if (item.disabled) return;
     if (item.onClick) item.onClick();
     if (!item.children) onClose?.();
-  };
-
-  const handleClose = () => {
+  }, [onClose]);
+  
+  const handleClose = useCallback(() => {
     setSubmenu(null);
     if (!isSubmenu && onClose) {
       onClose();
     }
-  };
-
+  }, [isSubmenu, onClose]);
+  
+  // ✅ ОПТИМИЗАЦИЯ: Мемоизируем рендеринг items
+  const renderedItems = useMemo(() => {
+    return items.map((item, i) => (
+      <Layout
+        key={i}
+        className={`contextMenu__item ${item.color ? `color-${item.color}` : ""} ${
+          item.disabled ? "disabled" : ""
+        } ${hoveredIndex !== null && hoveredIndex !== i ? "faded" : ""}`}
+        space_between={true}
+        onMouseEnter={() => handleItemMouseEnter(i, item)}
+        onMouseLeave={() => handleItemMouseLeave(item)}
+        onClick={(e) => handleItemClick(e, item)}
+      >
+        <Layout className="contextMenu__item_label" gap="15px">
+          {item.icon && <span className="contextMenu__item_icon">{item.icon}</span>}
+          <Text variant="subtitle">{item.label}</Text>
+        </Layout>
+        
+        {item.children && (
+          <ChevronDownIcon size="small" className="contextMenu__arrow" />
+        )}
+      </Layout>
+    ));
+  }, [items, hoveredIndex, handleItemMouseEnter, handleItemMouseLeave, handleItemClick]);
+  
   // Создаем содержимое меню
   const menuContent = (
     <Layout
@@ -201,27 +229,7 @@ export const ContextMenu = ({
       }}
       onMouseLeave={() => !isSubmenu && setHoveredIndex(null)}
     >
-      {items.map((item, i) => (
-        <Layout
-          key={i}
-          className={`contextMenu__item ${item.color ? `color-${item.color}` : ""} ${
-            item.disabled ? "disabled" : ""
-          } ${hoveredIndex !== null && hoveredIndex !== i ? "faded" : ""}`}
-          space_between={true}
-          onMouseEnter={() => handleItemMouseEnter(i, item)}
-          onMouseLeave={() => handleItemMouseLeave(item)}
-          onClick={(e) => handleItemClick(e, item)}
-        >
-          <Layout className="contextMenu__item_label" gap="15px">
-            {item.icon && <span className="contextMenu__item_icon">{item.icon}</span>}
-            <Text variant="subtitle">{item.label}</Text>
-          </Layout>
-          
-          {item.children && (
-            <ChevronDownIcon size="small" className="contextMenu__arrow" />
-          )}
-        </Layout>
-      ))}
+      {renderedItems}
       
       {/* SUBMENU РЕНДЕРИТСЯ ВНУТРИ, А НЕ ОТДЕЛЬНО */}
       {submenu && (
@@ -236,14 +244,16 @@ export const ContextMenu = ({
       )}
     </Layout>
   );
-
+  
   // ТОЛЬКО КОРНЕВОЕ МЕНЮ ЧЕРЕЗ ПОРТАЛ
   if (!isSubmenu) {
     return ReactDOM.createPortal(menuContent, document.body);
   }
-
+  
   // SUBMENU РЕНДЕРИМ КАК ОБЫЧНЫЙ REACT ЭЛЕМЕНТ
   return menuContent;
-};
+});
 
-export default React.memo(ContextMenu);
+ContextMenu.displayName = 'ContextMenu';
+
+export default ContextMenu;
