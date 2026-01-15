@@ -2,7 +2,6 @@ import { Router } from 'express';
 import authRoutes from './auth';
 import accountRoutes from './account';
 import loginRoutes from './loginAttempts';
-import telegramRoutes from './telegram';
 import groupRoutes from './group';
 import invitrRoutes from './invites';
 import { getAuthMiddleware } from '../middleware';
@@ -19,7 +18,6 @@ const router = Router();
 router.use('/auth', authRoutes);
 router.use('/account', authMiddleware, accountRoutes);
 router.use('/attempts', loginRoutes);
-router.use('/telegram', telegramRoutes);
 router.use('/group', authMiddleware, groupRoutes);
 
 router.use('/invites', authMiddleware, invitrRoutes);

@@ -25,7 +25,7 @@ export class InviteController {
             }
 
             // Найти группу по uid
-            const group = GroupServiceInstance.getGroupDataByUID(group_uid);
+            const group = await GroupServiceInstance.getGroupDataByUID(group_uid);
             if (!group) {
                 return res.status(404).json({
                     success: false,
@@ -34,7 +34,7 @@ export class InviteController {
             }
 
             // Получить student_uid текущего пользователя в группе
-            const ownerStudent = GroupServiceInstance.getStudentData(group.id, req.user.id);
+            const ownerStudent = await GroupServiceInstance.getStudentData(group.id, req.user.id);
             if (!ownerStudent) {
                 return res.status(403).json({
                     success: false,
@@ -43,7 +43,7 @@ export class InviteController {
             }
 
             // Проверить что account_id владелец
-            const isOwner = GroupServiceInstance.isOwner(group.id, ownerStudent.student_uid);
+            const isOwner = await GroupServiceInstance.isOwner(group.id, ownerStudent.student_uid);
             if (!isOwner) {
                 return res.status(403).json({
                     success: false,
@@ -52,7 +52,7 @@ export class InviteController {
             }
 
             // Получить все student_uid в группе
-            const existingStudentUIDs = GroupServiceInstance.getAllStudentRecordsUIDs(group.id);
+            const existingStudentUIDs = await GroupServiceInstance.getAllStudentRecordsUIDs(group.id);
 
             // Пройти по students и проверить наличие uid в группе
             const validStudents = [];
@@ -92,8 +92,8 @@ export class InviteController {
                 // Создаем инвайт - устанавливаем join_hash и статус invite
                 if (student.joinHash) {
 
-                    const hashResult = GroupServiceInstance.setJoinHash(student.student_uid, student.joinHash);
-                    const statusResult = GroupServiceInstance.setStatus(group.id, student.student_uid, 'invite');
+                    const hashResult = await GroupServiceInstance.setJoinHash(student.student_uid, student.joinHash);
+                    const statusResult = await GroupServiceInstance.setStatus(group.id, student.student_uid, 'invite');
 
                     if (hashResult && statusResult) {
                         createdInvites.push({
@@ -111,7 +111,7 @@ export class InviteController {
             }
             
             if (createdInvites.length > 0) {
-                const invite = InviteServiceInstance.createInvite(group.id, createdInvites.length, codeHash, salt);
+                const invite = await InviteServiceInstance.createInvite(group.id, createdInvites.length, codeHash, salt);
                 if (invite) {
                     return res.status(200).json({
                         success: true,
@@ -158,7 +158,7 @@ export class InviteController {
             }
 
             // 1. Проверяем валидность инвайта
-            const validation = InviteServiceInstance.validateInvite(token);
+            const validation = await InviteServiceInstance.validateInvite(token);
             if (!validation.success) {
                 return res.status(400).json({
                     success: false,
@@ -167,7 +167,7 @@ export class InviteController {
             }
 
             // 2. Получаем инвайт для информации о группе
-            const invite = InviteServiceInstance.getByToken(token);
+            const invite = await InviteServiceInstance.getByToken(token);
             if (!invite || !invite.group_id) {
                 return res.status(404).json({
                     success: false,
@@ -175,7 +175,7 @@ export class InviteController {
                 });
             }
 
-            const isCorrectCode = InviteServiceInstance.checkCode(invite.id, codeHash);
+            const isCorrectCode = await InviteServiceInstance.checkCode(invite.id, codeHash);
             if (!isCorrectCode) {
                 return res.status(400).json({
                     success: false,
@@ -184,7 +184,7 @@ export class InviteController {
             }
 
             // 3. Находим группу
-            const group = GroupServiceInstance.getGroupDataByID(invite.group_id);
+            const group = await GroupServiceInstance.getGroupDataByID(invite.group_id);
             if (!group) {
                 return res.status(404).json({
                     success: false,
@@ -193,7 +193,7 @@ export class InviteController {
             }
 
             // 4. Проверяем, не заполнена ли уже группа
-            const capacityCheck = GroupServiceInstance.canAddStudentToGroup(group.id);
+            const capacityCheck = await GroupServiceInstance.canAddStudentToGroup(group.id);
             if (!capacityCheck.canAdd) {
                 return res.status(400).json({
                     success: false,
@@ -202,7 +202,12 @@ export class InviteController {
             }
 
             // 5. Находим студента по join_hash
-            const student = GroupServiceInstance.getStudentDataByJoinHash(group.id, join_hash);
+            const studentResult = await GroupServiceInstance.getStudentDataByJoinHash(group.id, join_hash);
+            if (!studentResult.success || !studentResult.student) {
+                console.error(studentResult.error);
+                return;
+            }
+            const student = studentResult.student;
             if (!student) {
                 return res.status(404).json({
                     success: false,
@@ -219,7 +224,7 @@ export class InviteController {
             }
 
             // 8. Проверяем, не состоит ли уже аккаунт в этой группе
-            const existingInGroup = GroupServiceInstance.isAccountInGroup(group.id, req.user.id)
+            const existingInGroup = await GroupServiceInstance.isAccountInGroup(group.id, req.user.id)
 
             if (existingInGroup) {
                 return res.status(400).json({
@@ -229,7 +234,7 @@ export class InviteController {
             }
 
             // 9. Привязываем аккаунт к студенту (ОСНОВНАЯ ОПЕРАЦИЯ)
-            const result = GroupServiceInstance.addStudentAccount(group.id, student.student_uid, req.user.id);
+            const result = await GroupServiceInstance.addStudentAccount(group.id, student.student_uid, req.user.id);
             if (!result) {
                 return res.status(400).json({
                     success: false,
@@ -238,7 +243,7 @@ export class InviteController {
             }
 
             // 10. Увеличиваем счетчик использований инвайта
-            InviteServiceInstance.useInvite(invite.id);
+            await InviteServiceInstance.useInvite(invite.id);
 
             return res.status(200).json({
                 success: true,
@@ -266,7 +271,7 @@ export class InviteController {
 
     async getAll(req: Request, res: Response) {
         try {
-            const invites = InviteServiceInstance.getAll();
+            const invites = await InviteServiceInstance.getAll();
             return res.json({ success: true, data: invites });
         } catch (error) {
             console.error('Error getting accounts:', error);

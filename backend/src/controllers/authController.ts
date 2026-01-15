@@ -10,7 +10,7 @@ export class AuthSessionController {
         try {
             
             const { token, platform } = req.body;
-            const session = AuthSessionServiceInstance.validateSession(token);
+            const session = await AuthSessionServiceInstance.validateSession(token);
             if (session) {
                 return res.json({
                     success: true,
@@ -21,7 +21,7 @@ export class AuthSessionController {
                 })
                 
             } else {
-                const attempt = LoginAttemptServiceInstance.createAttempt(null, platform);
+                const attempt = await LoginAttemptServiceInstance.createAttempt(null, platform);
                 if (attempt) {
                     return res.json({
                         success: false,
@@ -57,7 +57,7 @@ export class AuthSessionController {
             }
 
             // 1. Проверяем попытку входа
-            const attempt = LoginAttemptServiceInstance.getValidAttempt(token, code);
+            const attempt = await LoginAttemptServiceInstance.getValidAttempt(token, code);
             if (!attempt) {
                 return res.status(401).json({
                     success: false,
@@ -66,16 +66,16 @@ export class AuthSessionController {
             }
 
             // 2. Ищем существующий аккаунт
-            let account = AccountServiceInstance.findByPlatform(platform, platform_user_id);
+            let account = await AccountServiceInstance.findByPlatform(platform, platform_user_id);
             let isNewAccount = false;
             let providerId: number | null = null;
 
             if (account) {
                 // Существующий пользователь
-                providerId = AccountServiceInstance.getProviderIdByPlatform(platform, account.id);
+                providerId = await AccountServiceInstance.getProviderIdByPlatform(platform, account.id);
             } else {
                 // Новый пользователь
-                const newAccount = AccountServiceInstance.createEmptyUser();
+                const newAccount = await AccountServiceInstance.createEmptyUser();
                 if (!newAccount) {
                     return res.status(500).json({
                         success: false,
@@ -87,7 +87,7 @@ export class AuthSessionController {
                 isNewAccount = true;
                 
                 // Привязываем платформу к новому аккаунту
-                providerId = AccountServiceInstance.bindPlatform(account.id, platform, platform_user_id);
+                providerId = await AccountServiceInstance.bindPlatform(account.id, platform, platform_user_id);
             }
 
             if (!providerId || !account) {
@@ -98,7 +98,7 @@ export class AuthSessionController {
             }
 
             // 3. Подтверждаем попытку входа (получаем ID подтвержденной попытки)
-            const confirmedAttemptId = LoginAttemptServiceInstance.confirmAttempt(token, providerId);
+            const confirmedAttemptId = await LoginAttemptServiceInstance.confirmAttempt(token, providerId);
             if (!confirmedAttemptId) {
                 return res.status(500).json({
                     success: false,
@@ -107,7 +107,7 @@ export class AuthSessionController {
             }
 
             // 4. Создаем сессию
-            const session = AuthSessionServiceInstance.createSession(account.id);
+            const session = await AuthSessionServiceInstance.createSession(account.id);
             if (!session) {
                 return res.status(500).json({
                     success: false,
@@ -116,7 +116,7 @@ export class AuthSessionController {
             }
 
             // 5. Связываем сессию с подтвержденной попыткой входа
-            const isBound = LoginAttemptServiceInstance.bindSession(confirmedAttemptId, session.id);
+            const isBound = await LoginAttemptServiceInstance.bindSession(confirmedAttemptId, session.id);
             if (!isBound) {
                 console.warn(`Failed to bind session ${session.id} to attempt ${confirmedAttemptId}`);
                 // Не прерываем процесс, так как сессия уже создана
@@ -161,7 +161,7 @@ export class AuthSessionController {
 
     async getAll(req: Request, res: Response) {
         try {
-            const accounts = AuthSessionServiceInstance.getAll();
+            const accounts = await AuthSessionServiceInstance.getAll();
             return res.json({ success: true, data: accounts });
         } catch (error) {
             console.error('Error getting accounts:', error);

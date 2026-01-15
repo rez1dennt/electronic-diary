@@ -5,28 +5,20 @@ dotenv.config();
 import cors from 'cors';
 import router from './routes/index';
 import cookieParser from 'cookie-parser';
-import { telegramBot } from "./bots/telegram/bot";
 import requestLogger from './middleware/logging';
 import { initializeMiddleware } from './middleware';
 
 
 initializeMiddleware()
 
-const WEBHOOK_URL = process.env.API_URL;
+const PORT = 3000;
 
 const app: Express = express();
-const PORT = process.env.PORT || 3000;
 
-// CORS с динамическим origin
-const corsOptions = {
-    origin: function (origin: string | undefined, callback: (err: Error | null, allow?: boolean) => void) {
-        callback(null, true);
-    },
-    optionsSuccessStatus: 200,
-    allowedHeaders: ['Content-Type', 'Authorization'],
-};
-
-app.use(cors(corsOptions));
+app.use(cors({
+    origin: process.env.CLIENT_URL || '*',
+    credentials: true,
+}));
 
 // Middleware
 app.use(cookieParser());
@@ -64,23 +56,10 @@ app.use((error: Error, req: Request, res: Response, next: Function) => {
     });
 });
 
-if (!WEBHOOK_URL) {
-    throw new Error("WEBHOOK_URL is not set");
-}
-
-(async () => {
-    await telegramBot.init();
-
-    await telegramBot.api.setWebhook(
-        `${WEBHOOK_URL}/telegram/webhook`
-    );
-    console.log("🤖 Telegram webhook установлен");
-})();
-
 
 // Запуск сервера
 app.listen(PORT, () => {
-    console.log(`🚀 Сервер запущен на порту ${PORT}`);
+    console.log("STARTED")
     console.log(`🔗 Health check: http://localhost:${PORT}/health`);
     console.log(`🔐 Эндпоинты сессий:`);
     console.log(`   POST http://localhost:${PORT}/api/auth/checkSession`);

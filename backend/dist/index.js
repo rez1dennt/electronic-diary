@@ -4,13 +4,24 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const express_1 = __importDefault(require("express"));
+const dotenv_1 = __importDefault(require("dotenv"));
+dotenv_1.default.config();
 const cors_1 = __importDefault(require("cors"));
 const index_1 = __importDefault(require("./routes/index"));
+const cookie_parser_1 = __importDefault(require("cookie-parser"));
+const logging_1 = __importDefault(require("./middleware/logging"));
+const middleware_1 = require("./middleware");
+(0, middleware_1.initializeMiddleware)();
+const PORT = 3000;
 const app = (0, express_1.default)();
-const PORT = process.env.PORT || 3000;
+app.use((0, cors_1.default)({
+    origin: process.env.CLIENT_URL || '*',
+    credentials: true,
+}));
 // Middleware
-app.use((0, cors_1.default)());
+app.use((0, cookie_parser_1.default)());
 app.use(express_1.default.json());
+app.use(logging_1.default);
 // Подключаем маршруты
 app.use('/api', index_1.default);
 // Health check endpoint
@@ -36,19 +47,9 @@ app.use((error, req, res, next) => {
         message: 'Внутренняя ошибка сервера'
     });
 });
-const bot_1 = require("./bots/telegram/bot");
-const WEBHOOK_URL = "https://dolores-subtransparent-unrobustly.ngrok-free.dev";
-if (!WEBHOOK_URL) {
-    throw new Error("WEBHOOK_URL is not set");
-}
-(async () => {
-    await bot_1.telegramBot.init();
-    await bot_1.telegramBot.api.setWebhook(`${WEBHOOK_URL}/api/telegram/webhook`);
-    console.log("🤖 Telegram webhook установлен");
-})();
 // Запуск сервера
 app.listen(PORT, () => {
-    console.log(`🚀 Сервер запущен на порту ${PORT}`);
+    console.log("STARTED");
     console.log(`🔗 Health check: http://localhost:${PORT}/health`);
     console.log(`🔐 Эндпоинты сессий:`);
     console.log(`   POST http://localhost:${PORT}/api/auth/checkSession`);

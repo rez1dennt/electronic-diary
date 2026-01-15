@@ -1,0 +1,199 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.createAuthMiddleware = createAuthMiddleware;
+exports.createExtendedAuthMiddleware = createExtendedAuthMiddleware;
+exports.corsWithAuth = corsWithAuth;
+exports.AuthRequired = AuthRequired;
+exports.RoleRequired = RoleRequired;
+const index_1 = require("../services/index");
+// Фабрика для создания middleware с поддержкой заголовка Authorization
+function createAuthMiddleware() {
+    return async function authMiddleware(req, res, next) {
+        try {
+            let token;
+            // ПРИОРИТЕТ 1: Проверяем Authorization header (Bearer token)
+            const authHeader = req.headers.authorization;
+            console.log(authHeader);
+            if (authHeader && authHeader.startsWith('Bearer ')) {
+                token = authHeader.substring(7); // Убираем "Bearer "
+            }
+            // ПРИОРИТЕТ 2: Если нет в Authorization, проверяем cookies
+            if (!token) {
+                token = req.cookies?.session_token;
+            }
+            // ПРИОРИТЕТ 3: Проверяем кастомный заголовок (опционально)
+            if (!token) {
+                token = req.headers['x-session-token'];
+            }
+            console.log('Получен токен:', token ? 'Да' : 'Нет');
+            if (!token) {
+                return res.status(401).json({
+                    success: false,
+                    error: 'Authentication required. No session token provided.'
+                });
+            }
+            // Проверяем валидность сессии
+            const session = await index_1.AuthSessionServiceInstance.validateSession(token);
+            if (!session) {
+                // Очищаем куку, если она была
+                // res.clearCookie('session_token');
+                return res.status(401).json({
+                    success: false,
+                    error: 'Invalid or expired session'
+                });
+            }
+            // Получаем аккаунт пользователя
+            const account = await index_1.AccountServiceInstance.findByID(session.account_id);
+            if (!account) {
+                // Если аккаунт не найден, отзываем сессию
+                index_1.AuthSessionServiceInstance.revokeSession(token);
+                // res.clearCookie('session_token');
+                return res.status(401).json({
+                    success: false,
+                    error: 'Account not found'
+                });
+            }
+            // Проверяем, активен ли аккаунт
+            if (!account.is_active) {
+                return res.status(403).json({
+                    success: false,
+                    error: 'Account is deactivated'
+                });
+            }
+            // Обновляем активность сессии
+            updateSessionActivity(token);
+            // Прикрепляем данные к запросу
+            req.user = account;
+            req.session = session;
+            next();
+        }
+        catch (error) {
+            console.error('Auth middleware error:', error);
+            return res.status(500).json({
+                success: false,
+                error: 'Internal authentication error'
+            });
+        }
+    };
+}
+// Обновленная функция для обновления активности сессии
+function updateSessionActivity(token) {
+    try {
+        // Предполагаем, что у AuthSessionServiceInstance есть метод для обновления активности
+        if (typeof index_1.AuthSessionServiceInstance.updateSessionActivity === 'function') {
+            index_1.AuthSessionServiceInstance.updateSessionActivity(token);
+        }
+    }
+    catch (error) {
+        console.error('Error updating session activity:', error);
+    }
+}
+// Расширенный middleware для проверки заголовков
+function createExtendedAuthMiddleware(options = {}) {
+    return async (req, res, next) => {
+        const authMiddleware = createAuthMiddleware();
+        // Сначала проверяем авторизацию
+        await authMiddleware(req, res, (err) => {
+            if (err) {
+                if (options.requireAuth === false) {
+                    // Если авторизация не обязательна, просто продолжаем
+                    return next();
+                }
+                return next(err);
+            }
+            // Если пользователь не авторизован и авторизация обязательна
+            if (!req.user && options.requireAuth !== false) {
+                return res.status(401).json({
+                    success: false,
+                    error: 'Authentication required'
+                });
+            }
+            // Проверка ролей
+            if (options.allowedRoles && req.user) {
+                // Предполагаем, что у Account есть поле role
+                const userRole = req.user.role || 'user';
+                if (!options.allowedRoles.includes(userRole)) {
+                    return res.status(403).json({
+                        success: false,
+                        error: 'Insufficient permissions'
+                    });
+                }
+            }
+            // Проверка завершенности регистрации
+            if (options.requireCompleted && req.user && !req.user.is_completed) {
+                return res.status(403).json({
+                    success: false,
+                    error: 'Account registration not completed'
+                });
+            }
+            next();
+        });
+    };
+}
+// Middleware для CORS с поддержкой Authorization заголовка
+function corsWithAuth() {
+    return (req, res, next) => {
+        const allowedOrigins = [
+            'http://localhost:3000',
+            'http://localhost:5173',
+            'https://yourdomain.com'
+        ];
+        const origin = req.headers.origin;
+        if (origin && allowedOrigins.includes(origin)) {
+            res.header('Access-Control-Allow-Origin', origin);
+        }
+        res.header('Access-Control-Allow-Credentials', 'true');
+        res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS, PATCH');
+        res.header('Access-Control-Allow-Headers', 'Origin, X-Requested-With, Content-Type, Accept, Authorization, X-Session-Token, ngrok-skip-browser-warning');
+        res.header('Access-Control-Expose-Headers', 'Set-Cookie, Authorization');
+        if (req.method === 'OPTIONS') {
+            return res.sendStatus(200);
+        }
+        next();
+    };
+}
+// Декораторы для маршрутов (опционально)
+function AuthRequired() {
+    return function (target, propertyKey, descriptor) {
+        const originalMethod = descriptor.value;
+        descriptor.value = async function (req, res, next) {
+            const authMiddleware = createAuthMiddleware();
+            return authMiddleware(req, res, async () => {
+                if (!req.user) {
+                    return res.status(401).json({
+                        success: false,
+                        error: 'Authentication required'
+                    });
+                }
+                return originalMethod.call(this, req, res, next);
+            });
+        };
+        return descriptor;
+    };
+}
+function RoleRequired(roles) {
+    return function (target, propertyKey, descriptor) {
+        const originalMethod = descriptor.value;
+        const requiredRoles = Array.isArray(roles) ? roles : [roles];
+        descriptor.value = async function (req, res, next) {
+            const authMiddleware = createAuthMiddleware();
+            return authMiddleware(req, res, async () => {
+                if (!req.user) {
+                    return res.status(401).json({
+                        success: false,
+                        error: 'Authentication required'
+                    });
+                }
+                const userRole = req.user.role || 'user';
+                if (!requiredRoles.includes(userRole)) {
+                    return res.status(403).json({
+                        success: false,
+                        error: 'Insufficient permissions'
+                    });
+                }
+                return originalMethod.call(this, req, res, next);
+            });
+        };
+        return descriptor;
+    };
+}

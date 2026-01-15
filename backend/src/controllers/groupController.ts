@@ -22,7 +22,7 @@ export class GroupController {
                 });
             }
 
-            const student_uid = GroupServiceInstance.getStudentData(req.group.id, req.user.id)
+            const student_uid = await GroupServiceInstance.getStudentData(req.group.id, req.user.id)
 
             if (!student_uid) {
                 return res.status(403).json({
@@ -31,7 +31,7 @@ export class GroupController {
                 });
             }
 
-            const isOwner = GroupServiceInstance.isOwner(req.group.id, student_uid.student_uid);
+            const isOwner = await GroupServiceInstance.isOwner(req.group.id, student_uid.student_uid);
             if (!isOwner) {
                 return res.status(403).json({
                     success: false,
@@ -39,7 +39,7 @@ export class GroupController {
                 });
             }
 
-            const studentsUids = GroupServiceInstance.getAllStudentRecordsUIDs(req.group.id);
+            const studentsUids = await GroupServiceInstance.getAllStudentRecordsUIDs(req.group.id);
             if (studentsUids) {
                 return res.json({
                     success: true,
@@ -63,7 +63,7 @@ export class GroupController {
 
     async getAll(req: Request, res: Response) {
         try {
-            const groups = GroupServiceInstance.getAll();
+            const groups = await GroupServiceInstance.getAll();
             return res.json({ success: true, data: groups });
         } catch (error) {
             console.error('Error getting accounts:', error);
@@ -75,7 +75,7 @@ export class GroupController {
     }
     async getAllStudents(req: Request, res: Response) {
         try {
-            const groups = GroupServiceInstance.getAllStudents();
+            const groups = await GroupServiceInstance.getAllStudents();
             return res.json({ success: true, data: groups });
         } catch (error) {
             console.error('Error getting accounts:', error);
@@ -137,7 +137,7 @@ export class GroupController {
             }
 
             // ===== 6. СОЗДАНИЕ ГРУППЫ =====
-            const result = GroupServiceInstance.createGroup({
+            const result = await GroupServiceInstance.createGroup({
                 id: req.user.id,
                 owner_student_uid,
                 max_students,
@@ -189,7 +189,7 @@ export class GroupController {
                 });
             }
 
-            const groups = AccountServiceInstance.getGroupsUIDs(req.user.id);
+            const groups = await AccountServiceInstance.getGroupsUIDs(req.user.id);
 
             return res.json({
                 success: true,

@@ -1,344 +1,391 @@
-import { Database } from "better-sqlite3";
-import { Account, Group } from "../types";
-import { GroupServiceInstance } from ".";
+// accountService.ts
+import { Pool, RowDataPacket, ResultSetHeader } from 'mysql2/promise';
+import { Account, Group } from '../types';
 
 export class AccountService {
-    private db: Database;
+    private pool: Pool;
 
-    constructor(db: Database) {
-        this.db = db;
+    constructor(pool: Pool) {
+        this.pool = pool;
     }
 
-    createAccount(
+    /**
+     * Создает или обновляет аккаунт
+     */
+    public async createAccount(
         id: number,
         username: string,
-        public_Key: string,
+        public_key: string,
         private_key: string,
         hash: string,
         salt: string,
         iv: string
-    ): Account | null {
+    ): Promise<Account | null> {
+        const connection = await this.pool.getConnection();
+        
         try {
-            const stmt = this.db.prepare(`
-                UPDATE accounts 
+            const [result] = await connection.execute<ResultSetHeader>(`
+                UPDATE accounts
                 SET account_uid = ?, 
                     hash = ?, 
-                    public_key = ?,
-                    private_key = ?,
-                    iv = ?,
-                    salt = ?,
+                    public_key = ?, 
+                    private_key = ?, 
+                    iv = ?, 
+                    salt = ?, 
                     is_completed = 1,
-                    updated_at = CURRENT_TIMESTAMP
+                    updated_at = NOW()
                 WHERE id = ?
-            `);
-            
-            const info = stmt.run(
-                username,
-                hash,
-                public_Key,
-                private_key,
-                iv,
-                salt,
-                id
-            );
-            
-            if (info.changes === 0) {
-                console.warn(`Account with id ${id} not found`);
+            `, [username, hash, public_key, private_key, iv, salt, id]);
+
+            if (result.affectedRows === 0) {
                 return null;
             }
-            
-            // Получаем обновленную запись
-            return this.findByID(id);
-            
-        } catch (error) {
-            console.error('Error updating account:', error);
+
+            return await this.findByID(id);
+        } catch (err) {
+            console.error('Error updating account:', err);
             return null;
+        } finally {
+            connection.release();
         }
     }
 
-    /** Находит пользователя по платформе (Telegram, VK и т.д.) и platform_user_id */
-    findByPlatform(platform: string, platform_user_id: string): Account | null {
-        const row = this.db.prepare(`
-            SELECT a.* 
-            FROM account_providers ap
-            JOIN accounts a ON a.id = ap.account_id
-            WHERE ap.platform_name = ? AND ap.platform_user_id = ?
-        `).get(platform, platform_user_id);
-
-        return (row as Account) || null;
-    }
-
-    /** Создает пустого пользователя */
-    createEmptyUser(): Account {
-        const uid = `${Date.now()}-${Math.floor(Math.random() * 1000)}`;
-        const stmt = this.db.prepare(`
-            INSERT INTO accounts (account_uid, hash, public_key, private_key, iv, salt)
-            VALUES (?, '', '', '', '', '')
-        `);
-        const info = stmt.run(uid);
-        return this.findByID(info.lastInsertRowid as number)!;
-    }
-
-    /** Отмечает, что профиль завершен */
-    markProfileCompleted(user_id: number): boolean {
+    /**
+     * Находит аккаунт по ID
+     */
+    public async findByID(account_id: number): Promise<Account | null> {
+        const connection = await this.pool.getConnection();
+        
         try {
-            const stmt = this.db.prepare(`
-                UPDATE accounts 
-                SET is_completed = 1, 
-                    updated_at = CURRENT_TIMESTAMP 
-                WHERE id = ?
-            `);
+            const [rows] = await connection.execute<RowDataPacket[]>(
+                'SELECT * FROM accounts WHERE id = ?',
+                [account_id]
+            );
+            
+            return (rows[0] as Account) || null;
+        } finally {
+            connection.release();
+        }
+    }
 
-            const result = stmt.run(user_id);
+    /**
+     * Находит аккаунт по UID
+     */
+    public async findByUID(account_uid: string): Promise<Account | null> {
+        const connection = await this.pool.getConnection();
+        
+        try {
+            const [rows] = await connection.execute<RowDataPacket[]>(
+                'SELECT * FROM accounts WHERE account_uid = ?',
+                [account_uid]
+            );
+            
+            return (rows[0] as Account) || null;
+        } finally {
+            connection.release();
+        }
+    }
 
-            if (result.changes === 0) {
-                console.warn(`Account with id ${user_id} not found for completion`);
+    /**
+     * Создает пустой аккаунт
+     */
+    public async createEmptyUser(): Promise<Account | null> {
+        const connection = await this.pool.getConnection();
+        
+        try {
+            const uid = `${Date.now()}-${Math.floor(Math.random() * 1000)}`;
+            
+            const [result] = await connection.execute<ResultSetHeader>(`
+                INSERT INTO accounts (account_uid, hash, public_key, private_key, iv, salt, created_at)
+                VALUES (?, '', '', '', '', '', NOW())
+            `, [uid]);
+
+            const insertId = result.insertId;
+            return await this.findByID(insertId);
+        } catch (err) {
+            console.error('Error creating empty user:', err);
+            return null;
+        } finally {
+            connection.release();
+        }
+    }
+
+    /**
+     * Проверяет, завершен ли профиль
+     */
+    public async isProfileCompleted(user_id: number): Promise<boolean> {
+        const connection = await this.pool.getConnection();
+        
+        try {
+            const [rows] = await connection.execute<RowDataPacket[]>(
+                'SELECT is_completed FROM accounts WHERE id = ?',
+                [user_id]
+            );
+            
+            return rows[0]?.is_completed === 1;
+        } finally {
+            connection.release();
+        }
+    }
+
+    /**
+     * Отмечает профиль как завершенный
+     */
+    public async markProfileCompleted(user_id: number): Promise<boolean> {
+        const connection = await this.pool.getConnection();
+        
+        try {
+            const [result] = await connection.execute<ResultSetHeader>(
+                'UPDATE accounts SET is_completed = 1, updated_at = NOW() WHERE id = ?',
+                [user_id]
+            );
+            
+            return result.affectedRows > 0;
+        } catch (err) {
+            console.error('Error marking profile as completed:', err);
+            return false;
+        } finally {
+            connection.release();
+        }
+    }
+
+    /**
+     * Привязывает платформу к аккаунту
+     */
+    public async bindPlatform(
+        account_id: number, 
+        platform: string, 
+        platform_user_id: string
+    ): Promise<number | null> {
+        const connection = await this.pool.getConnection();
+        
+        try {
+            const [result] = await connection.execute<ResultSetHeader>(`
+                INSERT INTO account_providers (account_id, platform_name, platform_user_id)
+                VALUES (?, ?, ?)
+                ON DUPLICATE KEY UPDATE 
+                    platform_user_id = VALUES(platform_user_id),
+                    updated_at = NOW()
+            `, [account_id, platform, platform_user_id]);
+
+            return result.insertId || null;
+        } catch (err) {
+            console.error('Error binding platform:', err);
+            return null;
+        } finally {
+            connection.release();
+        }
+    }
+
+    /**
+ * Получает ID провайдера по платформе и аккаунту
+ */
+public async getProviderIdByPlatform(platform: string, account_id: number): Promise<number | null> {
+    const connection = await this.pool.getConnection();
+    
+    try {
+        const [rows] = await connection.execute<RowDataPacket[]>(`
+            SELECT id FROM account_providers 
+            WHERE platform_name = ? AND account_id = ?
+            LIMIT 1
+        `, [platform, account_id]);
+        
+        return rows[0]?.id || null;
+    } catch (err) {
+        console.error('Error getting provider ID by platform:', err);
+        return null;
+    } finally {
+        connection.release();
+    }
+}
+
+// Добавьте этот метод в AccountService
+public async isOwnGroupByUID(account_uid: string, group_uid: string): Promise<Group | null> {
+    const connection = await this.pool.getConnection();
+    
+    try {
+        const [rows] = await connection.execute<RowDataPacket[]>(`
+            SELECT g.* 
+            FROM \`groups\` g
+            INNER JOIN group_accounts ga ON g.id = ga.group_id
+            INNER JOIN accounts a ON ga.account_id = a.id
+            WHERE a.account_uid = ? 
+            AND g.group_uid = ?
+            AND g.is_active = 1
+            LIMIT 1
+        `, [account_uid, group_uid]);
+        
+        return (rows[0] as Group) || null;
+    } catch (err) {
+        console.error('Error checking group access:', err);
+        return null;
+    } finally {
+        connection.release();
+    }
+}
+
+    /**
+     * Получает UID групп аккаунта
+     */
+    public async getGroupsUIDs(account_id: number): Promise<string[]> {
+        const connection = await this.pool.getConnection();
+        
+        try {
+            const [rows] = await connection.execute<RowDataPacket[]>(`
+                SELECT g.group_uid 
+                FROM \`groups\` g
+                INNER JOIN group_accounts ga ON g.id = ga.group_id
+                WHERE ga.account_id = ? 
+                AND g.is_active = 1
+                ORDER BY ga.joined_at DESC
+            `, [account_id]);
+            
+            return rows.map(r => r.group_uid as string);
+        } finally {
+            connection.release();
+        }
+    }
+
+    /**
+     * Получает аккаунт по ID платформы
+     */
+    public async findByPlatform(platform: string, platform_user_id: string): Promise<Account | null> {
+        const connection = await this.pool.getConnection();
+        
+        try {
+            const [rows] = await connection.execute<RowDataPacket[]>(`
+                SELECT a.* 
+                FROM accounts a
+                INNER JOIN account_providers ap ON a.id = ap.account_id
+                WHERE ap.platform_name = ? 
+                AND ap.platform_user_id = ?
+                LIMIT 1
+            `, [platform, platform_user_id]);
+            
+            return (rows[0] as Account) || null;
+        } finally {
+            connection.release();
+        }
+    }
+
+    /**
+     * Обновляет публичный ключ
+     */
+    public async updatePublicKey(account_id: number, public_key: string): Promise<boolean> {
+        const connection = await this.pool.getConnection();
+        
+        try {
+            const [result] = await connection.execute<ResultSetHeader>(
+                'UPDATE accounts SET public_key = ?, updated_at = NOW() WHERE id = ?',
+                [public_key, account_id]
+            );
+            
+            return result.affectedRows > 0;
+        } catch (err) {
+            console.error('Error updating public key:', err);
+            return false;
+        } finally {
+            connection.release();
+        }
+    }
+
+    /**
+     * Проверяет, существует ли username
+     */
+    public async isUsernameTaken(username: string): Promise<boolean> {
+        const connection = await this.pool.getConnection();
+        
+        try {
+            const [rows] = await connection.execute<RowDataPacket[]>(
+                'SELECT id FROM accounts WHERE account_uid = ?',
+                [username]
+            );
+            
+            return rows.length > 0;
+        } finally {
+            connection.release();
+        }
+    }
+
+    /**
+     * Получает все аккаунты (админка)
+     */
+    public async getAll(): Promise<Account[]> {
+        const connection = await this.pool.getConnection();
+        
+        try {
+            const [rows] = await connection.execute<RowDataPacket[]>(
+                'SELECT * FROM accounts ORDER BY created_at DESC'
+            );
+            
+            return rows as Account[];
+        } finally {
+            connection.release();
+        }
+    }
+
+    /**
+     * Удаляет аккаунт (мягкое удаление)
+     */
+    public async deactivateAccount(account_id: number): Promise<boolean> {
+        const connection = await this.pool.getConnection();
+        
+        try {
+            await connection.beginTransaction();
+
+            // Мягкое удаление аккаунта
+            const [accountResult] = await connection.execute<ResultSetHeader>(
+                'UPDATE accounts SET is_active = 0, updated_at = NOW() WHERE id = ?',
+                [account_id]
+            );
+
+            if (accountResult.affectedRows === 0) {
+                await connection.rollback();
                 return false;
             }
 
-            console.log(`Account ${user_id} marked as completed`);
+            await connection.commit();
             return true;
-        } catch (error) {
-            console.error('Error marking profile as completed:', error);
-            return false;
-        }
-    }
-
-    /** Проверяет, завершен ли профиль */
-    isProfileCompleted(user_id: number): boolean {
-        try {
-            const row = this.db.prepare(`
-                SELECT is_completed 
-                FROM accounts 
-                WHERE id = ?
-            `).get(user_id) as { is_completed: number } | undefined;
-
-            return row ? Boolean(row.is_completed) : false;
-        } catch (error) {
-            console.error('Error checking profile completion:', error);
-            return false;
-        }
-    }
-
-    /** Сбрасывает статус завершения профиля */
-    resetProfileCompletion(user_id: number): boolean {
-        try {
-            const stmt = this.db.prepare(`
-                UPDATE accounts 
-                SET is_completed = 0, 
-                    updated_at = CURRENT_TIMESTAMP 
-                WHERE id = ?
-            `);
-
-            const result = stmt.run(user_id);
-            return result.changes > 0;
-        } catch (error) {
-            console.error('Error resetting profile completion:', error);
-            return false;
-        }
-    }
-
-    /** Привязывает платформу к существующему аккаунту */
-    bindPlatform(account_id: number, platform: string, platform_user_id: string): number {
-        const result = this.db.prepare(`
-            INSERT INTO account_providers (account_id, platform_name, platform_user_id)
-            VALUES (?, ?, ?)
-            ON CONFLICT(account_id, platform_name) DO UPDATE SET platform_user_id=excluded.platform_user_id
-        `).run(account_id, platform, platform_user_id);
-
-        return result.lastInsertRowid as number;
-    }
-
-    /** Поиск по публичному UID */
-    findByUID(account_uid: string): Account | null {
-        const row = this.db.prepare(`SELECT * FROM accounts WHERE account_uid = ?`).get(account_uid);
-        return (row as Account) || null;
-    }
-
-    /** Получение аккаунта по внутреннему ID */
-    findByID(account_id: number): Account | null {
-        const row = this.db.prepare(`SELECT * FROM accounts WHERE id = ?`).get(account_id);
-        return (row as Account) || null;
-    }
-
-    getAll(): Account[] {
-        const rows = this.db.prepare(`SELECT * FROM accounts`).all() as Account[];
-        return rows;
-    }
-
-    getProviderIdByPlatform(platform: string, accountId: number): number | null {
-        try {
-            const row = this.db.prepare(`
-                SELECT id FROM account_providers 
-                WHERE platform_name = ? AND account_id = ?
-            `).get(platform, accountId) as { id: number } | undefined;
-
-            return row?.id || null;
-        } catch (error) {
-            console.error('Error getting provider ID:', error);
-            return null;
-        }
-    }
-
-    getGroupsIDs(account_id: number): number[] {
-        try {
-            const rows = this.db.prepare(`
-                SELECT group_id 
-                FROM group_accounts 
-                WHERE account_id = ?
-            `).all(account_id) as { group_id: number }[];
-
-            return rows.map(row => row.group_id);
-        } catch (error) {
-            console.error('Error getting group IDs:', error);
-            return [];
-        }
-    }
-
-    public getGroupsUIDs(account_id: number): string[] {
-        try {
-            const rows = this.db.prepare(`
-                SELECT g.group_uid 
-                FROM groups g
-                INNER JOIN group_accounts ga ON g.id = ga.group_id
-                WHERE ga.account_id = ? 
-                AND g.is_active = 1
-                ORDER BY ga.joined_at DESC
-            `).all(account_id) as { group_uid: string }[];
-
-            return rows.map(row => row.group_uid);
-        } catch (error) {
-            console.error('Error getting group UIDs for account:', error);
-            return [];
-        }
-    }
-
-    isOwnGroupByID(account_id: number, group_id: number): Group | null {
-        try {
-            // Проверяем, есть ли связка в group_accounts
-            const row = this.db.prepare(`
-                SELECT ga.group_id
-                FROM group_accounts ga
-                WHERE ga.account_id = ? AND ga.group_id = ?
-            `).get(account_id, group_id);
-
-            if (!row) {
-                return null; // Нет доступа к группе
-            }
-
-            return GroupServiceInstance.getGroupDataByID(group_id);
             
-        } catch (error) {
-            console.error('Error checking group ownership:', error);
-            return null;
+        } catch (err) {
+            await connection.rollback();
+            console.error('Error deactivating account:', err);
+            return false;
+        } finally {
+            connection.release();
         }
     }
 
-    public getAllAccountGroups(account_uid: string): Array<{
-        group_uid: string;
-        group_name: string;
-        group_type: string;
-        joined_at: string;
-        is_owner: boolean;
-        role: string;
+    /**
+     * Получает статистику по аккаунту
+     */
+    public async getAccountStats(account_id: number): Promise<{
+        groups_count: number;
+        platforms_count: number;
+        created_at: Date;
+        last_login: Date | null;
     }> {
+        const connection = await this.pool.getConnection();
+        
         try {
-            // Находим account_id
-            const account = this.db.prepare(`
-                SELECT id FROM accounts WHERE account_uid = ?
-            `).get(account_uid) as { id: number } | undefined;
-
-            if (!account) {
-                return [];
-            }
-
-            const rows = this.db.prepare(`
+            const [rows] = await connection.execute<RowDataPacket[]>(`
                 SELECT 
-                    g.group_uid,
-                    g.group_name,
-                    g.group_type,
-                    ga.joined_at,
-                    CASE 
-                        WHEN gs.permissions = 1 THEN 1 
-                        ELSE 0 
-                    END as is_owner,
-                    CASE 
-                        WHEN gs.is_moderator = 1 THEN 'moderator'
-                        ELSE 'student'
-                    END as role
-                FROM groups g
-                INNER JOIN group_accounts ga ON g.id = ga.group_id
-                INNER JOIN group_students gs ON g.id = gs.group_id AND gs.account_id = ga.account_id
-                WHERE ga.account_id = ? 
-                AND g.is_active = 1
-                AND gs.is_active = 1
-                ORDER BY ga.joined_at DESC
-            `).all(account.id) as Array<{
-                group_uid: string;
-                group_name: string;
-                group_type: string;
-                joined_at: string;
-                is_owner: number;
-                role: string;
-            }>;
-
-            return rows.map(row => ({
-                group_uid: row.group_uid,
-                group_name: row.group_name,
-                group_type: row.group_type,
-                joined_at: row.joined_at,
-                is_owner: row.is_owner === 1,
-                role: row.role
-            }));
-        } catch (error) {
-            console.error('Error getting account groups:', error);
-            return [];
-        }
-    }
-
-    public isOwnGroupByUID(account_uid: string, group_uid: string): Group | null {
-        try {
-            // 1. Находим account_id по account_uid
-            const account = this.db.prepare(`
-                SELECT id FROM accounts WHERE account_uid = ?
-            `).get(account_uid) as { id: number } | undefined;
-
-            if (!account) {
-                return null;
-            }
-
-            // 2. Проверяем связь аккаунта с группой через group_accounts
-            const group = this.db.prepare(`
-                SELECT g.* 
-                FROM groups g
-                INNER JOIN group_accounts ga ON g.id = ga.group_id
-                WHERE g.group_uid = ? 
-                AND ga.account_id = ?
-                AND g.is_active = 1
-            `).get(group_uid, account.id) as Group | undefined;
-
-            return group || null;
-        } catch (error) {
-            console.error('Error checking group ownership:', error);
-            return null;
-        }
-    }
-
-    public getGroupsForAccount(account_id: number): Group[] {
-        try {
-            const rows = this.db.prepare(`
-                SELECT g.* 
-                FROM groups g
-                INNER JOIN group_accounts ga ON g.id = ga.group_id
-                WHERE ga.account_id = ? 
-                AND g.is_active = 1
-                ORDER BY g.created_at DESC
-            `).all(account_id) as Group[];
-
-            return rows;
-        } catch (error) {
-            console.error('Error getting groups for account:', error);
-            return [];
+                    a.created_at,
+                    (SELECT COUNT(*) FROM group_accounts WHERE account_id = ?) as groups_count,
+                    (SELECT COUNT(*) FROM account_providers WHERE account_id = ?) as platforms_count,
+                    (SELECT MAX(created_at) FROM sessions WHERE account_id = ?) as last_login
+                FROM accounts a
+                WHERE a.id = ?
+            `, [account_id, account_id, account_id, account_id]);
+            
+            return {
+                groups_count: rows[0]?.groups_count || 0,
+                platforms_count: rows[0]?.platforms_count || 0,
+                created_at: rows[0]?.created_at,
+                last_login: rows[0]?.last_login
+            };
+        } finally {
+            connection.release();
         }
     }
 }

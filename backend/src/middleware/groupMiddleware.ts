@@ -11,7 +11,7 @@ declare global {
 }
 
 export function groupAccessMiddleware(paramName: string = 'id') {
-    return (req: Request, res: Response, next: NextFunction) => {
+    return async (req: Request, res: Response, next: NextFunction) => {
         try {
             if (!req.user) {
                 return res.status(401).json({
@@ -33,7 +33,7 @@ export function groupAccessMiddleware(paramName: string = 'id') {
                 return next(); // Пропустить, если это не настоящий id
             }
 
-            const group = AccountServiceInstance.isOwnGroupByUID(
+            const group = await AccountServiceInstance.isOwnGroupByUID(
                 req.user.account_uid,
                 groupUID
             );

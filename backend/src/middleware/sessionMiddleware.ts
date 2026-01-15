@@ -50,7 +50,7 @@ export function createAuthMiddleware() {
             }
 
             // Проверяем валидность сессии
-            const session = AuthSessionServiceInstance.validateSession(token);
+            const session = await AuthSessionServiceInstance.validateSession(token);
 
             if (!session) {
                 // Очищаем куку, если она была
@@ -62,7 +62,7 @@ export function createAuthMiddleware() {
             }
 
             // Получаем аккаунт пользователя
-            const account = AccountServiceInstance.findByID(session.account_id);
+            const account = await AccountServiceInstance.findByID(session.account_id);
 
             if (!account) {
                 // Если аккаунт не найден, отзываем сессию

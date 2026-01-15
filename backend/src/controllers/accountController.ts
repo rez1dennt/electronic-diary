@@ -19,7 +19,7 @@ export class AccountController {
             console.log(req.body)
             
             // Используем req.user.id вместо session.account_id
-            const account = AccountServiceInstance.createAccount(
+            const account = await AccountServiceInstance.createAccount(
                 req.user.id, // <-- Вот это ключевое изменение!
                 username,
                 public_key, 
@@ -30,7 +30,7 @@ export class AccountController {
             );
             
             if (account) {
-                const resu = AccountServiceInstance.markProfileCompleted(account.id);
+                const resu = await AccountServiceInstance.markProfileCompleted(account.id);
                 return res.json({ success: resu });
             }
             
@@ -74,7 +74,7 @@ export class AccountController {
 
     async getAllAccounts(req: Request, res: Response) {
         try {
-            const accounts = AccountServiceInstance.getAll();
+            const accounts = await AccountServiceInstance.getAll();
             return res.json({ success: true, data: accounts });
         } catch (error) {
             console.error('Error getting accounts:', error);

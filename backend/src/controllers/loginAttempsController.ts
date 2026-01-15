@@ -13,7 +13,7 @@ export class LoginAttemptController {
         try {
             const { token } = req.body;
             
-            const result = LoginAttemptServiceInstance.checkConfirmToken(token);
+            const result = await LoginAttemptServiceInstance.checkConfirmToken(token);
             console.log(result, token)
             if (result) {
                 if (result.confirmed) {
@@ -33,7 +33,7 @@ export class LoginAttemptController {
 
     async getAll(req: Request, res: Response) {
         try {
-            const accounts = LoginAttemptServiceInstance.getAll();
+            const accounts = await LoginAttemptServiceInstance.getAll();
             return res.json({ success: true, data: accounts });
         } catch (error) {
             console.error('Error getting accounts:', error);

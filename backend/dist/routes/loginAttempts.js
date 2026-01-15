@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-const loginAttempsController_1 = require("../controllers/new/loginAttempsController");
+const loginAttempsController_1 = require("../controllers/loginAttempsController");
 const express_1 = require("express");
 const router = (0, express_1.Router)();
 const loginAttemptController = new loginAttempsController_1.LoginAttemptController();

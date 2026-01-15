@@ -1,7 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.LoginAttemptController = void 0;
-const services_1 = require("../../services");
+const services_1 = require("../services");
 class LoginAttemptController {
     constructor() {
     }
@@ -10,7 +10,7 @@ class LoginAttemptController {
     async checkConfirmedToken(req, res) {
         try {
             const { token } = req.body;
-            const result = services_1.LoginAttemptServiceInstance.checkConfirmToken(token);
+            const result = await services_1.LoginAttemptServiceInstance.checkConfirmToken(token);
             console.log(result, token);
             if (result) {
                 if (result.confirmed) {
@@ -31,7 +31,7 @@ class LoginAttemptController {
     }
     async getAll(req, res) {
         try {
-            const accounts = services_1.LoginAttemptServiceInstance.getAll();
+            const accounts = await services_1.LoginAttemptServiceInstance.getAll();
             return res.json({ success: true, data: accounts });
         }
         catch (error) {
