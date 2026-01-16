@@ -33,6 +33,12 @@ const GradesPage = () => {
 	const [isSelectMode, setIsSelectMode] = useState(false);
 	const {openContextMenu} = useContextMenu();
 	const pagedView = usePagedView(2);
+ 
+ 
+ 
+ 
+ 
+ 
 
 	const [groupFilter, setGroupFilter] = useState("all");
 	const [searchQuery, setSearchQuery] = useState("");
@@ -42,7 +48,7 @@ const GradesPage = () => {
 	const scroll = isMobile ? 'true' : 'false';
 	
 	const [cardsData, setCardsData] = useState([
-		{id: 1, title: "Айсин Рамиль", additionalText: "1 п/г", color: "green", grade: null},
+		{id: 1, title: "Айсин Рамиль", additionalText: "1 п/г", color: "blue", grade: null},
 		{id: 2, title: "Архипова Полина", additionalText: "1 п/г", color: "yellow", grade: null},
 		{id: 3, title: "Бахтинов Дмитрий", additionalText: "1 п/г", color: "red", grade: null},
 		{id: 4, title: "Щовель Александр", additionalText: "2 п/г", color: "default", grade: null},
@@ -128,6 +134,7 @@ const GradesPage = () => {
 				/>
 			
 				<SubjectsList
+      
 		 			cardsData={cardsData}
 		 			groupFilter={groupFilter}
 		 			searchQuery={searchQuery}

@@ -6,7 +6,10 @@
 	gap: 20px !important;
 	width: 100% !important;
 }
-
+.PersonalCardList__cards {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr))!important;
+}
 
 
 	@media (max-width: 475px) {
@@ -19,6 +22,15 @@
 		.PersonalCard__nav {
 			grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 		}
+    .PersonalCardList__cards {
+     justify-items: center !important;
+     
+      .card {
+        width: 100% !important;
+      }
+    }
+    
+    
 	}
 
 

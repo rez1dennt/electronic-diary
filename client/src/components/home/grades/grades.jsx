@@ -106,7 +106,7 @@ const mockGradesData = [
     { id: 1, grade: "5", subject: "Математика", tip: "Алгебра", date: currentWeekDates[0], type: "lecture" },
     { id: 2, grade: "4", subject: "Физика", tip: "Механика", date: currentWeekDates[0], type: "practice" },
     { id: 3, grade: "5", subject: "Информатика", tip: "Программирование", date: currentWeekDates[1], type: "lab" },
-    { id: 4, grade: "", subject: "Химия", tip: "Органическая химия", date: currentWeekDates[1], type: "seminar" },
+    { id: 4, grade: "2", subject: "Химия", tip: "Органическая химия", date: currentWeekDates[1], type: "seminar" },
     { id: 5, grade: "3", subject: "Биология", tip: "Генетика", date: currentWeekDates[2], type: "lecture" },
     { id: 6, grade: "4", subject: "Математика", tip: "Геометрия", date: currentWeekDates[2], type: "practice" },
     { id: 7, grade: "5", subject: "Литература", tip: "Русская классика", date: currentWeekDates[3], type: "seminar" },

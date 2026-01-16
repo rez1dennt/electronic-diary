@@ -1,10 +1,10 @@
 import "./Navigation.scss";
 import UIComponent from "../UIComponent/UIComponent";
 import {Button} from "../button/button";
-import {HomeIcon, LockIcon, SearchIcon, SettingsIcon, TrashIcon} from "../icons/icons";
+import {HomeIcon, LockIcon, SettingsIcon,} from "../icons/icons";
 import {Layout} from "../layout/layout";
-import React, {useState, useRef, useEffect, useCallback, useMemo} from 'react';
-import {useLocation, useNavigate} from 'react-router-dom';
+import React, {useState, useRef, useCallback, useMemo} from 'react';
+import {useLocation, useNavigate,} from 'react-router-dom';
 
 import {useFabButton} from "../../../hook/useFabButton.jsx";
 import {useMedia} from "../../../hook/useMedia.jsx";
@@ -87,7 +87,7 @@ export const NavigationContainer = React.memo(({
       style={cssVariables}
       {...props}
     >
-      <UIComponent className="navigationContainer__background"/>
+      <UIComponent className="navigationContainer__background" />
       {enhancedChildren}
     </UIComponent>
   );
@@ -165,7 +165,9 @@ export const NavigationPanel = React.memo(({
   }, [children, activeContainerIndex, onActiveContainerChange]);
   
   return (
-    <Layout gap="10px" className={className} {...props}>
+    <Layout
+      gap="10px"
+      className={className} {...props}>
       {enhancedChildren}
     </Layout>
   );
@@ -200,22 +202,26 @@ export const Navigation = React.memo(() => {
     const result = [];
     
     // Контейнер аккаунта (всегда показываем если авторизован)
-    const accountContainer = true ? {
+    const accountContainer = {
       id: 0,
       label: "Аккаунт",
       items: [
-        {path: "/account", icon: <SettingsIcon/>, label: "Мой аккаунт"},
-        {path: "/settings", icon: <SettingsIcon/>, label: "Настройки"},
+        {path: "/account", icon: <SettingsIcon />, label: "Мой аккаунт"},
+        {path: "/settings", icon: <SettingsIcon />, label: "Настройки"},
       ]
-    } : null;
+    };
     
     // Контейнер группы (публичный) - показываем если на групповой странице
     const groupContainer = isGroupPage ? {
       id: 1,
       label: "Группа",
       items: [
-        {path: `/group/${groupId}/`, icon: <HomeIcon/>, label: "Главная"},
-        {path: `/group/${groupId}/timetable`, icon: <HomeIcon/>, label: "Расписание"},
+        {path: `/group/${groupId}/`, icon: <HomeIcon />, label: "Главная"},
+        {
+          path: `/group/${groupId}/timetable`,
+          icon: <HomeIcon />,
+          label: "Расписание"
+        },
       ]
     } : null;
     
@@ -224,8 +230,16 @@ export const Navigation = React.memo(() => {
       id: 2,
       label: "Администрирование",
       items: [
-        {path: `/group/${groupId}/students`, icon: <LockIcon/>, label: "Студенты"},
-        {path: `/group/${groupId}/journal`, icon: <LockIcon/>, label: "Журнал"},
+        {
+          path: `/group/${groupId}/students`,
+          icon: <LockIcon />,
+          label: "Студенты"
+        },
+        {
+          path: `/group/${groupId}/journal`,
+          icon: <LockIcon />,
+          label: "Журнал"
+        },
       ]
     } : null;
     
@@ -308,21 +322,26 @@ export const Navigation = React.memo(() => {
   
   if (containers.length === 0) {
     return (
-      <div style={{
-        padding: '10px',
-        background: '#ffcccc',
-        fontSize: '12px',
-        textAlign: 'center'
-      }}>
-        ⚠️ Mobile Nav: нет контейнеров<br/>
-        Путь: {location.pathname}<br/>
+      <div
+        style={{
+          padding: '10px',
+          background: '#ffcccc',
+          fontSize: '12px',
+          textAlign: 'center'
+        }}
+      >
+        ⚠️ Mobile Nav: нет контейнеров<br />
+        Путь: {location.pathname}<br />
         {user ? 'Авторизован' : 'Не авторизован'}
       </div>
     );
   }
   
   return (
-    <Layout space_between={false} className="navigation">
+    <Layout
+      space_between={false}
+      className="navigation"
+    >
       <NavigationPanel>
         {/* Рендерим контейнеры для текущей страницы */}
         {containers.map((container) => (

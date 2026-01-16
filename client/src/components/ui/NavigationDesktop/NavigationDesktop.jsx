@@ -1,4 +1,4 @@
-import React, { useMemo, useCallback } from 'react';
+import React, {useMemo, useCallback, useEffect} from 'react';
 import { useNavigate, useLocation } from "react-router-dom";
 import { Button } from "../button/button";
 import { Layout } from "../layout/layout";
@@ -73,17 +73,12 @@ const NavigationDesktop = React.memo(({
   // ✅ ОПТИМИЗАЦИЯ: Мемоизируем проверку активности
   const isActive = useCallback((path) => location.pathname === path, [location.pathname]);
   
-  if (containers.length === 0) {
-    return (
-      <div style={{ padding: '10px', background: '#ffcccc' }}>
-        ❌ Навигация: нет контейнеров для отображения
-        <br />
-        Путь: {location.pathname}
-        <br />
-        Аккаунт: {user ? 'авторизован' : 'не авторизован'}
-      </div>
-    );
-  }
+  useEffect(() => {
+    // Если нет контейнеров - делаем редирект
+    if (containers.length === 0) {
+      navigate('/account');
+    }
+  }, [containers.length, navigate]);
   
   return (
     <Layout

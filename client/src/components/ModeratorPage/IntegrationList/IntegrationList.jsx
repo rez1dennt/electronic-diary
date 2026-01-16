@@ -3,17 +3,13 @@ import {CardStandart} from "../../ui/card/card.jsx";
 import {CardView} from "../../ui/cardView/cardView.jsx";
 import {Layout} from "../../ui/layout/layout.jsx";
 import {Text} from "../../ui/text/text.jsx";
-import { useNavigate } from "react-router-dom";
+
 
 const IntegrationsList = () => {
 	
 
 	
-	/*const handleTimetableClick = () => {
-		navigate('/group/:groupId/timetable');
-	}
-	onClick={handleTimetableClick}
-	*/
+	
 	return (
 		
 		<Layout orientation="vertical">

@@ -90,7 +90,7 @@ const ModalAbsence = ({
 					
 					<CardView
 						className="modalAbsence__pageCards"
-						select="single"
+						select="multi"
 						onSelectChange={handleSelectChange}
 						selected={selectedCards} // Передаем выбранные карточки
 						toggle={true}

@@ -1,8 +1,8 @@
-import React from "react";
+import React, {useCallback, useEffect, useState} from "react";
 import { CardView } from "../../components/ui/cardView/cardView.jsx";
 import { CardStandart } from "../../components/ui/card/card.jsx";
 import { Text } from "../../components/ui/text/text.jsx";
-import { Layout } from "../../components/ui/layout/layout.jsx";
+
 
 const SubjectsList = ({
   cardsData,
@@ -14,8 +14,13 @@ const SubjectsList = ({
   toggleCardSelection,
   handleCardContextMenu
 }) => {
+  
+
   return (
-    <CardView marginBottom="30px" orientation={orientation} scroll={scroll}>
+    <CardView marginBottom="30px" orientation={orientation} scroll={scroll}
+  
+    
+    >
       {cardsData
         .filter(card =>
           (groupFilter === "all" || card.additionalText === groupFilter) &&
@@ -33,7 +38,10 @@ const SubjectsList = ({
               e.preventDefault(); // Важно! Предотвращаем стандартное контекстное меню браузера
               handleCardContextMenu(e, card); // Передаем событие с координатами
             }}
-            colorScheme={card.grade ? card.grade.color : card.color}
+            colorScheme={selectedCards.has(card.id)
+              ? null
+              : (card.grade ? card.grade.color : card.color)}
+            active  = {selectedCards.has(card.id)}
             shake={selectedCards.has(card.id)}
             style={{ cursor: 'context-menu' }}
           />

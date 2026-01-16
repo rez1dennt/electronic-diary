@@ -10,7 +10,7 @@ export const HomeTimeTable = () => {
 	return (
 		<Layout orientation="vertical" gap="var(--gap-header-and-content)" className="no-content-view">
 			<Layout>
-				<Text variant="display" noContentView="true" dimmed="true">Расписание</Text>
+				<Text variant="display" noContentView="true" dimmed="true">Пары</Text>
 			</Layout>
 			
 			<CardView scroll={true} orientation="horizontal">

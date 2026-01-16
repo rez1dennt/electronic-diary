@@ -1,5 +1,5 @@
 import './ContentView.scss';
-import UIComponent from '../UIComponent/UIComponent';
+
 import { Layout } from '../layout/layout';
 import { ActionBar } from '../ActionBar/ActionBar';
 import React from 'react';

@@ -2,6 +2,7 @@ import {useNavigate} from "react-router-dom";
 import {CardStandart} from "../components/ui/card/card.jsx";
 import {CardView} from "../components/ui/cardView/cardView.jsx";
 import {ContentView} from "../components/ui/ContentView/ContentView.jsx";
+import {ArrowRightIcon} from "../components/ui/icons/icons.jsx";
 import {Layout} from "../components/ui/layout/layout.jsx";
 import {Text} from "../components/ui/text/text.jsx";
 import InviteCreate from "../components/Modals/Invite/Invite.General.jsx";
@@ -29,7 +30,7 @@ return (
 	<ContentView orientation="vertical" className=" GroupPage no-content-view"  isPage={true}  >
 	<Layout orientation="vertical" marginBottom = "40px"  >
 	<Text marginBottom = "20px" variant="header">Моя группа</Text>
-		<CardView   scroll = {true} >
+		<CardView className= "PersonalCardList__cards"   >
 			<CardStandart marginLeft = "0"
 				title="Студенты" 
 				onClick = {handleSubjectsPageClick}
@@ -40,6 +41,26 @@ return (
 				additionalText="2 заявки"
 				onClick={openInvite}
 			/>
+      <CardStandart
+        title="Создать"
+        additionalText="Активность документ"
+      
+      />
+      <CardStandart
+        title="Активности"
+        additionalText="Приглашения Опросы Задания"
+    
+      />
+      <CardStandart
+        title="Отметки"
+        additionalText="Выставить студентам"
+       
+      />
+      <CardStandart
+        title="Отчеты"
+        additionalText="Отметки Посещения"
+     
+      />
 		</CardView>
 	</Layout>
 		
@@ -64,7 +85,6 @@ return (
 				<CardStandart
 				title="Аникина Дарья"
 				additionalText= "21-24 декабря "
-				element="Мероприятие"
 				/>
 			</CardView>
 		</Layout>
@@ -96,6 +116,34 @@ return (
 					additionalText="15 человек"
 				/>
 			</CardView>
+      <Layout marginTop = "60px" maxWidth = "589px"  orientation="vertical" >
+        <Layout   space_between={true} >
+          <Layout align = "center"  gap = "10px">
+            <Text variant="header">Студенты</Text>
+            <Text>30</Text>
+          </Layout>
+          <ArrowRightIcon size = "small"/>
+        
+        </Layout>
+        <Layout  space_between={true} >
+          <Layout align = "center"  gap = "10px">
+            <Text variant="header">Сервисы</Text>
+            <Text>3</Text>
+          </Layout>
+          <ArrowRightIcon size = "small"/>
+        
+        </Layout>
+        <Layout  space_between={true} >
+          <Layout align = "center"  gap = "10px">
+            <Text variant="header">Дисциплины</Text>
+            <Text>32</Text>
+          </Layout>
+          <ArrowRightIcon size = "small"/>
+        </Layout>
+      </Layout>
+     
+      
+    
 		</Layout>
 	</ContentView>
 )

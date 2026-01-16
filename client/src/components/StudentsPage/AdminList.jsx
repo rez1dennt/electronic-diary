@@ -20,7 +20,7 @@ const AdminList = ({
                    }) => {
 	
 	return (
-		<CardView className={`AdminPanel__card-view ${isAddingStudent ? 'adding' : ''}`} onContextMenu={onEmptyContextMenu} scroll={true}>
+		<CardView orientation="vertical" className={`AdminPanel__card-view ${isAddingStudent ? 'adding' : ''}`} onContextMenu={onEmptyContextMenu} scroll={true}>
 			{isAddingStudent && (
 				<AddStudentCard
 					key="add-student"

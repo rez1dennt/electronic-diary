@@ -4,11 +4,9 @@ import { HomeTimeTable } from "../components/home/HomeTimeTable/HomeTimeTable.js
 import HomeWork from "../components/home/HomeWork/HomeWork.jsx";
 import Notifications from "../components/home/notifications/notifications.jsx";
 import PrioritySection from "../components/home/PrioritySection.jsx";
-
-import {Button} from "../components/ui/button/button.jsx";
 import { ContentView } from "../components/ui/ContentView/ContentView.jsx";
 import { Layout } from "../components/ui/layout/layout.jsx";
-import { useModalActions } from "../context/modalContext.jsx";
+
 
 const Home = () => {
 

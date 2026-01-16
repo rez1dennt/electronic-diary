@@ -11,9 +11,7 @@ const LoginPage = lazy(() => import('../../pages/LoginPage.jsx'));
 const AccountPage = lazy(() => import('../../pages/AccountPage.jsx'));
 const SettingsPage = lazy(() => import('../../pages/SettingsPage.jsx'));
 const TimeTable = lazy(() => import('../../pages/TimeTable.jsx'));
-// const ModeratorPage = lazy(() => import('../../pages/ModeratorPage.jsx'));
-// const StudentsPage = lazy(() => import('../../pages/StudentsPage.jsx'));
-// const GradesPage = lazy(() => import('../../pages/GradesPage.jsx'));
+
 import ModeratorPage from '../../pages/ModeratorPage.jsx';
 import { StudentsPage } from '../../pages/StudentsPage.jsx';
 import GradesPage from '../../pages/GradesPage.jsx';
@@ -22,9 +20,9 @@ import InvitePage from '../../pages/InvitePage.jsx';
 
 const Router = memo(() => {
     return (
-        <Suspense fallback={<div>Загрузка...</div>}>
-            <Routes>
-                {/* Public */}
+        <Suspense fallback={<span className="loader"></span>}>
+          <Routes>
+          {/* Public */}
                 <Route path="/" element={<div>
                     main
                     </div>} />
