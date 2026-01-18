@@ -308,10 +308,11 @@
 	display: flex;
 	justify-content: space-between;
 	overflow: hidden;
+	border: none !important;
 	
 	transition: transform 0.2s ease-out,
-	background-color 0.15s ease-out,
-	border-color 0.15s ease-out;
+	background-color 0.15s ease-out;
+	box-shadow: 0 4px 26px 0 rgba(0, 0, 0, 0.015);
 	
 	.card__title {
 		transition: color 0.15s ease-out;
@@ -372,7 +373,6 @@
 @mixin card-fill-color($colorBack, $colorText, $colorDimmedText) {
 	background: $colorBack !important;
 	color: $colorText !important;
-	border: var(--color-border) 1px solid !important;
 	
 	.card__title {
 		color: $colorText !important;
@@ -787,4 +787,22 @@
 	text-decoration-thickness: 0.07em;
 	/* 7% */
 	text-underline-offset: 0.18em;
+}
+
+
+
+@mixin text-size-header {
+	font-size: clamp(22px, 5vw, 25px);
+}
+
+@mixin text-size-header-section {
+	font-size: clamp(20px, calc(22px - 1vw), 22px);
+}
+
+@mixin text-size-header-card {
+	font-size: clamp(18px, 5vw, 20px);
+}
+
+@mixin text-size-default {
+	font-size: clamp(16px, calc(16px - 1vw), 16px);
 }

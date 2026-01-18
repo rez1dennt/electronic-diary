@@ -9,21 +9,12 @@ export const Text = React.memo(({
                                   opacity = 1,
                                   dimmed = false,
                                   underlineVariant,
-                                  as,
+                                  as="p",
+                                  weight="regular",
                                   className = "",
+                                  size="default",
                                   ...props
                                 }) => {
-  // ✅ ОПТИМИЗАЦИЯ: Мемоизируем тег
-  const Component = useMemo(() => {
-    const tagMap = {
-      caption: "span",
-      body: "p",
-      title: "h3",
-      header: "h2",
-      display: "h1"
-    };
-    return as || tagMap[variant];
-  }, [as, variant]);
   
   // ✅ ОПТИМИЗАЦИЯ: Мемоизируем контент
   const renderContent = useMemo(() => {
@@ -52,6 +43,8 @@ export const Text = React.memo(({
   const textClasses = useMemo(() => [
     'text',
     `text__${variant}`,
+    `text__size__${size}`,
+    `text__weight__${weight}`,
     underlineVariant && `text__underline__${underlineVariant}`,
     dimmed && 'text__dimmed',
     className
@@ -59,7 +52,7 @@ export const Text = React.memo(({
   
   return (
     <UIComponent
-      as={Component}
+      as={as}
       className={textClasses}
       style={{ color, opacity }}
       {...props}

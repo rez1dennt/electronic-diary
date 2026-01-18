@@ -1,5 +1,12 @@
 $themes: (
     light: (
+        text-default: #484B4F,
+        text-dimmed: #95959A,
+        text-dimmed-on-white: #969696,
+        gray-background: #ECECEF,
+        subaccent: #ECECEF,
+        accent: #292D33,
+
         green: #208D7D,
         red: #FF5A5F,
         blue: #368CFF,
@@ -62,6 +69,13 @@ $themes: (
     ),
 
     dark: (
+        text-default: #ECECEF,
+        text-dimmed: #3A3A42,
+        text-dimmed-on-white: #7C7C85,
+        gray-background: #232327,
+        subaccent: #1A1A1D,
+        accent: #ECECEF,
+
         green: #3cb66b,
         red: #FF7A80,
         blue: #5DA1FF,

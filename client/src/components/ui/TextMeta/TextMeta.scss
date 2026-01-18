@@ -1,0 +1,11 @@
+@use "../../../styles/variables" as *;
+@use "../../../styles/mixins.scss" as *;
+
+.metaText {
+    padding: 10px 5px;
+    background: var(--color-gray-background);
+
+    .text {
+        color: var(--color-text-dimmed)
+    }
+}

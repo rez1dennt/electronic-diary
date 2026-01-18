@@ -14,7 +14,7 @@ body {
 	@media (min-width: 1024px) {
 		background-color: var(--color-background2);
 	}
-	color: var(--color-page);
+	color: var(--color-text-default);
 	> #root {
 		
 		margin-bottom: 5vh; 
@@ -56,24 +56,20 @@ body[data-theme="light"] {
 	@include light-theme();
 	--background-contextMenu: var(--color-light-theme);
 	--background-page: var(--color-light-theme);
-	--color-page: var(--color-black);
 }
 
 [data-theme="light"] {
 	@include light-theme();
-	--color-page: var(--color-black);
 }
 
 body[data-theme="dark"] {
 	@include dark-theme();
 	--background-contextMenu: var(--color-darkgrey);
-	--background-page: var(--color-dark-bg);
-	--color-page: var(--color-white)
+	--background-page: var(--color-dark-theme);
 }
 
 [data-theme="dark"] {
 	@include dark-theme();
-	--color-page: var(--color-white);
 }
 
 // Глобальные стили чтобы убрать системные оформления Safari

@@ -19,8 +19,8 @@
 	--color-lightGray: #{$lightGray};
 	--color-dark-bg: #{$dark-bg};
 	
-	--color-light-theme: #ffffff;
-	--color-dark-theme: #000;
+	--color-light-theme: #FAFAFC;
+	--color-dark-theme: #0F0F11;
 	
 	--color-border-light: #E5E5E5;
 	--color-border-dark: #2A2A2A;
@@ -92,7 +92,7 @@
 
 @media (max-width: 476px) {
 	:root {
-		--padding-content-side: 20px;
+		--padding-content-side:30px;
 		--padding-bottom-priorityView: 30px;
 		
 		--gap-panelView: 30px;
