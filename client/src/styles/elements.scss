@@ -4,3 +4,9 @@
         gap: 15px;
     }
 }
+
+@media (min-width: 1024px) {
+    .panelView, .card__vertical {
+        max-width: var(--max-width-content);
+    }
+}

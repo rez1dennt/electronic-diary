@@ -54,9 +54,9 @@ const Router = memo(() => {
                 {/* Group public (protected) */}
                 <Route path="/group/:groupId/" element={
                     <ProtectedRoute requireAuth={true}>
-                        <GroupProvider>
+                        {/* <GroupProvider> */}
                             <Home />
-                        </GroupProvider>
+                        {/* </GroupProvider> */}
                     </ProtectedRoute>
                 } />
 

@@ -85,7 +85,7 @@ export const CardBase = React.memo(({
       {...props}
     >
       {typeof title === "string" ? (
-        <Text variant={`${textVariant}`} className="card__title">
+        <Text variant={`${textVariant}`} className="card__title" weight="medium" size="header-card">
           {title}
         </Text>
       ) : (

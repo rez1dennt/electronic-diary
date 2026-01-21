@@ -53,24 +53,13 @@
 	animation: contextMenuSlideInSubtle 0.1s ease-out;
 	
 	position: fixed;
-	border-radius: 25px;
-	background: var(--background-contextMenu);
+	border-radius: 20px;
+	background: var(--color-background-contextMenu);
 	width: fit-content !important;
-	padding: 0.7em;
+	padding: 0.4em;
 	z-index: 100;
-	gap: 0em;
 	box-shadow: 0 15px 40px 0 rgba(0, 0, 0, 0.05);
-
-	border: var(--color-border) 1px solid !important;
 	transition: all 0.15s ease;
-	
-	[data-theme="light"] & {
-		border: transparent 1px solid;
-	}
-	
-	[data-theme="dark"] & {
-		border: var(--border-button-dark-glass) 1px solid;
-	}
 	
 	// === РЕЖИМ ТОЛЬКО ТЕКСТА ===
 	&.text-only {
@@ -119,12 +108,7 @@
 		&:has(> .contextMenu__item.color-orange:hover),
 		&:has(> .contextMenu__item.color-purple:hover),
 		&:has(> .contextMenu__item.color-black:hover) {
-			background: var(--background-contextMenu);
-			border: transparent 1px solid;
-			
-			[data-theme="dark"] & {
-				border: var(--border-button-dark-glass) 1px solid;
-			}
+			background: var(--color-background-contextMenu);
 		}
 		
 		// Логика opacity: при hover на одном элементе, остальные становятся прозрачными на 20%
@@ -147,7 +131,7 @@
 		position: relative;
 		align-items: center;
 		border-radius: 4px;
-		padding: 0.5em 1em;
+		padding: 0.5em 0.8em;
 		
 		// Before-элемент для фона при hover (только в стандартном режиме)
 		&::before {
@@ -211,10 +195,6 @@
 			background-color: var(--color-white);
 			opacity: 1;
 			transform: translate(-50%, 0) scale(1);
-
-			[data-theme="dark"] & {
-				background-color: var(--color-border);
-			}
 		}
 		
 		// Цвета текста элементов по умолчанию
@@ -248,7 +228,11 @@
 		
 		// Сбрасываем цвет для обычных элементов (без класса цвета)
 		&:not([class*="color-"]) {
-			color: inherit;
+			color: #fff;
+		}
+
+		&:not([class*="color-"]):hover {
+			color: var(--color-black);
 		}
 		
 		&.disabled {

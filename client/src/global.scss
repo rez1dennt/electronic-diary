@@ -11,9 +11,6 @@ body {
 
 	overflow-x: hidden;
 	background-color: var(--background-page);
-	@media (min-width: 1024px) {
-		background-color: var(--color-background2);
-	}
 	color: var(--color-text-default);
 	> #root {
 		
@@ -24,13 +21,10 @@ body {
 				margin-left: var(--width-navigationDesktop);
 				margin-right: var(--margin-desktop);
 				width: calc(100vw - var(--width-navigationDesktop) - var(--margin-desktop)) !important;
-				margin-top: var(--margin-desktop);
 				border-radius: var(--border-radius-card);
 				background-color: var(--background-page);
 				padding-top: var(--padding-content-side);
 				padding-bottom: var(--padding-content-side);
-
-				border: var(--color-border) 1px solid;
 			}
 		}
 

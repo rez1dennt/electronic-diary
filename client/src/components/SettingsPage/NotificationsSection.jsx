@@ -2,14 +2,12 @@ import { Layout } from '../ui/layout/layout.jsx';
 import { Text } from '../ui/text/text.jsx';
 import { PanelView } from '../ui/PanelView/PanelView.jsx';
 import { Toggle } from '../ui/Toggle/Toggle.jsx';
+import { SectionDefaultPrefab } from '../ui/Prefabs/prefab.section.jsx';
 
 const NotificationsSection = () => {
 	return (
-		<Layout orientation="vertical" className="page__gap_standart">
-			<Layout orientation="vertical">
-				<Text variant="display">Уведомления</Text>
-				<Text variant="subtitle" dimmed={true}>Выберите какие уведомления вам стоит присылать в ботах</Text>
-			</Layout>
+		<Layout as="section" orientation="vertical" className="section__default">
+			<SectionDefaultPrefab header="Уведомления" description="Выберите какие уведомления вам стоит присылать в ботах"></SectionDefaultPrefab>
 			
 			<PanelView>
 				<Layout space_between={true}>

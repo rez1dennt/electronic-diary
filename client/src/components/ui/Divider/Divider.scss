@@ -2,7 +2,7 @@
 .divider {
     height: 2px;
     background: var(--color-gray-background);
-    max-width: 600px;
+    max-width: var(--max-width-content);
     border: none;
     padding: 0;
 

@@ -3,7 +3,6 @@
 .navigationDesktop {
     height: 100vh;
     width: var(--width-navigationDesktop);
-    background-color: var(--color-background2);
     position: fixed;
     left: 0;
     top: 0;
@@ -16,17 +15,15 @@
     &__item {
         width: 100%;
         justify-content: start !important;
-        border: 1px solid transparent;
         border-radius: 999px;
         padding: 1.5em 2em !important;
 
         &.active {
-            background-color: var(--background-page) !important;
-            border: 1px solid var(--color-border);
+            background-color: var(--color-background-element) !important;
         }
 
         &:hover {
-            background-color: var(--color-border);
+            background-color: var(--color-gray-background) !important;
         }
     }
 }

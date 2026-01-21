@@ -1,6 +1,7 @@
 import { ContentView } from "../components/ui/ContentView/ContentView.jsx";
 import { Layout } from "../components/ui/layout/layout.jsx";
 import { useTheme } from "../hook/useTheme.jsx";
+import { Divider } from "../components/ui/Divider/Divider.jsx";
 
 import NotificationsSection from "../components/SettingsPage/NotificationsSection.jsx";
 import AppearanceSection from "../components/SettingsPage/AppearanceSection.jsx";
@@ -17,11 +18,14 @@ const SettingsPage = () => {
 	};
 
 	return (
-		<ContentView>
-			<Layout orientation="vertical" className="page__gap_block settingsPage">
+		<ContentView orientation="vertical" isPage={true}>
+			<Layout orientation="vertical" gap="60px">
 				<NotificationsSection />
+				<Divider/>
 				<AppearanceSection theme={theme} onThemeChange={handleThemeChange} />
+				<Divider/>
 				<ExperimentalSection />
+				<Divider/>
 				<SupportSection />
 			</Layout>
 		</ContentView>

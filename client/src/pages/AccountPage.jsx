@@ -86,10 +86,16 @@ const AccountPage = () => {
 								))}
 
 								<CardStandart
+									title="Тест группы"
+									additionalText="только при выключенном groupprovider"
+									onClick={() => navigate(`/group/:groupId/`)}
+								/>
+
+								<CardStandart
 									title={
 										<Layout orientation="horizontal" align="center" gap="5px">
 											<PlusIcon />
-											<Text variant="title">Добавить</Text>
+											<Text weight="medium" size="header-card">Добавить</Text>
 										</Layout>
 									}
 									additionalText="Новая группа"
@@ -103,7 +109,7 @@ const AccountPage = () => {
 						<Layout as="section" orientation="vertical" className="section__default">
 							<SectionDefaultPrefab header="Платформы" description="Откуда выполнен вход"></SectionDefaultPrefab>
 							
-							<CardView>
+							<CardView orientation="vertical">
 							<CardStandart
 							title= "Telegram"
 							additionalText= "@username"

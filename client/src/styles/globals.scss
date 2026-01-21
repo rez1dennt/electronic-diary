@@ -35,7 +35,7 @@
 	
 	--background-page: var(--color-light-theme);
 	--color-page: var(--color-black);
-	--background-contextMenu: var(--color-light-theme);
+	--background-contextMenu: #54575B;
 	
 	--font-family: #{$font-family};
 	--line-height: #{$line-height};
@@ -48,10 +48,11 @@
 	
 	--padding-content-side: 30px;
 	--padding-bottom-priorityView: 50px;
+	--max-width-content: 600px;
 	
-	--min-width-card-compact: 210px;
+	--min-width-card-compact: 170px;
 	--min-width-card-wide: 280px;
-	--min-height-card: 210px;
+	--min-height-card: 170px;
 	--min-height-card-double: 310px;
 	--border-radius-card: 25px;
 	
@@ -60,12 +61,12 @@
 	--gap-header-and-content2: 15px;
 	--gap-header-and-content3: 10px;
 	
-	--padding-card: 25px;
+	--padding-card: 20px;
 	--padding-button-default: 20px;
 	--border-radius-button: 20px;
 	--padding-button-wide: 15px 25px;
 	
-	--gap-panelView: 30px;
+	--gap-panelView: 25px;
 }
 
 // Медиа-запросы

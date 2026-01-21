@@ -3,6 +3,7 @@ import { Text } from '../ui/text/text.jsx';
 import { PanelView } from '../ui/PanelView/PanelView.jsx';
 import { Toggle } from '../ui/Toggle/Toggle.jsx';
 import DropdownMenu from '../ui/DropdownMenu/DropdownMenu.jsx';
+import { SectionDefaultPrefab } from '../ui/Prefabs/prefab.section.jsx';
 
 const AppearanceSection = ({ theme, onThemeChange }) => {
 	const themes = [
@@ -17,11 +18,8 @@ const AppearanceSection = ({ theme, onThemeChange }) => {
 	];
 
 	return (
-		<Layout orientation="vertical" className="page__gap_standart">
-			<Layout orientation="vertical">
-				<Text variant="display">Внешний вид</Text>
-				<Text variant="subtitle" dimmed={true}>Кастомизируйте внешний вид приложения</Text>
-			</Layout>
+		<Layout as="section" orientation="vertical" className="section__default">
+			<SectionDefaultPrefab header="Внешний вид" description="Кастомизируйте внешний вид приложения"></SectionDefaultPrefab>
 			
 			<PanelView>
 				<Layout space_between={true}>
