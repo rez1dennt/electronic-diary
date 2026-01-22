@@ -4,4 +4,27 @@
     &__section_default {
         gap: 5px;
     }
+
+    &__section_count {
+        gap: 10px;
+    }
+
+    &__suggestion_input {
+        position: relative;
+        width: auto;
+        .suggestionContainer {
+            position: absolute;
+            top: 130%;
+            z-index: 1;
+        }
+
+        &_placeholder input::placeholder {
+            opacity: 1;
+            transition: opacity 0.1s ease-in-out;
+        }
+
+        &_placeholder input:focus::placeholder {
+            opacity: 0.2;
+        }
+    }
 }

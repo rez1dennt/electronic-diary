@@ -6,6 +6,7 @@ import Notifications from "../components/home/notifications/notifications.jsx";
 import PrioritySection from "../components/home/PrioritySection.jsx";
 import { ContentView } from "../components/ui/ContentView/ContentView.jsx";
 import { Layout } from "../components/ui/layout/layout.jsx";
+import { SuggestionInputHeaderPrefab } from "../components/ui/Prefabs/prefab.input.jsx";
 
 
 const Home = () => {
@@ -16,12 +17,10 @@ const Home = () => {
 
 	return (
 		<>
-			<ContentView orientation="vertical" gap="var(--gap-content-panel)">
-				<Layout orientation="vertical" gap="var(--gap-header-and-content)">
-					<PrioritySection onOpenAbsence={handleOpenAbsence} />
-				</Layout>
+			<ContentView orientation="vertical" gap="60px">
 				
 				<Grades />
+				
 				<HomeTimeTable />
 				<HomeWork />
 				<Notifications />

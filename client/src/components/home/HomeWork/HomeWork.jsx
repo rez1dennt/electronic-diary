@@ -3,15 +3,12 @@ import "./HomeWork.scss"
 import { CardStandart } from "../../ui/card/card";
 import { CardView } from "../../ui/cardView/cardView";
 import { Layout } from "../../ui/layout/layout";
-import { Text } from "../../ui/text/text";
-import { Input } from "../../ui/Input/Input";
+import { SectionCountPrefab } from "../../ui/Prefabs/prefab.section.jsx";
 
 const HomeWork = () => {
 	return (
-		<Layout orientation="vertical" gap="var(--gap-header-and-content)" className="no-content-view">
-			<Layout>
-				<Text variant="display" dimmed="true">Задания</Text>
-			</Layout>
+		<Layout as="section" orientation="vertical" className="section__default no-content-view">
+			<SectionCountPrefab header="Задания" count="1"></SectionCountPrefab>
 
 			<CardView scroll={true} orientation="horizontal">
 

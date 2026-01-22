@@ -10,6 +10,24 @@
 
     @include card-base();
 
+    .icon {
+        color: inherit;
+        path,
+        rect,
+        circle,
+        line,
+        polyline,
+        polygon {
+            &[stroke]:not([stroke="none"]) {
+                stroke: currentColor;
+            }
+
+            &[fill]:not([fill="none"]) {
+                fill: currentColor;
+            }
+        }
+    }
+
     // Размеры
     &__compact {
         @include card-size-compact;
@@ -123,7 +141,7 @@
     width: 100%;
     height: fit-content;
     background: transparent;
-    border: none;
+    border: none !important;
     padding: 0;
     text-align: left;
     cursor: pointer;

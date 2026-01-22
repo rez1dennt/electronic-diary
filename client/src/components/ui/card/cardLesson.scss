@@ -19,23 +19,11 @@
     &.card__active {
         [data-theme="dark"] & {
             background-color: var(--color-white) !important;
-            border: var(--color-border-light) 1px solid !important;
-        }
-
-        [data-theme="light"] & {
-            border: var(--color-border-light) 1px solid !important;
         }
 
         // Активный miniCapsule (подгруппа)
         .miniCapsule {
             background-color: transparent !important;
-            [data-theme="dark"] & {
-                border: var(--color-border-light) 1px solid !important;
-            }
-
-            [data-theme="light"] & {
-                border: var(--color-border-dark) 1px solid !important;
-            }
         }
     }
 
@@ -54,7 +42,6 @@
 .miniCapsule {
         padding: 5px 10px;
         border-radius: 20px;
-        border: var(--color-border) 1px solid !important;
         width: fit-content !important;
 
         [data-theme="dark"] & {

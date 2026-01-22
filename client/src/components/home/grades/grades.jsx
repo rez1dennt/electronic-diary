@@ -1,26 +1,16 @@
-import { CardGrade } from "../../ui/card/card";
+import { CardFlip } from "../../ui/card/cardFlip";
 import { CardView } from "../../ui/cardView/cardView";
 import "./grades.scss"
-import { ContentView } from "../../ui/ContentView/ContentView";
 import { Layout } from "../../ui/layout/layout";
 import { Text } from "../../ui/text/text";
-import { Input } from "../../ui/Input/Input";
-import { InputSuggestionsProvider } from "../../../context/InputSuggestionsContext";
-import { ConnectableInput } from "../../ui/InputConnected/InputConnected";
-import { SuggestionsContainer } from "../../ui/InputConnected/SuggestionsContainer";
 import { Button } from "../../ui/button/button";
 import { useState, useEffect, useMemo, useCallback } from "react";
-
-// Замените на корректный импорт
-import { CardFlip } from "../../ui/card/cardFlip";
-// Или используйте CardGrade вместо CardFlip
+import { SectionInputCountPrefab } from "../../ui/Prefabs/prefab.section";
 
 // Функции для работы с датами
 const getCurrentWeekDates = () => {
     const today = new Date();
-    const day = today.getDay(); // 0: вс, 1: пн, ..., 6: сб
-
-    // Рассчитываем понедельник
+    const day = today.getDay();
     const monday = new Date(today);
     monday.setDate(today.getDate() - (day === 0 ? 6 : day - 1));
 
@@ -31,25 +21,6 @@ const getCurrentWeekDates = () => {
         dates.push(date.toISOString().split('T')[0]);
     }
     return dates;
-};
-
-const formatDate = (dateString) => {
-    const date = new Date(dateString);
-    const today = new Date();
-    const yesterday = new Date(today);
-    yesterday.setDate(yesterday.getDate() - 1);
-    
-    const todayStr = today.toISOString().split('T')[0];
-    const yesterdayStr = yesterday.toISOString().split('T')[0];
-    
-    if (dateString === todayStr) return 'Сегодня';
-    if (dateString === yesterdayStr) return 'Вчера';
-    
-    return date.toLocaleDateString('ru-RU', {
-        weekday: 'short',
-        day: 'numeric',
-        month: 'long'
-    });
 };
 
 const formatDateForSearch = (dateString) => {
@@ -78,10 +49,8 @@ const formatDateForSearch = (dateString) => {
         `${dayNumber} ${monthShort}`,
         `${dayNumber} ${monthLong}`,
         `${dayNumber} ${monthLong} ${year}`,
-        `${dayNumber}/${monthNumber}`,
-        `${monthNumber}.${dayNumber}`,
-        'сегодня', 'today',
-        'вчера', 'yesterday'
+        'сегодня',
+        'вчера'
     ];
 
     let display;
@@ -119,53 +88,13 @@ const mockGradesData = [
     { id: 14, grade: "4", subject: "Математика", tip: "Матан", date: currentWeekDates[6], type: "lecture" },
 ];
 
-const SmartSearchInput = ({ 
-    id, 
-    value, 
-    onChange, 
-    onSuggestionSelect, 
-    suggestions,
-    variant = "body",
-    ...props 
-}) => {
-    const [localValue, setLocalValue] = useState(value);
-
-    const handleChange = (e) => {
-        const newValue = e.target.value;
-        setLocalValue(newValue);
-        onChange?.(e);
-    };
-
-    const handleSuggestionSelect = (selectedValue) => {
-        setLocalValue(selectedValue);
-        // Передаем событие для корректной работы с ConnectableInput
-        onSuggestionSelect?.({
-            target: { value: selectedValue }
-        });
-    };
-
-    return (
-        <div style={{ position: 'relative', width: '100%' }}>
-            <ConnectableInput
-                id={id}
-                value={localValue}
-                onChange={handleChange}
-                onSuggestionSelect={handleSuggestionSelect}
-                suggestions={suggestions}
-                variant={variant}
-                {...props}
-            />
-        </div>
-    );
-};
-
-const Grades = ({ isFullscreen = false }) => {
+const Grades = () => {
     const [allGrades] = useState(mockGradesData);
     const [filteredGrades, setFilteredGrades] = useState(allGrades);
     const [currentFilter, setCurrentFilter] = useState("");
     const [searchInfo, setSearchInfo] = useState("Все оценки");
 
-    // Мемоизация карты дат
+    // Карта дат для поиска
     const dateSearchMap = useMemo(() => {
         const map = new Map();
         
@@ -176,11 +105,10 @@ const Grades = ({ isFullscreen = false }) => {
         });
         
         return map;
-    }, [allGrades]); // Добавил allGrades в зависимости
+    }, [allGrades]);
 
-    // ФИКС: useCallback для filterGrades
+    // Фильтрация оценок
     const filterGrades = useCallback((filterValue) => {
-        // ЕСЛИ ПУСТО - ПОКАЗЫВАЕМ ВСЕ ОЦЕНКИ
         if (!filterValue.trim()) {
             setFilteredGrades(allGrades);
             setSearchInfo("Все оценки");
@@ -217,6 +145,7 @@ const Grades = ({ isFullscreen = false }) => {
             filtered = allGrades.filter(item => item.date === yesterdayStr);
             info = `Оценки за вчера`;
         } else {
+            // Поиск по дате
             let matchedDate = null;
             
             for (const [isoDate, dateInfo] of dateSearchMap) {
@@ -232,18 +161,20 @@ const Grades = ({ isFullscreen = false }) => {
                 filtered = allGrades.filter(item => item.date === matchedDate);
                 info = `Дата: ${formatDateForSearch(matchedDate).display}`;
             } else {
-                const matchedSubjects = allGrades.filter(item => 
-                    item.subject.toLowerCase().includes(lowerFilter)
-                ).map(item => item.subject);
+                // Поиск по предмету
+                const matchedSubjects = [...new Set(
+                    allGrades
+                        .filter(item => item.subject.toLowerCase().includes(lowerFilter))
+                        .map(item => item.subject)
+                )];
                 
-                const uniqueSubjects = [...new Set(matchedSubjects)];
-                
-                if (uniqueSubjects.length > 0) {
+                if (matchedSubjects.length > 0) {
                     filtered = allGrades.filter(item => 
-                        uniqueSubjects.includes(item.subject)
+                        matchedSubjects.includes(item.subject)
                     );
-                    info = `Предмет: ${uniqueSubjects.join(', ')}`;
+                    info = `Предмет: ${matchedSubjects.join(', ')}`;
                 } else {
+                    // Поиск по типу занятия
                     const matchedTypeKey = Object.keys(typeMap).find(type => 
                         lowerFilter.includes(type)
                     );
@@ -253,6 +184,7 @@ const Grades = ({ isFullscreen = false }) => {
                         filtered = allGrades.filter(item => item.type === matchedType);
                         info = `Тип: ${matchedTypeKey}`;
                     } else if (/[1-5]/.test(filterValue)) {
+                        // Поиск по оценке
                         filtered = allGrades.filter(item => item.grade === filterValue);
                         info = `Оценка: ${filterValue}`;
                     } else {
@@ -265,7 +197,7 @@ const Grades = ({ isFullscreen = false }) => {
         
         setFilteredGrades(filtered);
         setSearchInfo(info);
-    }, [allGrades, dateSearchMap]); // Зависимости стабильны
+    }, [allGrades, dateSearchMap]);
 
     // Генерация подсказок
     const suggestions = useMemo(() => {
@@ -337,78 +269,61 @@ const Grades = ({ isFullscreen = false }) => {
     // Применение фильтра при изменении currentFilter
     useEffect(() => {
         filterGrades(currentFilter);
-    }, [currentFilter, filterGrades]); // Теперь filterGrades стабилен
+    }, [currentFilter, filterGrades]);
 
     const handleInputChange = useCallback((e) => {
-        const value = e.target.value;
-        setCurrentFilter(value);
+        setCurrentFilter(e.target.value);
     }, []);
 
     const handleSuggestionSelect = useCallback((e) => {
-        const value = e.target.value;
-        setCurrentFilter(value);
+        setCurrentFilter(e.target.value);
     }, []);
 
-    const displayedGrades = isFullscreen ? filteredGrades : filteredGrades.slice(0, 4);
-
     return (
-        <InputSuggestionsProvider>
-            <Layout orientation="vertical" className="no-content-view" gap="var(--gap-header-and-content)">
-                <Layout orientation="vertical" className="text__nowrap">
-                    <Text variant="title" dimmed="true">5 отметок</Text>
-                    <SmartSearchInput 
-                        id={isFullscreen ? "grades-filter-fullscreen" : "grades-filter"}
-                        variant="display" 
-                        suggestions={suggestions}
-                        value={currentFilter}
-                        onChange={handleInputChange}
-                        onSuggestionSelect={handleSuggestionSelect}
-                        placeholder="Найти отметки"
-                    />
-                </Layout>
-                <SuggestionsContainer 
-                    marginTop="calc(var(--gap-header-and-content) / -2)" 
-                    scroll={true} 
-                    activeId={isFullscreen ? "grades-filter-fullscreen" : "grades-filter"} 
+        <Layout orientation="vertical" className="no-content-view prefab__section_count" as="section">
+            <Layout>
+                <SectionInputCountPrefab
+                    id="grades-filter"
+                    value={currentFilter}
+                    onChange={handleInputChange}
+                    onSuggestionSelect={handleSuggestionSelect}
+                    suggestions={suggestions}
+                    placeholder="Отметки"
+                    scroll={false}
+                    className="prefab__suggestion_input_placeholder"
+                    count = {filteredGrades.length}
                 />
-
-                {isFullscreen && searchInfo && (
-                    <Text variant="small" dimmed>
-                        {searchInfo} • Найдено: {filteredGrades.length}
-                    </Text>
-                )}
-
-                <CardView 
-                    scroll={!isFullscreen} 
-                    orientation="horizontal"
-                >
-                    {displayedGrades.map(grade => (
-                        <CardFlip
-                            key={grade.id}
-                            grade={grade.grade}
-                            date={formatDateForSearch(grade.date).display}
-                            subject={grade.subject}
-                            lessonType={grade.tip}
-                            attendance="80%"
-                            averageScore="4.2"
-                        />
-                    ))}
-                    
-                    {/* Показываем сообщение только при активном поиске и отсутствии результатов */}
-                    {currentFilter.trim() && filteredGrades.length === 0 && (
-                        <Layout orientation="vertical" alignItems="center" gap="10px" padding="20px">
-                            <Text variant="body" dimmed>Нет оценок по запросу "{currentFilter}"</Text>
-                            <Button 
-                                variant="ghost" 
-                                onClick={() => setCurrentFilter("")}
-                            >
-                                Показать все оценки
-                            </Button>
-                        </Layout>
-                    )}
-                </CardView>
             </Layout>
-        </InputSuggestionsProvider>
+            
+            <CardView 
+                scroll={true} 
+                orientation="horizontal"
+            >
+                {filteredGrades.map(grade => (
+                    <CardFlip
+                        key={grade.id}
+                        grade={grade.grade}
+                        date={formatDateForSearch(grade.date).display}
+                        subject={grade.subject}
+                        lessonType={grade.tip}
+                        attendance="80%"
+                        averageScore="4.2"
+                    />
+                ))}
+                
+                {currentFilter.trim() && filteredGrades.length === 0 && (
+                    <Layout orientation="vertical" alignItems="center" gap="10px" padding="20px">
+                        <Text variant="body" dimmed>Нет оценок по запросу "{currentFilter}"</Text>
+                        <Button 
+                            variant="ghost" 
+                            onClick={() => setCurrentFilter("")}
+                        >
+                            Показать все оценки
+                        </Button>
+                    </Layout>
+                )}
+            </CardView>
+        </Layout>
     );
 }
 
