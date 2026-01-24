@@ -12,9 +12,9 @@ body {
 	overflow-x: hidden;
 	background-color: var(--background-page);
 	color: var(--color-text-default);
+	margin-bottom: 20vh;
+	
 	> #root {
-		
-		margin-bottom: 5vh; 
 
 		@media (min-width: 1024px) {
 			> .contentView {

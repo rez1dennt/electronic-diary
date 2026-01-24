@@ -3,11 +3,8 @@ import HomeFooter from "../components/home/HomeFooter/HomeFooter.jsx";
 import { HomeTimeTable } from "../components/home/HomeTimeTable/HomeTimeTable.jsx";
 import HomeWork from "../components/home/HomeWork/HomeWork.jsx";
 import Notifications from "../components/home/notifications/notifications.jsx";
-import PrioritySection from "../components/home/PrioritySection.jsx";
 import { ContentView } from "../components/ui/ContentView/ContentView.jsx";
-import { Layout } from "../components/ui/layout/layout.jsx";
-import { SuggestionInputHeaderPrefab } from "../components/ui/Prefabs/prefab.input.jsx";
-
+import { CardView } from "../components/ui/CardViewer/cardView.jsx";
 
 const Home = () => {
 

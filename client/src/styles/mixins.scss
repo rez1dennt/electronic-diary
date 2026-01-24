@@ -298,6 +298,10 @@
 	}
 }
 
+@mixin shadow-default {
+	box-shadow: 0 4px 26px 0 rgba(0, 0, 0, 0.015);
+}
+
 // CARD
 
 // Базовые миксины для карточек
@@ -306,18 +310,14 @@
 	padding: var(--padding-card);
 	position: relative;
 	display: flex;
-	justify-content: space-between;
 	overflow: hidden;
 	border: none !important;
 	
 	transition: transform 0.2s ease-out,
 	background-color 0.15s ease-out;
-	box-shadow: 0 4px 26px 0 rgba(0, 0, 0, 0.015);
 	
 	.card__title {
 		transition: color 0.15s ease-out;
-
-
 	}
 	
 	&.card__horizontal {
@@ -586,6 +586,99 @@
 	}
 }
 
+
+
+@mixin new-card() {
+	border-radius: var(--border-radius-card);
+	padding: var(--padding-card);
+	position: relative;
+	display: flex;
+	overflow: hidden;
+	border: none !important;
+	
+	transition: transform 0.2s ease-out,
+	background-color 0.15s ease-out;
+}
+
+@mixin new-card-size-default() {
+	width: var(--min-width-card-compact);
+	height: var(--min-height-card);
+	
+	min-width: var(--min-width-card-compact);
+	min-height: var(--min-height-card);
+}
+
+@mixin new-card-size-tall() {
+	width: var(--min-width-card-compact);
+	height: var(--min-height-card-double);
+	
+	min-width: var(--min-width-card-compact);
+	min-height: var(--min-height-card-double);
+}
+
+@mixin new-card-size-wide() {
+	width: var(--min-width-card-compact);
+	height: fit-content;
+	
+	min-width: var(--min-width-card-compact);
+	min-height: var(--min-height-card);
+}
+
+@mixin new-card-size-wide-vertical() {
+	width: 100%;
+	height: fit-content;
+	
+	min-width: 100%;
+	min-height: fit-content;
+}
+
+
+@mixin new-card-color-default() {
+	background-color: var(--color-background-element);
+	color: var(--color-text-default);
+
+	.text__dimmed {
+		color: var(--color-text-dimmed-on-white);
+	}
+
+	&.new-card__interactive:hover {
+		cursor: pointer;
+		background-color: var(--color-gray-background);
+	}
+}
+
+@mixin new-card-color($colorBackground, $colorBackground2, $colorTextAccent, $colorTextTip) {
+	color: $colorTextAccent !important;
+	
+	background:
+		linear-gradient(191deg, transparent 35%, color-mix(in srgb, $colorBackground, transparent 40%) 80%),
+		linear-gradient(120deg, transparent 40%, color-mix(in srgb, $colorBackground2, transparent 40%) 80%),
+		var(--color-background-element);
+	
+	.card__accent {
+		color: $colorTextAccent !important;
+		
+		* {
+			color: inherit;
+		}
+	}
+	
+	.card__tip {
+		color: $colorTextTip !important;
+		mix-blend-mode: multiply;
+		
+		[data-theme="dark"] & {
+			mix-blend-mode: screen !important;
+		}
+		
+		* {
+			color: inherit;
+		}
+	}
+}
+
+
+
 // NAVIGATION
 
 // Миксины
@@ -786,11 +879,20 @@
 @mixin text-underline-dotted {
 	text-decoration-line: underline;
 	text-decoration-style: dotted;
+	text-decoration-color: var(--color-text-dimmed);
+	
+	text-decoration-thickness: 0.12em;
+	/* 7% */
+	text-underline-offset: 0.2em;
+}
+
+@mixin text-underline {
+	text-decoration-line: underline;
 	text-decoration-color: currentColor;
 	
-	text-decoration-thickness: 0.07em;
+	text-decoration-thickness: 0.08em;
 	/* 7% */
-	text-underline-offset: 0.18em;
+	text-underline-offset: 0.16em;
 }
 
 
@@ -809,4 +911,8 @@
 
 @mixin text-size-default {
 	font-size: clamp(14px, calc(16px - 1vw), 16px) !important;
+}
+
+@mixin text-size-caption {
+	font-size: clamp(14px, calc(14px - 1vw), 14px) !important;
 }

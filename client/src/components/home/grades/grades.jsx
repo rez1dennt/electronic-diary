@@ -1,11 +1,12 @@
 import { CardFlip } from "../../ui/card/cardFlip";
-import { CardView } from "../../ui/cardView/cardView";
+import { CardView } from "../../ui/CardViewer/cardView";
 import "./grades.scss"
 import { Layout } from "../../ui/layout/layout";
 import { Text } from "../../ui/text/text";
 import { Button } from "../../ui/button/button";
 import { useState, useEffect, useMemo, useCallback } from "react";
 import { SectionInputCountPrefab } from "../../ui/Prefabs/prefab.section";
+import { CardFlipGradePrefab } from "../../ui/Prefabs/prefab.cards";
 
 // Функции для работы с датами
 const getCurrentWeekDates = () => {
@@ -300,13 +301,13 @@ const Grades = () => {
                 orientation="horizontal"
             >
                 {filteredGrades.map(grade => (
-                    <CardFlip
+                    <CardFlipGradePrefab
                         key={grade.id}
                         grade={grade.grade}
                         date={formatDateForSearch(grade.date).display}
                         subject={grade.subject}
                         lessonType={grade.tip}
-                        attendance="80%"
+                        attendance="80"
                         averageScore="4.2"
                     />
                 ))}

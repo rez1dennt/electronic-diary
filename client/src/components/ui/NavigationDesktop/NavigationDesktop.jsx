@@ -13,6 +13,7 @@ import {
 } from "../icons/icons";
 import "./NavigationDesktop.scss";
 import { Divider } from "../../ui/Divider/Divider.jsx"
+import { ForwardLink } from '../Prefabs/prefab.elements.jsx';
 
 const NavigationDesktop = React.memo(({
                                         className = "",
@@ -99,10 +100,7 @@ const NavigationDesktop = React.memo(({
           </Layout>
         </Layout>
 
-        <Layout space_between={true}>
-          <Text weight="semibold" size="default">Сервисы</Text>
-          <ChevronDownIcon className="chevron-right icon_text"/>
-        </Layout>
+        <ForwardLink name="Сервисы"/>
 
         <Divider/>
 

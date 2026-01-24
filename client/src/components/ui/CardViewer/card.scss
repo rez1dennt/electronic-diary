@@ -1,0 +1,57 @@
+@use "../../../styles/variables" as *;
+@use "../../../styles/mixins" as *;
+
+.new-card {
+    @include new-card();
+
+    &__size {
+        &__default {
+            @include new-card-size-default();
+        }
+
+        &__wide {
+            @include new-card-size-wide();
+        }
+
+        &__wide-vertical {
+            @include new-card-size-wide-vertical();
+        }
+
+        &__tall {
+            @include new-card-size-tall();
+        }
+    }
+
+
+    &__transparent {
+
+    }
+
+    &__default {
+        @include new-card-color-default();
+    }
+
+    &__green {
+        @include new-card-color(var(--color-cardGreen1), var(--color-cardGreen2), var(--color-cardTitleGreen), var(--color-cardTipGreen));
+    }
+
+    &__red {
+        @include new-card-color(var(--color-cardRed1), var(--color-cardRed2), var(--color-cardTitleRed), var(--color-cardTipRed));
+    }
+
+    &__blue {
+        @include new-card-color(var(--color-cardBlue1), var(--color-cardBlue2), var(--color-cardTitleBlue), var(--color-cardTipBlue));
+    }
+
+    &__yellow {
+        @include new-card-color(var(--color-cardYellow1), var(--color-cardYellow2), var(--color-cardTitleYellow), var(--color-cardTipYellow));
+    }
+
+    &__orange {
+        @include new-card-color(var(--color-cardOrange1), var(--color-cardOrange2), var(--color-cardTitleOrange), var(--color-cardTipOrange));
+    }
+
+    &__purple {
+        @include new-card-color(var(--color-cardPurple1), var(--color-cardPurple2), var(--color-cardTitlePurple), var(--color-cardTipPurple));
+    }
+}

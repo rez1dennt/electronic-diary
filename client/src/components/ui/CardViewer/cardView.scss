@@ -1,0 +1,13 @@
+
+@use "../../../styles/mixins" as *;
+
+.new-cardView {
+    display: flex;
+    gap: 10px;
+
+    @include shadow-default();
+
+    &__horizontal {
+        flex-direction: row;
+    }
+}

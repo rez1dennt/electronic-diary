@@ -6,7 +6,7 @@
 }
 
 @media (min-width: 1024px) {
-    .panelView, .card__vertical {
+    .panelView, .card__vertical, .prefab__forward_link, .new-cardView__vertical {
         max-width: var(--max-width-content);
     }
 }

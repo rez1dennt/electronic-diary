@@ -1,4 +1,4 @@
-
+@use "../../../styles/mixins.scss" as *;
 
 .prefab {
     &__section_default {
@@ -7,6 +7,14 @@
 
     &__section_count {
         gap: 10px;
+
+        &.navigated {
+            cursor: pointer;
+
+            h2 {
+                @include text-underline();
+            }
+        }
     }
 
     &__suggestion_input {
@@ -27,4 +35,135 @@
             opacity: 0.2;
         }
     }
-}
+
+    &__forward_link {
+        cursor: pointer;
+
+        > .layout {
+            gap: 10px;
+        }
+
+        .icon {
+            color: var(--color-text-dimmed);
+            transition: color 0.2s ease-in-out; // Стандартная easing-функция Material Design
+        }
+
+
+        &:hover .icon {
+            color: inherit;
+        }
+    }
+
+    &__card {
+        &_standart {
+            
+            .card__accent .icon {
+                color: inherit;
+            }
+
+            &_capsule {
+                border-radius: 999px !important;
+                padding-right: 25px !important;
+                padding-left: 25px !important;
+            }
+        }
+
+        &_flip {
+            perspective: 1000px;
+            position: relative;
+            height: fit-content;
+            background: transparent;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            text-align: left;
+            transform-style: preserve-3d;
+            -webkit-transform-style: preserve-3d;
+            overflow: hidden;
+
+            &__size {
+                &__default {
+                    @include new-card-size-default();
+                }
+
+                &__wide {
+                    @include new-card-size-wide();
+                }
+
+                &__wide-vertical {
+                    @include new-card-size-wide-vertical();
+                }
+
+                &__tall {
+                    @include new-card-size-tall();
+                }
+            }
+
+            &__inner {
+                position: relative;
+                width: 100%;
+                height: 100%;
+                transform: rotateY(0deg);
+                transform-style: preserve-3d;
+                transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            }
+
+            &.cardFlip--flipped &__inner {
+                transform: rotateY(180deg);
+            }
+
+            // Скрываем невидимую сторону полностью для производительности
+            &__front,
+            &__back {
+                position: absolute;
+                width: 100%;
+                height: 100%;
+                backface-visibility: hidden;
+                -webkit-backface-visibility: hidden;
+                top: 0;
+                left: 0;
+            }
+
+            &__front {
+                transform: rotateY(0deg);
+            }
+
+            &__back {
+                top: -100%;
+                transform: rotateY(180deg);
+            }
+
+            
+
+            // // Используем display: none для неактивной стороны
+            // &__front:not(.cardFlip--flipped) {
+            //     display: flex;
+            // }
+            // &__back:not(.cardFlip--flipped) {
+            //     display: none;
+            // }
+            // &--flipped &__front {
+            //     display: none;
+            // }
+            // &--flipped &__back {
+            //     display: flex;
+            // }
+
+            // // Hover и Active эффекты
+            // &:not(:disabled):hover {
+            //     .prefab__card_fill__inner {
+            //         transform: rotateY(5deg);
+            //     }
+            //     &.cardFlip--flipped .prefab__card_fill__inner {
+            //         transform: rotateY(175deg);
+            //     }
+            // }
+
+            &:disabled {
+                cursor: not-allowed;
+                opacity: 0.5;
+            }
+
+            }
+        }
+    }

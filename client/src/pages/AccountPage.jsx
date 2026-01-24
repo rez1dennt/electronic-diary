@@ -1,5 +1,5 @@
 import {CardStandart} from "../components/ui/card/card.jsx";
-import {CardView} from "../components/ui/cardView/cardView.jsx";
+// import {CardView} from "../components/ui/cardView/cardView.jsx";
 import {ContentView} from "../components/ui/ContentView/ContentView.jsx";
 import {Text} from "../components/ui/text/text.jsx";
 import {Layout} from "../components/ui/layout/layout.jsx";
@@ -14,6 +14,9 @@ import { DatabaseManager } from "../components/Plugins/Storage/DatabaseManager.j
 import GetPassword from "../components/Modals/GetPassword/GetPassword.General.jsx";
 import { useModalActions } from "../context/modalContext.jsx";
 import {Divider} from "../components/ui/Divider/Divider.jsx"
+
+import { CardView } from "../components/ui/CardViewer/cardView.jsx";
+import { CardStandartPrefab, CardStandartIconPrefab, CardStandartCapsulePrefab } from "../components/ui/Prefabs/prefab.cards.jsx";
 
 import {SectionDefaultPrefab} from "../components/ui/Prefabs/prefab.section.jsx";
 
@@ -76,29 +79,25 @@ const AccountPage = () => {
 
 						<Layout as="section" orientation="vertical" className="section__default">
 							<SectionDefaultPrefab header="Мои группы" description="Выберите нужную или создайте новую"></SectionDefaultPrefab>
-							<CardView  >
+							<CardView>
 								{groups.map(group => (
-									<CardStandart
+									<CardStandartPrefab
 										title={group.slice(8)}
 										// additionalText={new Date(group.created_at).toLocaleDateString()}
 										onClick={() => navigate(`/group/${group}`)}
 									/>
 								))}
 
-								<CardStandart
+								<CardStandartPrefab
 									title="Тест группы"
-									additionalText="только при выключенном groupprovider"
+									tip="только при выключенном groupprovider"
 									onClick={() => navigate(`/group/:groupId/`)}
 								/>
 
-								<CardStandart
-									title={
-										<Layout orientation="horizontal" align="center" gap="5px">
-											<PlusIcon />
-											<Text weight="medium" size="header-card">Добавить</Text>
-										</Layout>
-									}
-									additionalText="Новая группа"
+								<CardStandartIconPrefab
+									title="Добавить"
+									icon = {<PlusIcon />}
+									tip="Новая группа"
 									onClick={() => setAddGroup(true)}
 								/>
 							</CardView>
@@ -110,23 +109,16 @@ const AccountPage = () => {
 							<SectionDefaultPrefab header="Платформы" description="Откуда выполнен вход"></SectionDefaultPrefab>
 							
 							<CardView orientation="vertical">
-							<CardStandart
-							title= "Telegram"
-							additionalText= "@username"
-							/>
-							<CardStandart
-								title= "VK ID"
-								additionalText= "@username"
-							/>
-							<CardStandart
-								title= "Max"
-								additionalText= "@username"
-							/>
-							<CardStandart
-								title= "УлГТУ"
-								additionalText= "@username"
-							/>
-						</CardView>
+								<CardStandartCapsulePrefab
+								title= "Telegram"
+								tip= "@username"
+								/>
+
+								<CardStandartCapsulePrefab
+								title= "VK"
+								tip= "@username"
+								/>
+							</CardView>
 						</Layout>
 
 					</Layout>

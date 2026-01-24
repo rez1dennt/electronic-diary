@@ -73,6 +73,10 @@
         &__default {
             @include text-size-default();
         }
+
+        &__caption {
+            @include text-size-caption();
+        }
     }
 
     &__weight {

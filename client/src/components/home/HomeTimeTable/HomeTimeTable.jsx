@@ -1,8 +1,9 @@
 import "./HomeTimeTable.scss"
-import {CardStandart} from "../../ui/card/card.jsx";
-import {CardView} from "../../ui/cardView/cardView.jsx";
+
+import {CardView} from "../../ui/CardViewer/cardView.jsx"
 import {Layout} from "../../ui/layout/layout.jsx";
 import { SectionCountPrefab } from "../../ui/Prefabs/prefab.section.jsx";
+import { CardTallPrefab } from "../../ui/Prefabs/prefab.cards.jsx";
 
 export const HomeTimeTable = () => {
 	
@@ -11,8 +12,8 @@ export const HomeTimeTable = () => {
 			<SectionCountPrefab header="Пары" count="2"></SectionCountPrefab>
 			
 			<CardView scroll={true} orientation="horizontal">
-				<CardStandart title="Математика" size="double" additionalText="10:00 — 11:20" tip="1 корпус, 301"></CardStandart>
-				<CardStandart title="История" size="double" additionalText="11:30 — 12:50" tip="1 корпус, 301"></CardStandart>
+				<CardTallPrefab title="Математика" state="10:00 — 11:20" tip="1 корпус, 301"></CardTallPrefab>
+				<CardTallPrefab title="История" state="11:30 — 12:50" tip="1 корпус, 301"></CardTallPrefab>
 			</CardView>
 		</Layout>
 	)
