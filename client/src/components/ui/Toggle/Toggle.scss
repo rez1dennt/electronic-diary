@@ -15,7 +15,7 @@
     &__track {
         border-radius: inherit;
         position: relative;
-        background-color: var(--color-gray2);
+        background-color: var(--color-gray-background);
         padding: 1px;
         height: 100%;
         width: 100%;
@@ -42,7 +42,7 @@
 
         [data-theme="dark"] &,
         &[data-theme="dark"] {
-            background-color: $gray;
+            background-color: var(--color-text-dimmed);
         }
     }
 

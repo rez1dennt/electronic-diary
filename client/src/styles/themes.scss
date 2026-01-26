@@ -4,6 +4,7 @@ $themes: (
         text-dimmed: #95959A,
         text-dimmed-on-white: #969696,
         gray-background: #ECECEF,
+        secondary: #F3F4F6,
         subaccent: #ECECEF,
         accent: #292D33,
         background-element: #fff,
@@ -62,6 +63,31 @@ $themes: (
         cardTipOrange: #A8968F,
         cardTipPurple: #968FA8,
 
+        /* ЗЕЛЕНЫЙ */
+cardGreenMetaBg: #e0f6ef,
+cardGreenMetaText: #2a9b7d,
+
+/* КРАСНЫЙ */
+cardRedMetaBg: #f9e6e6,
+cardRedMetaText: #9e4a4a,
+
+/* СИНИЙ */
+cardBlueMetaBg: #e6f0ff,
+cardBlueMetaText: #2a4a7a,
+
+/* ЖЕЛТЫЙ */
+cardYellowMetaBg: #f9f8e0,
+cardYellowMetaText: #6d5f1a,
+
+/* ОРАНЖЕВЫЙ */
+cardOrangeMetaBg: #fbece0,
+cardOrangeMetaText: #9e5a2a,
+
+/* ФИОЛЕТОВЫЙ */
+cardPurpleMetaBg: #f0e8f6,
+cardPurpleMetaText: #b396c7,
+
+
         border: #E5E5E5,
         dimmedText: #8A8A8A,
         gray2: #F5F5F5,
@@ -72,15 +98,16 @@ $themes: (
 
     dark: (
         text-default: #ECECEF,
-        text-dimmed: #3A3A42,
+        text-dimmed: #5A5A65,
         text-dimmed-on-white: #7C7C85,
         gray-background: #232327,
+        secondary: rgb(28, 28, 31),
         subaccent: #1A1A1D,
         accent: #ECECEF,
         background-element: #1A1A1D,
         background-contextMenu: #1b1b1d,
 
-        green: #3cb66b,
+        green: #1CAA85,
         red: #FF7A80,
         blue: #5DA1FF,
         yellow: #FFD95A,
@@ -104,7 +131,7 @@ $themes: (
         cardBlue2: #304147,
         
         cardYellow1: #47422D,
-        cardYellow2: #47422D,
+        cardYellow2: #3D3A28,
         
         cardOrange1: #47382D,
         cardOrange2: #473D30,
@@ -112,12 +139,12 @@ $themes: (
         cardPurple1: #382D47,
         cardPurple2: #3D3047,
 
-        cardGreenPage: #f7fdfa,
-        cardRedPage: #fdf9f7,
-        cardBluePage: #F7FAFD,
-        cardYellowPage: #fdfdf7,
-        cardOrangePage: #fdfbf7,
-        cardPurplePage: #fcf7fd,
+        cardGreenPage:  #1C2A25,
+        cardRedPage:    #2A1C1E,
+        cardBluePage:   #1C242A,
+        cardYellowPage: #2A281C,
+        cardOrangePage: #2A221C,
+        cardPurplePage: #241C2A,
 
         cardTitleGreen: #C6F4D9,
         cardTitleRed: #FFDADB,
@@ -133,10 +160,29 @@ $themes: (
         cardTipOrange: #8F7F7A,
         cardTipPurple: #7F7A8F,
 
+        cardGreenMetaBg: #1A3A2D,
+cardGreenMetaText: #98C9B0,
+
+cardRedMetaBg: #33191B,
+cardRedMetaText: #E0BDBA,
+
+cardBlueMetaBg: #1A2330,
+cardBlueMetaText: #A8D4FF,
+
+cardYellowMetaBg: #332C1A,
+cardYellowMetaText: #F0E6B0,
+
+cardOrangeMetaBg: #332116,
+cardOrangeMetaText: #E6C9A8,
+
+cardPurpleMetaBg: #2A1F33,
+cardPurpleMetaText: #D4BFFF,
+
+
         border: #2A2A2A,
         dimmedText: #A0A0A0,
         gray2: #1A1A1A,
         aiText: #B48AFF,
-        background2: #191919
+        background2: #0F0F11
     )
 );

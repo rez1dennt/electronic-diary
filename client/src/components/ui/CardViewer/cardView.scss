@@ -3,7 +3,7 @@
 
 .new-cardView {
     display: flex;
-    gap: 10px;
+    gap: var(--gap-default);
 
     @include shadow-default();
 

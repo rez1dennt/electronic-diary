@@ -33,12 +33,6 @@ const GradesPage = () => {
 	const [isSelectMode, setIsSelectMode] = useState(false);
 	const {openContextMenu} = useContextMenu();
 	const pagedView = usePagedView(2);
- 
- 
- 
- 
- 
- 
 
 	const [groupFilter, setGroupFilter] = useState("all");
 	const [searchQuery, setSearchQuery] = useState("");

@@ -5,7 +5,7 @@
 .text {
 
     &__dimmed {
-        color: var(--color-dimmedText) !important;
+        color: var(--color-text-dimmed-on-white) !important;
     }
 
     &__caption {
@@ -81,15 +81,15 @@
 
     &__weight {
         &__regular {
-            font-weight: 400 !important;
+            @include text-weight-regular();
         }
 
         &__medium {
-            font-weight: 500 !important;
+            @include text-weight-medium();
         }
 
         &__semibold {
-            font-weight: 600 !important;
+            @include text-weight-semibold();
         }
     }
     

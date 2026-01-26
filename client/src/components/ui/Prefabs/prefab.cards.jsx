@@ -1,16 +1,18 @@
 import "./prefabs.scss"
-import React, { useState } from "react";
+import React, { useState, useMemo, useCallback, } from "react";
 import { Layout } from "../layout/layout"
 import { ChevronDownIcon } from "../icons/icons"
 import { Text } from "../text/text"
 import { MetaText } from "../TextMeta/TextMeta";
 import { Card } from "../CardViewer/card";
+import { GRADE_MAP } from "../../../config/gradeMap";
 
 
 export const CardStandartPrefab = React.memo(({
     children,
     className,
     title,
+    state,
     tip,
     ...props
 }) => {
@@ -18,9 +20,12 @@ export const CardStandartPrefab = React.memo(({
     return (
         <Card className={`prefab__card_standart ${className}`} {...props}>
             <Layout orientation="vertical" space_between={true}>
-                <Text weight="medium" size="header-card" className="card__accent">{title}</Text>
+                <Layout orientation="vertical" gap="10px">
+                    {state && <Text className="card__tip" dimmed={true}>{state}</Text>}
+                    <Text weight="medium" size="header-card" className="card__accent">{title}</Text>
+                </Layout>
 
-                <Text className="card__tip" dimmed={true}>{tip}</Text>
+                {tip && <Text className="card__tip" dimmed={true}>{tip}</Text>}
             </Layout>
         </Card>
     )
@@ -58,7 +63,7 @@ export const CardStandartCapsulePrefab = React.memo(({
 }) => {
 
     return (
-        <Card className={`prefab__card_standart_capsule ${className}`} {...props}>
+        <Card className={`prefab__card_standart prefab__card_capsule ${className}`} {...props}>
             <Layout orientation="horizontal" space_between={true}>
                 <Text weight="medium" size="header-card" className="card__accent">{title}</Text>
 
@@ -126,17 +131,14 @@ export const CardFlipPrefab = React.memo(({
     )
 })
 
-
 export const CardFlipGradePrefab = React.memo(({
     grade,
     subject,
     tip,
-
     date,
     lessonType,
     attendance,
     averageScore,
-
     frontProps = {},
     backProps = {},
     className = "",
@@ -144,65 +146,144 @@ export const CardFlipGradePrefab = React.memo(({
     disabled = false,
     onFlip = () => { },
 }) => {
+    // Получаем информацию об оценке
+    const gradeInfo = GRADE_MAP[grade] || {title: grade, color: "default"};
 
-    const [isFlipped, setIsFlipped] = useState(false);
+    // Создаем контент для лицевой стороны
+    const frontContent = (
+        <Layout orientation="vertical" space_between={true}>
+            <Layout orientation="vertical" gap="3px">
+                {tip && <Text className="card__tip" dimmed={true}>{tip}</Text>}
+                <Text weight="medium" size="header-card" className="card__accent">
+                    {gradeInfo.title}
+                </Text>
+            </Layout>
+            <Text className="card__tip" dimmed={true}>{subject}</Text>
+        </Layout>
+    );
 
-    const handleFlip = () => {
-        if (disabled) return;
-        setIsFlipped(prev => !prev);
+    // Создаем контент для обратной стороны
+    const backContent = (
+        <Layout orientation="vertical" space_between={true}>
+            <Layout orientation="vertical">
+                <Text weight="medium" size="header-card" className="card__accent">
+                    {date}
+                </Text>
+                <Text className="card__tip" dimmed={true}>{lessonType}</Text>
+            </Layout>
+
+            <Layout orientation="vertical" gap="5px">
+                <Layout space_between={true}>
+                    <Text className="card__tip" dimmed={true}>Посещ.</Text>
+                    <Text className="card__accent">{attendance}%</Text>
+                </Layout>
+
+                <Layout space_between={true}>
+                    <Text className="card__tip" dimmed={true}>Балл.</Text>
+                    <Text className="card__accent">{averageScore}</Text>
+                </Layout>
+            </Layout>
+        </Layout>
+    );
+
+    // Добавляем цвет к frontProps
+    const enhancedFrontProps = {
+        ...frontProps,
+        color: gradeInfo.color
     };
 
-    const gradeMap = useMemo(() => ({
-        '5': { title: 'Отлично', color: 'green' },
-        '4': { title: 'Хорошо', color: 'orange' },
-        '3': { title: 'Тройка', color: 'yellow' },
-        '2': { title: 'Плохо', color: 'red' },
-        'н': { title: 'Не был', color: 'red' },
-        '': { title: 'Нет оценки', color: 'default' },
-        'з': { title: 'Зачёт', color: 'green' },
-        'нз': { title: 'Незачёт', color: 'red' },
-        'б': { title: 'Болеет', color: 'blue' },
-        'у': { title: 'Отсутствует', color: 'purple' }
-    }), []);
+    return (
+        <CardFlipPrefab
+            front={frontContent}
+            back={backContent}
+            frontProps={enhancedFrontProps}
+            backProps={backProps}
+            className={className}
+            size={size}
+            disabled={disabled}
+            onFlip={onFlip}
+        />
+    );
+},
+// Кастомная функция сравнения props для React.memo
+(prevProps, nextProps) => {
+    // Сравниваем только примитивные props
+    return prevProps.grade === nextProps.grade &&
+        prevProps.subject === nextProps.subject &&
+        prevProps.tip === nextProps.tip &&
+        prevProps.date === nextProps.date &&
+        prevProps.lessonType === nextProps.lessonType &&
+        prevProps.attendance === nextProps.attendance &&
+        prevProps.averageScore === nextProps.averageScore &&
+        prevProps.size === nextProps.size &&
+        prevProps.disabled === nextProps.disabled &&
+        prevProps.className === nextProps.className;
+});
 
-    const gradeInfo = gradeMap[grade] || { title: grade, color: 'default' };
+export const CardMetaPrefab = React.memo(({
+    className = "",
+    title,
+    tip,
+    children,
+    ...props
+}) => {
 
     return (
-        <div className={`prefab__card_flip prefab__card_flip__size__${size} ${isFlipped ? "cardFlip--flipped" : ""} ${className}`} onClick={handleFlip}>
-            <div className="prefab__card_flip__inner">
-                <Card className="prefab__card_flip__front" size={size} color={gradeInfo.color} {...frontProps}>
-                    <Layout orientation="vertical" space_between={true}>
-                        <Layout orientation="vertical" gap="10px">
-                            {tip && <Text className="card__tip" dimmed={true}>{tip}</Text>}
-                            <Text weight="medium" size="header-card" className="card__accent" >{gradeInfo.title}</Text>
-                        </Layout>
+        <Card className={`prefab__card_standart_meta ${className}`} {...props}>
+            <Layout orientation="vertical" space_between={true}>
+                <Layout orientation="vertical" gap="10px">
+                    {tip && <Text className="card__tip" dimmed={true}>{tip}</Text>}
+                    <Text weight="medium" size="header-card" className="card__accent">
+                        {title}
+                    </Text>
+                </Layout>
 
-                        <Text className="card__tip" dimmed={true}>{subject}</Text>
+                <Layout>
+                    {children}
+                </Layout>
+            </Layout>
+        </Card>
+    );
+});
+
+export const CardLessonPrefab = React.memo(({
+    className = "",
+    title,
+    tip,
+    subgroup,
+    place,
+
+    titleIsChanged = false,
+    tipIsChanged = false,
+    placeIsChanged = false,
+    subgroupIsChanged = false,
+
+    ...props
+}) => {
+
+    return (
+        <Card size="wide" className={`prefab__card_standart_meta ${className}`} {...props}>
+            <Layout orientation="vertical" space_between={true}>
+                <Layout orientation="vertical" gap="5px">
+                    {tip && <Text className="card__tip" dimmed={true}>{tip}</Text>}
+                    <Layout align="center" gap="10px">
+                        {titleIsChanged && <div className="changes"/>}
+
+                        <Text weight="medium" size="header-card" className="card__accent">
+                            {title}
+                        </Text>
                     </Layout>
-                </Card>
+                </Layout>
 
-                <Card className="prefab__card_flip__back" size={size} {...backProps}>
-                    <Layout orientation="vertical" space_between={true}>
-                        <Layout orientation="vertical">
-                            <Text weight="medium" size="header-card" className="card__accent">{date}</Text>
-                            <Text className="card__tip" dimmed={true}>{lessonType}</Text>
-                        </Layout>
+                <Layout space_between={true} align="center">
+                    <Layout align="center" gap="10px">
+                        {placeIsChanged && <div className="changes"/>}
 
-                        <Layout orientation="vertical" gap="5px">
-                            <Layout space_between={true}>
-                                <Text className="card__tip" dimmed={true}>Посещ.</Text>
-                                <Text className="card__accent">{attendance}%</Text>
-                            </Layout>
-                            
-                            <Layout space_between={true}>
-                                <Text className="card__tip" dimmed={true}>Балл.</Text>
-                                <Text className="card__accent">{averageScore}</Text>
-                            </Layout>
-                        </Layout>
+                        <Text className="card__tip" dimmed={true}>{place}</Text>
                     </Layout>
-                </Card>
-            </div>
-        </div>
-
-    )
-})
+                    <MetaText>{subgroup}</MetaText>
+                </Layout>
+            </Layout>
+        </Card>
+    );
+});

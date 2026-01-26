@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { CardStandart } from "../components/ui/card/card.jsx";
-import { CardView } from "../components/ui/cardView/cardView.jsx";
+import { CardView } from "../components/ui/CardViewer/cardView.jsx";
+import { CardMetaPrefab, CardStandartPrefab } from "../components/ui/Prefabs/prefab.cards.jsx";
 import { ContentView } from "../components/ui/ContentView/ContentView.jsx";
 import { ArrowRightIcon } from "../components/ui/icons/icons.jsx";
 import { Layout } from "../components/ui/layout/layout.jsx";
@@ -31,43 +32,38 @@ const GroupPage = () => {
 
 	return (
 
-		<ContentView orientation="vertical" className="no-content-view" isPage={true} gap="60px">
-			<Layout orientation="vertical" gap="60px">
-				<CardView className="PersonalCardList__cards"   >
-					<CardStandart marginLeft="0"
-						title="Студенты"
-						onClick={handleSubjectsPageClick}
-						additionalText="25 из 30"
-					/>
+		<ContentView orientation="vertical" isPage={true} gap="60px">
+			<Layout orientation="vertical" gap="60px" className="no-content-view">
+				<CardView className="PersonalCardList__cards">
 					<CardStandart
 						title="Приглашения"
 						additionalText="2 заявки"
 						onClick={openInvite}
 					/>
-					<CardStandart
+					<CardStandartPrefab
 						title="Создать"
-						additionalText="Активность документ"
+						tip="Активность документ"
 
 					/>
-					<CardStandart
+					<CardStandartPrefab
 						title="Активности"
-						additionalText="Приглашения Опросы Задания"
+						tip="Приглашения Опросы Задания"
 
 					/>
-					<CardStandart
+					<CardStandartPrefab
 						title="Отметки"
-						additionalText="Выставить студентам"
-
+						tip="Выставить студентам"
+						onClick={handleSubjectsPageClick}
 					/>
-					<CardStandart
+					<CardStandartPrefab
 						title="Отчеты"
-						additionalText="Отметки Посещения"
+						tip="Отметки Посещения"
 
 					/>
 				</CardView>
-
-				<Divider/>
 			</Layout>
+
+			<Divider/>
 
 			{/** documents */}
 
@@ -81,8 +77,8 @@ const GroupPage = () => {
 				</Layout>
 
 				<CardView orientation="vertical" >
-					<CardStandart title="Айсин Рамиль" additionalText="С 21 декабря" />
-					<CardStandart title="Архипова Полина" additionalText="С 29 декабря" />
+					<CardStandartPrefab title="Айсин Рамиль" tip="С 21 декабря" />
+					<CardStandartPrefab title="Архипова Полина" tip="С 29 декабря" />
 
 				</CardView>
 
@@ -90,19 +86,23 @@ const GroupPage = () => {
 
 			{/** moderators */}
 
-			<Layout as="section" orientation="vertical" className="section__default">
+			<Layout as="section" orientation="vertical" className="no-content-view section__default">
 				<SectionCountPrefab header="Модераторы" count="3" navigate="/moderator"/>
-				<CardView scroll={true} >
-					<CardStandart marginLeft="0"
+
+				<CardView scroll={true}>
+					<CardMetaPrefab
 						title="Архипова Полина"
-						additionalText="Все"
-						element="3 права"
-					/>
-					<CardStandart
+					>
+						<MetaText>Все</MetaText>
+						<MetaText>3 права</MetaText>
+					</CardMetaPrefab>
+
+					<CardMetaPrefab
 						title="Шмыглев Иван"
-						additionalText="2 п/г"
-						element="2 права"
-					/>
+					>
+						<MetaText>2 п/г</MetaText>
+						<MetaText>2 права</MetaText>
+					</CardMetaPrefab>
 				</CardView>
 			</Layout>
 
@@ -110,13 +110,13 @@ const GroupPage = () => {
 			<Layout as="section" orientation="vertical" className="section__default">
 				<SectionCountPrefab header="Подгруппы" count="2" navigate="/subgroup"/>
 				<CardView orientation="vertical" >
-					<CardStandart
+					<CardStandartPrefab
 						title="Первая подгруппа"
-						additionalText="15 человек"
+						tip="15 человек"
 					/>
-					<CardStandart
+					<CardStandartPrefab
 						title="Вторая подгруппа"
-						additionalText="15 человек"
+						tip="15 человек"
 					/>
 				</CardView>
 			</Layout>

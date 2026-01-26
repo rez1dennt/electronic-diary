@@ -11,6 +11,7 @@ const LoginPage = lazy(() => import('../../pages/LoginPage.jsx'));
 const AccountPage = lazy(() => import('../../pages/AccountPage.jsx'));
 const SettingsPage = lazy(() => import('../../pages/SettingsPage.jsx'));
 const TimeTable = lazy(() => import('../../pages/TimeTable.jsx'));
+const NewGradesPage = lazy(() => import('../../pages/NewGradesPage.jsx'));
 
 import ModeratorPage from '../../pages/ModeratorPage.jsx';
 import { StudentsPage } from '../../pages/StudentsPage.jsx';
@@ -85,7 +86,7 @@ const Router = memo(() => {
                 <Route path="/group/:groupId/grades" element={
                     <ProtectedRoute requireAuth={true}>
 
-                        <GradesPage />
+                        <NewGradesPage />
                     </ProtectedRoute>
                 } />
 

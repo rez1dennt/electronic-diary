@@ -298,6 +298,22 @@
 	}
 }
 
+@mixin transition-default {
+	transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 2),
+				background-color 0.15s ease-in-out,
+				color 0.15s ease-in-out !important;
+}
+
+@mixin interactive-default {
+	cursor: pointer;
+	transform: scale(1);
+	will-change: transform;
+
+	&:active {
+		transform: scale(0.95);
+	}
+}
+
 @mixin shadow-default {
 	box-shadow: 0 4px 26px 0 rgba(0, 0, 0, 0.015);
 }
@@ -595,9 +611,6 @@
 	display: flex;
 	overflow: hidden;
 	border: none !important;
-	
-	transition: transform 0.2s ease-out,
-	background-color 0.15s ease-out;
 }
 
 @mixin new-card-size-default() {
@@ -617,7 +630,7 @@
 }
 
 @mixin new-card-size-wide() {
-	width: var(--min-width-card-compact);
+	width: 100%;
 	height: fit-content;
 	
 	min-width: var(--min-width-card-compact);
@@ -642,18 +655,17 @@
 	}
 
 	&.new-card__interactive:hover {
-		cursor: pointer;
 		background-color: var(--color-gray-background);
 	}
 }
 
-@mixin new-card-color($colorBackground, $colorBackground2, $colorTextAccent, $colorTextTip) {
+@mixin new-card-color($colorBackground, $colorBackground2, $colorTextAccent, $colorTextTip, $colorPage) {
 	color: $colorTextAccent !important;
 	
 	background:
 		linear-gradient(191deg, transparent 35%, color-mix(in srgb, $colorBackground, transparent 40%) 80%),
 		linear-gradient(120deg, transparent 40%, color-mix(in srgb, $colorBackground2, transparent 40%) 80%),
-		var(--color-background-element);
+		$colorPage;
 	
 	.card__accent {
 		color: $colorTextAccent !important;
@@ -675,6 +687,11 @@
 			color: inherit;
 		}
 	}
+}
+
+@mixin new-card-meta($bg, $colorText) {
+	background-color: $bg !important;
+	color: $colorText !important;
 }
 
 
@@ -915,4 +932,16 @@
 
 @mixin text-size-caption {
 	font-size: clamp(14px, calc(14px - 1vw), 14px) !important;
+}
+
+@mixin text-weight-regular {
+	font-weight: 400 !important;
+}
+
+@mixin text-weight-medium {
+	font-weight: 500 !important;
+}
+
+@mixin text-weight-semibold {
+	font-weight: 600 !important;
 }

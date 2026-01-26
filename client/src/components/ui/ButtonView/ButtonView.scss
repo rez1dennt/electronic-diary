@@ -1,0 +1,117 @@
+@use "../../../styles/mixins" as *;
+
+.new-button {
+    position: relative;
+    overflow: hidden;
+    
+    justify-content: center; /* горизонтальное центрирование */
+    align-items: center;
+
+    @include transition-default();
+
+    &__interactive {
+        @include interactive-default();
+    }
+
+    &::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        opacity: 0;
+        pointer-events: none; /* чтобы клики проходили сквозь */
+        z-index: 1;
+
+        transition: opacity 0.2s ease-out, background-color 0.2s ease-out;
+    }
+
+    & > * {
+        position: relative;
+        z-index: 2;
+    }
+
+    &__primary {
+        background-color: var(--color-accent);
+        color: var(--color-background-element);
+
+        &:hover::before {
+            opacity: 1;
+            background-color: rgba(0,0,0,0.1);
+        }
+
+        &:active::before, &.new-button__active {
+            opacity: 1;
+            background-color: rgba(0,0,0,0.2) !important;
+        }
+    }
+
+    &__inverted {
+        background-color: var(--color-background-element);
+        color: var(--color-text-default);
+        @include shadow-default();
+
+        &:hover::before {
+            opacity: 1;
+            background-color: var(--color-gray-background);
+        }
+
+        &:active, &.new-button__active {
+            color: var(--color-background-element) !important;
+
+            .text {
+                @include text-weight-medium();
+            }
+
+            &::before {
+                opacity: 1;
+                background-color: var(--color-accent) !important;
+            }
+        }
+    }
+
+    &__secondary {
+        background-color: var(--color-secondary);
+        color: var(--color-text-default);
+
+        &:hover::before, &:active::before, &.new-button__active {
+            opacity: 1;
+            background-color: var(--color-subaccent);
+        }
+    }
+
+    &__transparent {
+        background-color: transparent;
+        color: var(--color-text-default);
+
+        &:hover::before, &:active::before, &.new-button__active {
+            opacity: 1;
+            background-color: var(--color-subaccent);
+        }
+    }
+
+    &__disabled, 
+    &__disabled:hover,
+    &__disabled:active {
+        background-color: var(--color-gray-background) !important;
+
+        .text {
+            color: var(--color-text-dimmed) !important;
+        }
+
+        &::before {
+            opacity: 0 !important;
+        }
+    }
+
+    &__size {
+        &__default {
+            padding: 25px;
+        }
+
+        &__small {
+            padding: 20px;
+        }
+    }
+}

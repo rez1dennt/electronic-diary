@@ -1,6 +1,7 @@
 import "./menuButton.scss";
-import { Button } from "../button/button";
+// import { Button } from "../button/button";
 import React, { Children, cloneElement, useMemo, useCallback } from 'react';
+import { ButtonNanoPrefab } from "../Prefabs/prefab.buttons";
 
 export const MenuContainer = React.memo(({ children, className = "" }) => {
   return (
@@ -16,14 +17,13 @@ MenuContainer.displayName = 'MenuContainer';
 export const MenuItem = React.memo(({ children, onClick }) => {
   return (
     <div className="menuItem">
-      <Button
+      <ButtonNanoPrefab
         className="menuItem__button"
-        variant="transparent"
-        isWide
+        variant="inverted"
         onClick={onClick}
       >
         {children}
-      </Button>
+      </ButtonNanoPrefab>
     </div>
   );
 });

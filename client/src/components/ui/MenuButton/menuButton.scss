@@ -2,54 +2,19 @@
 
 .menuContainer {
   display: flex;
-  gap: 10px;
+  gap: 6px;
   align-items: center;
 }
 
-/* =========================
-   MENU ITEM
-   ========================= */
-
-.menuItem {
-  display: flex;
-}
-
-/* =========================
-   BUTTON
-   ========================= */
-
 .menuItem__button {
-  padding: 1em 1.5em; // 10px 15px
   background: var(--color-background-element) !important;
-  border-radius: 999px;
-  white-space: nowrap;
+  
 
   transition:
     background-color 0.2s ease,
     transform 0.25s cubic-bezier(0.4, 0, 0.2, 1),
-    box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1),
     opacity 0.2s ease;
-
-  /* Apple-like hover */
-  &:hover {
-    background: var(--color-gray-background) !important;
-  }
-
-  /* Apple-like press */
-  &:active {
-    transform: scale(0.96);
-    box-shadow: none;
-  }
-
-  &:focus-visible {
-    outline: none;
-    box-shadow: 0 0 0 2px rgba(0, 122, 255, 0.4);
-  }
 }
-
-/* =========================
-   APPEAR ANIMATION
-   ========================= */
 
 .menuItem {
   animation: menuItemAppear 0.35s cubic-bezier(0.4, 0, 0.2, 1) both;
@@ -58,10 +23,10 @@
 @keyframes menuItemAppear {
   from {
     opacity: 0;
-    transform: translateY(4px) scale(0.96);
+    transform: translateX(0px) scale(0.96);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateX(0) scale(1);
   }
 }
