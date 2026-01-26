@@ -1,35 +1,31 @@
-import React, { useMemo, useCallback } from "react";
+import React, { memo, useMemo, useCallback } from "react";
 import { useInputSuggestions } from "../../../hook/useInputSuggestions";
 import { MenuContainer, MenuItem } from "../MenuButton/menuButton";
 import { Layout } from "../layout/layout";
+import { Text } from "../text/text";
+import "./InputConnected.scss"
 
-export const SuggestionsContainer = React.memo(({ activeId, maxItems = 10, className = "", scroll = false, ...props }) => {
-  const { inputs, selectSuggestion } = useInputSuggestions();
+export const SuggestionsContainer = memo(({ maxItems = 10 }) => {
+  const { inputs, activeId } = useInputSuggestions();
   const data = inputs[activeId];
-  
-  // ✅ ОПТИМИЗАЦИЯ: Мемоизируем фильтрацию
+
   const filtered = useMemo(() => {
-    if (!data || !data.isFocused) return [];
-    
-    const q = (data.value || "").toLowerCase();
-    return (data.suggestions || []).filter(s =>
-      s.toLowerCase().startsWith(q)
-    );
+    if (!data?.isFocused) return [];
+    return (data.suggestions || []);
   }, [data]);
-  
-  // ✅ ОПТИМИЗАЦИЯ: Мемоизируем обработчик
-  const handleSuggestionClick = useCallback((suggestion) => {
-    selectSuggestion(activeId, suggestion);
-  }, [activeId, selectSuggestion]);
-  
-  if (!data || !data.isFocused || filtered.length === 0) return null;
-  
+
+  const handleClick = useCallback((value) => {
+    data?.onSelect?.(value);
+  }, [data]);
+
+  if (!data || filtered.length === 0) return null;
+
   return (
-    <Layout className={className} scroll={scroll} {...props}>
-      <MenuContainer level={0}>
+    <Layout className="suggestionContainer">
+      <MenuContainer>
         {filtered.slice(0, maxItems).map((s, i) => (
-          <MenuItem key={i} onClick={() => handleSuggestionClick(s)}>
-            {s}
+          <MenuItem key={i} onClick={() => handleClick(s)}>
+            <Text weight="medium" size="default">{s}</Text>
           </MenuItem>
         ))}
       </MenuContainer>
@@ -37,4 +33,4 @@ export const SuggestionsContainer = React.memo(({ activeId, maxItems = 10, class
   );
 });
 
-SuggestionsContainer.displayName = 'SuggestionsContainer';
+SuggestionsContainer.displayName = "SuggestionsContainer";

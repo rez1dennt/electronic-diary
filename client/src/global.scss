@@ -10,27 +10,22 @@ body {
 	font-size: 25px; // default minimal
 
 	overflow-x: hidden;
-	background-color: var(--background-page);
-	@media (min-width: 1024px) {
-		background-color: var(--color-background2);
-	}
-	color: var(--color-page);
+	background-color: var(--color-background2);
+	color: var(--color-text-default);
+	margin-bottom: 20vh;
+	
 	> #root {
-		
-		margin-bottom: 5vh; 
+		min-height: 100vh;
 
 		@media (min-width: 1024px) {
 			> .contentView {
 				margin-left: var(--width-navigationDesktop);
 				margin-right: var(--margin-desktop);
-				width: calc(100vw - var(--width-navigationDesktop) - var(--margin-desktop)) !important;
-				margin-top: var(--margin-desktop);
+				width: calc(100vw - var(--width-navigationDesktop)) !important;
 				border-radius: var(--border-radius-card);
-				background-color: var(--background-page);
+				background-color: inherit;
 				padding-top: var(--padding-content-side);
 				padding-bottom: var(--padding-content-side);
-
-				border: var(--color-border) 1px solid;
 			}
 		}
 
@@ -55,25 +50,21 @@ body {
 body[data-theme="light"] {
 	@include light-theme();
 	--background-contextMenu: var(--color-light-theme);
-	--background-page: var(--color-light-theme);
-	--color-page: var(--color-black);
+	// --background-page: var(--color-light-theme);
 }
 
 [data-theme="light"] {
 	@include light-theme();
-	--color-page: var(--color-black);
 }
 
 body[data-theme="dark"] {
 	@include dark-theme();
 	--background-contextMenu: var(--color-darkgrey);
-	--background-page: var(--color-dark-bg);
-	--color-page: var(--color-white)
+	// --background-page: var(--color-dark-theme);
 }
 
 [data-theme="dark"] {
 	@include dark-theme();
-	--color-page: var(--color-white);
 }
 
 // Глобальные стили чтобы убрать системные оформления Safari
@@ -99,7 +90,7 @@ button {
     outline: none;
     
     &:active {
-        background: none;
+        // background: none;
         -webkit-tap-highlight-color: transparent;
     }
 }

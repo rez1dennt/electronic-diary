@@ -1,0 +1,26 @@
+@use "../../../styles/variables" as *;
+@use "../../../styles/mixins.scss" as *;
+
+.metaText {
+    padding: 5px 10px;
+    background: var(--color-gray-background);
+    border-radius: 999px;
+    display: inline-grid; /* или inline-flex */
+    align-items: center;
+    justify-content: center;
+
+    &.text {
+        color: var(--color-text-dimmed-on-white) !important;
+        text-align: center;
+    }
+
+    &.square {
+        /* Делаем квадрат через padding */
+        padding: 8px; /* Можно регулировать */
+        
+        /* Через Grid: минимальная ширина равна высоте строки */
+        min-width: 2em; /* Примерно высота текста */
+        max-width: 2em; /* Фиксируем ширину */
+        height: 2em; /* Такая же высота */
+    }
+}

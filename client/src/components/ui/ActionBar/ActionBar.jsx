@@ -5,41 +5,70 @@ import { Layout } from "../layout/layout.jsx"
 import "./ActionBar.scss"
 import React from "react";
 
+import { ButtonMicroPrefab } from "../Prefabs/prefab.buttons.jsx"
+import { ArrowLeftIcon } from "../icons/icons.jsx"
+
 export const ActionBar = React.memo(({
-                                       editBar,
-                                       toolsBar,
-                                       fabButton,
-                                       ...props
-                                     }) => {
+  mobileTitle,
+  desktopTitle,
+
+  editBar,
+  toolsBar,
+  fabButton,
+
+  handleBack,
+
+  ...props
+}) => {
   const isMobile = useMedia("(max-width: 768px)")
-  const { setFabButton, clearFabButton } = useFabButton()
-  
+  // const { setFabButton, clearFabButton } = useFabButton()
+
   // Регистрируем fabButton в глобальном контексте
-  useEffect(() => {
-    if (fabButton) {
-      setFabButton(fabButton);
-      
-      // Очищаем при размонтировании
-      return () => {
-        clearFabButton();
-      };
-    }
-  }, [fabButton, setFabButton, clearFabButton])
-  
+  // useEffect(() => {
+  //   if (fabButton) {
+  //     setFabButton(fabButton);
+
+  //     // Очищаем при размонтировании
+  //     return () => {
+  //       clearFabButton();
+  //     };
+  //   }
+  // }, [fabButton, setFabButton, clearFabButton])
+
   return (
-    <Layout className="actionBar text__nowrap" space_between={true}>
-      <Layout className="actionBar__editBar">
-        {editBar}
-      </Layout>
+    // <Layout className="actionBar text__nowrap" space_between={true}>
+    //   {editBar && (
+    //   <Layout className="actionBar__editBar">
+    //     {editBar}
+    //   </Layout>)}
       
-      <Layout className="actionBar__fab">
-        <Layout className="actionBar__toolsBar">
-          {toolsBar}
-        </Layout>
-        
-        {/* Показываем fabButton только на десктопе */}
-        {!isMobile && fabButton}
-      </Layout>
+      
+    //   <Layout className="actionBar__fab">
+    //     {toolsBar && (
+    //     <Layout className="actionBar__toolsBar">
+    //       {toolsBar}
+    //     </Layout>)}
+
+    //     {/* Показываем fabButton только на десктопе */}
+    //     {editBar && (
+    //     !isMobile && fabButton)}
+    //   </Layout>
+    // </Layout>
+
+    <Layout className={`actionBar text__nowrap ${isMobile ? "mobile" : ""}`} space_between={true}>
+      {handleBack && isMobile && <ButtonMicroPrefab variant="inverted">
+        <ArrowLeftIcon></ArrowLeftIcon>
+        </ButtonMicroPrefab>}
+
+      <div className="actionBar__title">
+        {mobileTitle && isMobile && (mobileTitle)}
+        {desktopTitle && !isMobile && (desktopTitle)}
+      </div>
+
+      {toolsBar &&
+      (<Layout gap="5px" className="actionBar__tools">
+        {toolsBar}
+      </Layout>)}
     </Layout>
   )
 });

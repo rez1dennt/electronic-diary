@@ -1,0 +1,175 @@
+@use "../../../styles/variables" as *;
+@use "../../../styles/mixins" as *;
+
+.new-card {
+    @include new-card();
+    @include transition-default();
+
+    > .layout {
+        width: 100%;
+    }
+
+    &__interactive {
+        @include interactive-default();
+
+        &:active {
+            background-color: var(--color-accent) !important;
+            color: var(--color-subaccent) !important;
+
+            .metaText {
+                background-color: var(--color-background2);
+                color: var(--color-text-dimmed);
+
+                mix-blend-mode: normal !important;
+            }
+        }
+    }
+
+    &__size {
+        &__default {
+            @include new-card-size-default();
+        }
+
+        &__wide {
+            @include new-card-size-wide();
+
+            > .layout {
+                height: auto;
+            }
+        }
+
+        &__wide-vertical {
+            @include new-card-size-wide-vertical();
+
+            > .layout {
+                gap: 15px;
+            }
+        }
+
+        &__tall {
+            @include new-card-size-tall();
+        }
+    }
+
+
+    &__transparent {
+
+    }
+
+    &__default {
+        @include new-card-color-default();
+
+        .metaText {
+            background-color: var(--color-background2);
+            color: var(--color-text-dimmed);
+
+            mix-blend-mode: normal !important;
+        }
+    }
+
+    
+    &__green:not(.new-card__interactive:active):not(.new-card__active) {
+        @include new-card-color(
+            var(--color-cardGreen1),
+            var(--color-cardGreen2),
+            var(--color-cardTitleGreen),
+            var(--color-cardTipGreen),
+            var(--color-cardGreenPage)
+        );
+
+        .metaText {
+            @include new-card-meta(var(--color-cardGreenMetaBg), var(--color-cardGreenMetaText));
+        }
+    }
+
+    &__red:not(.new-card__interactive:active):not(.new-card__active) {
+        @include new-card-color(
+            var(--color-cardRed1),
+            var(--color-cardRed2),
+            var(--color-cardTitleRed),
+            var(--color-cardTipRed),
+            var(--color-cardRedPage)
+        );
+
+        .metaText {
+            @include new-card-meta(var(--color-cardRedMetaBg), var(--color-cardRedMetaText));
+        }
+    }
+
+    &__blue:not(.new-card__interactive:active):not(.new-card__active) {
+        @include new-card-color(
+            var(--color-cardBlue1),
+            var(--color-cardBlue2),
+            var(--color-cardTitleBlue),
+            var(--color-cardTipBlue),
+            var(--color-cardBluePage)
+        );
+
+        .metaText {
+            @include new-card-meta(var(--color-cardBlueMetaBg), var(--color-cardBlueMetaText));
+        }
+    }
+
+    &__yellow:not(.new-card__interactive:active):not(.new-card__active) {
+        @include new-card-color(
+            var(--color-cardYellow1),
+            var(--color-cardYellow2),
+            var(--color-cardTitleYellow),
+            var(--color-cardTipYellow),
+            var(--color-cardYellowPage)
+        );
+
+        .metaText {
+            @include new-card-meta(var(--color-cardYellowMetaBg), var(--color-cardYellowMetaText));
+        }
+    }
+
+    &__orange:not(.new-card__interactive:active):not(.new-card__active) {
+        @include new-card-color(
+            var(--color-cardOrange1),
+            var(--color-cardOrange2),
+            var(--color-cardTitleOrange),
+            var(--color-cardTipOrange),
+            var(--color-cardOrangePage)
+        );
+
+        .metaText {
+            @include new-card-meta(var(--color-cardOrangeMetaBg), var(--color-cardOrangeMetaText));
+        }
+    }
+
+    &__purple:not(.new-card__interactive:active):not(.new-card__active) {
+        @include new-card-color(
+            var(--color-cardPurple1),
+            var(--color-cardPurple2),
+            var(--color-cardTitlePurple),
+            var(--color-cardTipPurple),
+            var(--color-cardPurplePage)
+        );
+
+        .metaText {
+            @include new-card-meta(var(--color-cardPurpleMetaBg), var(--color-cardPurpleMetaText));
+        }
+    }
+
+    &__active {
+        background-color: var(--color-accent) !important;
+        color: var(--color-subaccent) !important;
+
+        .metaText {
+            background-color: var(--color-background2);
+            color: var(--color-text-dimmed);
+
+            mix-blend-mode: normal !important;
+        }
+    }
+
+
+    .metaText[data-theme="light"] {
+        mix-blend-mode: multiply;
+    }
+
+    .metaText[data-theme="dark"] {
+        mix-blend-mode: screen;
+    }
+}

@@ -24,7 +24,8 @@
     &__field {
         @include text-underline-dotted;
 
-        width: 100%;
+        width: calc(var(--chars, 1) * 1ch);
+        min-width: none;
         border: none;
         outline: none;
         background: transparent;
@@ -32,6 +33,8 @@
         color: inherit;
         position: relative;
         z-index: 2;
+
+        transition: width 0.1s ease;
 
         &:disabled {
             opacity: 0.6;
@@ -47,30 +50,30 @@
             }
         }
 
-        &__caption {
-            @include text-caption();
-        }
+        // &__caption {
+        //     @include text-caption();
+        // }
 
-        &__body {
-            @include text-body();
-        }
+        // &__body {
+        //     @include text-body();
+        // }
 
-        &__title {
-            @include text-title();
-        }
+        // &__title {
+        //     @include text-title();
+        // }
 
-        &__header {
-            @include text-header();
-            display: flex;
-            flex-direction: column;
-        }
+        // &__header {
+        //     @include text-header();
+        //     display: flex;
+        //     flex-direction: column;
+        // }
 
-        &__display {
-            @include text-display();
+        // &__display {
+        //     @include text-display();
 
-            display: flex;
-            flex-direction: column;
-        }
+        //     display: flex;
+        //     flex-direction: column;
+        // }
     }
 
     &__autocomplete {

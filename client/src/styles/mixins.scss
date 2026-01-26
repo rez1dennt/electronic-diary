@@ -298,6 +298,26 @@
 	}
 }
 
+@mixin transition-default {
+	transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 2),
+				background-color 0.15s ease-in-out,
+				color 0.15s ease-in-out !important;
+}
+
+@mixin interactive-default {
+	cursor: pointer;
+	transform: scale(1);
+	will-change: transform;
+
+	&:active {
+		transform: scale(0.95);
+	}
+}
+
+@mixin shadow-default {
+	box-shadow: 0 4px 26px 0 rgba(0, 0, 0, 0.015);
+}
+
 // CARD
 
 // Базовые миксины для карточек
@@ -306,12 +326,11 @@
 	padding: var(--padding-card);
 	position: relative;
 	display: flex;
-	justify-content: space-between;
 	overflow: hidden;
+	border: none !important;
 	
 	transition: transform 0.2s ease-out,
-	background-color 0.15s ease-out,
-	border-color 0.15s ease-out;
+	background-color 0.15s ease-out;
 	
 	.card__title {
 		transition: color 0.15s ease-out;
@@ -331,7 +350,7 @@
 		min-height: 0 !important;
 		height: fit-content;
 		width: 60% !important;
-    justify-content: space-between !important;
+    	justify-content: space-between !important;
 		
 		.card__title {
 			width: fit-content;
@@ -372,7 +391,6 @@
 @mixin card-fill-color($colorBack, $colorText, $colorDimmedText) {
 	background: $colorBack !important;
 	color: $colorText !important;
-	border: var(--color-border) 1px solid !important;
 	
 	.card__title {
 		color: $colorText !important;
@@ -399,7 +417,6 @@
 // Градиентная заливка
 @mixin card-fill($colorBackground, $colorBackground2, $colorTextTitle, $colorTextTip) {
 	color: $colorTextTitle !important;
-	border: var(--color-border) 1px solid !important;
 	
 	background:
 		linear-gradient(191deg, transparent 35%, color-mix(in srgb, $colorBackground, transparent 40%) 80%),
@@ -515,12 +532,15 @@
 	cursor: pointer !important;
 	
 	&:hover:not(.card__active) {
+		background-color: var(--color-gray-background) !important;
 		
 		// Только для border и gradient вариантов
 		&.card__border,
 		&[class*="card__gradient__"] {
+			
 			[data-theme="light"] & {
 				background-color: color-mix(in srgb, var(--color-card), var(--color-gray2) 10%);
+				
 			}
 			
 			[data-theme="dark"] & {
@@ -581,6 +601,100 @@
 		}
 	}
 }
+
+
+
+@mixin new-card() {
+	border-radius: var(--border-radius-card);
+	padding: var(--padding-card);
+	position: relative;
+	display: flex;
+	overflow: hidden;
+	border: none !important;
+}
+
+@mixin new-card-size-default() {
+	width: var(--min-width-card-compact);
+	height: var(--min-height-card);
+	
+	min-width: var(--min-width-card-compact);
+	min-height: var(--min-height-card);
+}
+
+@mixin new-card-size-tall() {
+	width: var(--min-width-card-compact);
+	height: var(--min-height-card-double);
+	
+	min-width: var(--min-width-card-compact);
+	min-height: var(--min-height-card-double);
+}
+
+@mixin new-card-size-wide() {
+	width: 100%;
+	height: fit-content;
+	
+	min-width: var(--min-width-card-compact);
+	min-height: var(--min-height-card);
+}
+
+@mixin new-card-size-wide-vertical() {
+	width: 100%;
+	height: fit-content;
+	
+	min-width: 100%;
+	min-height: fit-content;
+}
+
+
+@mixin new-card-color-default() {
+	background-color: var(--color-background-element);
+	color: var(--color-text-default);
+
+	.text__dimmed {
+		color: var(--color-text-dimmed-on-white);
+	}
+
+	&.new-card__interactive:hover {
+		background-color: var(--color-gray-background);
+	}
+}
+
+@mixin new-card-color($colorBackground, $colorBackground2, $colorTextAccent, $colorTextTip, $colorPage) {
+	color: $colorTextAccent !important;
+	
+	background:
+		linear-gradient(191deg, transparent 35%, color-mix(in srgb, $colorBackground, transparent 40%) 80%),
+		linear-gradient(120deg, transparent 40%, color-mix(in srgb, $colorBackground2, transparent 40%) 80%),
+		$colorPage;
+	
+	.card__accent {
+		color: $colorTextAccent !important;
+		
+		* {
+			color: inherit;
+		}
+	}
+	
+	.card__tip {
+		color: $colorTextTip !important;
+		mix-blend-mode: multiply;
+		
+		[data-theme="dark"] & {
+			mix-blend-mode: screen !important;
+		}
+		
+		* {
+			color: inherit;
+		}
+	}
+}
+
+@mixin new-card-meta($bg, $colorText) {
+	background-color: $bg !important;
+	color: $colorText !important;
+}
+
+
 
 // NAVIGATION
 
@@ -782,9 +896,52 @@
 @mixin text-underline-dotted {
 	text-decoration-line: underline;
 	text-decoration-style: dotted;
+	text-decoration-color: var(--color-text-dimmed);
+	
+	text-decoration-thickness: 0.12em;
+	/* 7% */
+	text-underline-offset: 0.2em;
+}
+
+@mixin text-underline {
+	text-decoration-line: underline;
 	text-decoration-color: currentColor;
 	
-	text-decoration-thickness: 0.07em;
+	text-decoration-thickness: 0.08em;
 	/* 7% */
-	text-underline-offset: 0.18em;
+	text-underline-offset: 0.16em;
+}
+
+
+
+@mixin text-size-header {
+	font-size: clamp(22px, 5vw, 25px) !important;
+}
+
+@mixin text-size-header-section {
+	font-size: clamp(18px, calc(22px - 1vw), 22px) !important;
+}
+
+@mixin text-size-header-card {
+	font-size: clamp(16px, calc(18px - 1vw), 20px) !important;
+}
+
+@mixin text-size-default {
+	font-size: clamp(14px, calc(16px - 1vw), 16px) !important;
+}
+
+@mixin text-size-caption {
+	font-size: clamp(14px, calc(14px - 1vw), 14px) !important;
+}
+
+@mixin text-weight-regular {
+	font-weight: 400 !important;
+}
+
+@mixin text-weight-medium {
+	font-weight: 500 !important;
+}
+
+@mixin text-weight-semibold {
+	font-weight: 600 !important;
 }

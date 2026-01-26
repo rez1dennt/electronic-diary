@@ -19,8 +19,8 @@
 	--color-lightGray: #{$lightGray};
 	--color-dark-bg: #{$dark-bg};
 	
-	--color-light-theme: #ffffff;
-	--color-dark-theme: #000;
+	--color-light-theme: #FAFAFC;
+	--color-dark-theme: #0F0F11;
 	
 	--color-border-light: #E5E5E5;
 	--color-border-dark: #2A2A2A;
@@ -35,7 +35,7 @@
 	
 	--background-page: var(--color-light-theme);
 	--color-page: var(--color-black);
-	--background-contextMenu: var(--color-light-theme);
+	--background-contextMenu: #54575B;
 	
 	--font-family: #{$font-family};
 	--line-height: #{$line-height};
@@ -44,28 +44,34 @@
 	--margin-desktop: 30px;
 	--width-navigationDesktop: 16vw;
 	
-	--padding-modal: 30px;
+	--padding-modal: 20px;
 	
 	--padding-content-side: 30px;
 	--padding-bottom-priorityView: 50px;
+	--max-width-content: 600px;
 	
-	--min-width-card-compact: 210px;
+	--min-width-card-compact: 170px;
 	--min-width-card-wide: 280px;
-	--min-height-card: 210px;
-	--min-height-card-double: 310px;
+	--min-height-card: 170px;
+	--min-height-card-double: 220px;
 	--border-radius-card: 25px;
 	
 	--gap-content-panel: 150px;
 	--gap-header-and-content: 20px;
 	--gap-header-and-content2: 15px;
 	--gap-header-and-content3: 10px;
+
+	--gap-default: 10px;
 	
-	--padding-card: 25px;
+	--padding-card: 20px;
 	--padding-button-default: 20px;
 	--border-radius-button: 20px;
 	--padding-button-wide: 15px 25px;
 	
-	--gap-panelView: 30px;
+	--gap-panelView: 25px;
+
+	--height-actionBar: 40px;
+	--padding-actionBar: 30px;
 }
 
 // Медиа-запросы
@@ -92,7 +98,7 @@
 
 @media (max-width: 476px) {
 	:root {
-		--padding-content-side: 20px;
+		--padding-content-side:30px;
 		--padding-bottom-priorityView: 30px;
 		
 		--gap-panelView: 30px;

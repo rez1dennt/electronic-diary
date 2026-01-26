@@ -24,11 +24,11 @@
     .no-content-view > [data-scroll="false"]:not(.no-content-view) {
         padding-left: var(--content-padding-side);
         padding-right: var(--content-padding-side);
-	    padding-bottom: 10px;
-   
     }
 	
-	
+	> hr {
+        margin-left: var(--content-padding-side);
+    }
 	
 
 }

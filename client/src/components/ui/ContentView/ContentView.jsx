@@ -5,21 +5,26 @@ import { ActionBar } from '../ActionBar/ActionBar';
 import React from 'react';
 
 export const ContentView = React.memo(({
-                                         children,
-                                         className = "",
-                                         side = "both",
-                                         editBar,
-                                         toolsBar,
-                                         fabButton,
-                                         isPage = false,
-                                         ...props
-                                       }) => {
+  children,
+  className = "",
+  side = "both",
+  editBar,
+  toolsBar,
+  fabButton,
+  isPage = false,
+
+  handleBack, 
+  mobileTitle, 
+  desktopTitle, 
+
+  ...props
+}) => {
   return (
     <Layout
       className={`contentView ${className}`}
       {...props}
     >
-      {isPage && (<ActionBar editBar={editBar} toolsBar={toolsBar} fabButton={fabButton} />)}
+      {isPage && (<ActionBar mobileTitle={mobileTitle} desktopTitle={desktopTitle} handleBack={handleBack} editBar={editBar} toolsBar={toolsBar} fabButton={fabButton} />)}
       {children}
     </Layout>
   )

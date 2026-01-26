@@ -10,6 +10,24 @@
 
     @include card-base();
 
+    .icon {
+        color: inherit;
+        path,
+        rect,
+        circle,
+        line,
+        polyline,
+        polygon {
+            &[stroke]:not([stroke="none"]) {
+                stroke: currentColor;
+            }
+
+            &[fill]:not([fill="none"]) {
+                fill: currentColor;
+            }
+        }
+    }
+
     // Размеры
     &__compact {
         @include card-size-compact;
@@ -31,11 +49,11 @@
     // Fill варианты
     &__fill__default {
         [data-theme="light"] & {
-            @include card-fill-color(var(--color-white), var(--color-black), var(--color-dimmedText));
+            @include card-fill-color(#fff, var(--color-black), var(--color-text-dimmed));
         }
 
         [data-theme="dark"] & {
-            @include card-fill-color(var(--color-darkgrey), var(--color-white), var(--color-dimmedText));
+            @include card-fill-color(var(--color-subaccent), var(--color-text-default), var(--color-text-dimmed));
         }
     }
 
@@ -123,7 +141,7 @@
     width: 100%;
     height: fit-content;
     background: transparent;
-    border: none;
+    border: none !important;
     padding: 0;
     text-align: left;
     cursor: pointer;

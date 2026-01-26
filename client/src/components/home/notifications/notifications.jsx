@@ -1,21 +1,18 @@
 import "./notifications.scss"
 
-import { CardStandart } from "../../ui/card/card";
-import { CardView } from "../../ui/cardView/cardView";
-import { Layout } from "../../ui/layout/layout";
-import { Text } from "../../ui/text/text";
-import { Input } from "../../ui/Input/Input";
+import {CardView} from "../../ui/CardViewer/cardView.jsx"
+import {Layout} from "../../ui/layout/layout.jsx";
+import { SectionCountPrefab } from "../../ui/Prefabs/prefab.section.jsx";
+import { CardTallPrefab } from "../../ui/Prefabs/prefab.cards.jsx";
 
 const notifications = () => {
 	return (
-		<Layout orientation="vertical" gap="var(--gap-header-and-content)" className="no-content-view">
-			<Layout>
-				<Text variant="display" dimmed="true">Уведомления</Text>
-			</Layout>
+		<Layout as="section" orientation="vertical" className="section__default no-content-view">
+			<SectionCountPrefab header="Уведомления" count="1"></SectionCountPrefab>
 
 			<CardView scroll={true} orientation="horizontal">
 
-				<CardStandart title="Сдать!!" size="double" additionalText="3 дня назад"></CardStandart>
+				<CardTallPrefab title="Скиньтесь за пиццу" state="СБОР" tip="До 12 января 78 рублей"></CardTallPrefab>
 			</CardView>
 		</Layout>
 	)

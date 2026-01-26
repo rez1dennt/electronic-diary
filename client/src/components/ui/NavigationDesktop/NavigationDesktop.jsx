@@ -8,9 +8,12 @@ import {
   HomeIcon,
   JournalIcon,
   SettingsIcon, TrashIcon,
-  UserIcon,
+  UserIcon, MetkaLogoInverted,
+  ChevronDownIcon,
 } from "../icons/icons";
 import "./NavigationDesktop.scss";
+import { Divider } from "../../ui/Divider/Divider.jsx"
+import { ForwardLink } from '../Prefabs/prefab.elements.jsx';
 
 const NavigationDesktop = React.memo(({
                                         className = "",
@@ -46,7 +49,7 @@ const NavigationDesktop = React.memo(({
       id: 1,
       label: "Группа",
       items: [
-        { path: `/account`, icon: <UserIcon />, label: "Аккаунт" },
+        // { path: `/account`, icon: <UserIcon />, label: "Аккаунт" },
         { path: `/group/${groupId}/`, icon: <HomeIcon />, label: "Главная" },
         { path: `/group/${groupId}/timetable`, icon: <UserIcon />, label: "Расписание" },
         { path: `/group/${groupId}/MyGroup`, icon: <TrashIcon />, label: "Группа" },
@@ -84,38 +87,48 @@ const NavigationDesktop = React.memo(({
     <Layout
       orientation="vertical"
       className={`navigationDesktop ${className}`}
-      gap="20px"
+      space_between={true}
       {...props}
     >
-      {containers.map((container) => (
-        <Layout
-          key={container.id}
-          orientation="vertical"
-          gap="10px"
-        >
-          {container.label && (
-            <Text dimmed={true} variant="body-large">
-              {container.label}
-            </Text>
-          )}
-          
-          <Layout orientation="vertical" gap="5px">
-            {container.items.map((item) => (
-              <Button
-                key={item.path}
-                variant="transparent"
-                icon={item.icon}
-                onClick={() => navigate(item.path)}
-                className={`navigationDesktop__item ${
-                  isActive(item.path) ? 'active' : ''
-                }`}
-              >
-                {item.label}
-              </Button>
-            ))}
+      <Layout orientation="vertical" gap="40px">
+
+        <Layout className="navigationDesktop__account" onClick={() => navigate("/account")}> {/** только если в группе */}
+          <MetkaLogoInverted size="xlarge"/>
+          <Layout orientation="vertical">
+            <Text weight="semibold" size="header-card">@метка</Text>
+            <Text weight="medium" size="default" dimmed={true}>Аккаунт</Text>
           </Layout>
         </Layout>
-      ))}
+
+        <ForwardLink name="Сервисы"/>
+
+        <Divider/>
+
+        {containers.map((container) => (
+          <Layout
+            key={container.id}
+            orientation="vertical"
+            gap="10px"
+          >
+            
+            <Layout orientation="vertical" gap="5px">
+              {container.items.map((item) => (
+                <Button
+                  key={item.path}
+                  variant="transparent"
+                  icon={item.icon}
+                  onClick={() => navigate(item.path)}
+                  className={`navigationDesktop__item ${
+                    isActive(item.path) ? 'active' : ''
+                  }`}
+                >
+                  {item.label}
+                </Button>
+              ))}
+            </Layout>
+          </Layout>
+        ))}
+      </Layout>
     </Layout>
   );
 });

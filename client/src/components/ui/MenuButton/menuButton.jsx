@@ -1,78 +1,32 @@
 import "./menuButton.scss";
-import { Button } from "../button/button";
+// import { Button } from "../button/button";
 import React, { Children, cloneElement, useMemo, useCallback } from 'react';
+import { ButtonNanoPrefab } from "../Prefabs/prefab.buttons";
 
-export const MenuContainer = React.memo(({
-                                           children,
-                                           className = "",
-                                           isClosing = false,
-                                           scroll = false,
-                                           ...props
-                                         }) => {
-  const childrenArray = Children.toArray(children);
-  
-  // ✅ ОПТИМИЗАЦИЯ: Мемоизируем enhancedChildren
-  const enhancedChildren = useMemo(() => {
-    return childrenArray.map((child, index) => {
-      if (child.type !== MenuItem) return child;
-      
-      let position = "single";
-      if (childrenArray.length > 1) {
-        if (index === 0) position = "first";
-        else if (index === childrenArray.length - 1) position = "last";
-        else position = "middle";
-      }
-      
-      return cloneElement(child, {
-        className: `${child.props.className || ''} menuItem--${position}`.trim(),
-        position: position
-      });
-    });
-  }, [childrenArray]);
-  
+export const MenuContainer = React.memo(({ children, className = "" }) => {
   return (
-    <div className={`menuContainer ${isClosing ? 'menuContainer--closing' : ''} ${className}`.trim()} data-scroll={scroll} {...props}>
-      {enhancedChildren}
+    <div className={`menuContainer ${className}`.trim()}>
+      {children}
     </div>
   );
 });
+
 
 MenuContainer.displayName = 'MenuContainer';
 
-export const MenuItem = React.memo(({
-                                      children,
-                                      onClick,
-                                      className = "",
-                                      position = "single",
-                                      isOpen = false,
-                                      onToggle,
-                                      ...props
-                                    }) => {
-  // ✅ ОПТИМИЗАЦИЯ: Мемоизируем обработчик клика
-  const handleClick = useCallback((e) => {
-    e.stopPropagation();
-    
-    if (onClick) {
-      onClick(e);
-    } else if (onToggle) {
-      onToggle(!isOpen);
-    }
-  }, [onClick, onToggle, isOpen]);
-  
+export const MenuItem = React.memo(({ children, onClick }) => {
   return (
-    <div className={`menuItem ${isOpen ? 'menuItem--open' : ''} ${className}`.trim()}>
-      <Button
+    <div className="menuItem">
+      <ButtonNanoPrefab
         className="menuItem__button"
-        variant="border"
-        isWide={true}
-        onClick={handleClick}
-        data-position={position}
-        {...props}
+        variant="inverted"
+        onClick={onClick}
       >
         {children}
-      </Button>
+      </ButtonNanoPrefab>
     </div>
   );
 });
+
 
 MenuItem.displayName = 'MenuItem';

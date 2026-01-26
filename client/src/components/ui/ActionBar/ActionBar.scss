@@ -1,54 +1,40 @@
 @use "../../../styles/mixins.scss" as *;
 
 .actionBar {
-    width: 100% !important;
     position: sticky !important;
     top: var(--padding-content-side);
-    z-index: 99;
+    z-index: 101;
+    align-items: center;
+    gap: 20px;
+    padding-bottom: var(--padding-actionBar);
 
-    &__editBar,
-    &__toolsBar {
-        gap: 0.5em;
+    width: 100%;
+
+    .layout {
         width: fit-content;
     }
 
-    .button {
-        padding: 1.5em 2em;
+    &.mobile {
+        height: var(--height-actionBar);
     }
 
-    &__editBar .button {
-        gap: 0px !important;
-        padding: 1.5em;
-
-        .icon {
-            width:20px;
-            height: 20px;
-            scale: 0.8;
+    .actionBar__title {
+        width: 100%;
+        .text {
+            @include text-size-header-card();
+            @include text-weight-semibold();
         }
     }
 
-    &__fab {
-        gap: 3em;
-        width: fit-content;
-    }
-
-    @media (max-width: 476px) {
-        .button {
-            @include button-floating-modal;
-            
-        }
-
-        &__editBar,
-        &__toolsBar {
-            gap: 0.2em;
-        }
-
-        &__editBar {
-            order: 2;
-        }
-
-        &__fab {
-            gap: 0.6em;
-        }
-    }
+    // &::before {
+    //     content: '';
+    //     position: absolute;
+    //     top: calc(var(--padding-content-side)*-1);
+    //     left: 0;
+    //     width: 100vw;
+    //     height: 15vh;
+    //     // backdrop-filter: blur(15px);
+    //     background: linear-gradient(180deg, rgba(245, 245, 247, 0.8) 0%, rgba(245, 245, 247, 0) 100%);
+    //     z-index: -1;
+    // }
 }

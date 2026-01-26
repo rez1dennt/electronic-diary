@@ -1,28 +1,31 @@
 @use "../../../styles/variables" as *;
+@use "../../../styles/mixins" as *;
 
 .panelView {
 	min-width: 600px;
-    padding: var(--padding-card);
     border-radius: var(--border-radius-card);
+	padding: var(--padding-card);
     gap: var(--gap-panelView);
 	width: auto;
     min-width: fit-content;
     
     [data-theme="light"] &,
     &[data-theme="light"] {
-        background-color: $white;
-        color: $black;
+        background-color: #fff;
+        color: var(--color-black);
     }
 
     [data-theme="dark"] &,
     &[data-theme="dark"] {
-        background-color: $darkgrey;
-        color: $white;
+        background-color: var(--color-subaccent);
+        color: var(--color-text-default);
     }
 
     > .layout {
         align-items: center;
     }
 	
-	
+	.text {
+        @include text-size-header-card();
+    }
 }

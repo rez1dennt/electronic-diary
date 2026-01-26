@@ -2,49 +2,53 @@
 @use '../../../styles/mixins.scss' as *;
 
 .virtual__keyboard {
-    width: 100%;
-    gap: 5px;
+    width: 100vw;
+    gap: 6px;
+
 
     .layout {
-        width: 100%;
-        gap: 5px;
+        white-space: nowrap;
+        gap: 6px;
 
-        .button {
-            width: 100%;
-            padding: 18px;
+        .new-button {
+            width: 100% !important;
+
+            .text {
+                @include text-size-default();
+            }
         }
 
         &:first-child {
-            .button {
+            .new-button {
                 // border-radius: 20px;
-                border-bottom-left-radius: 10px;
-                border-bottom-right-radius: 10px;
+                border-bottom-left-radius: 15px;
+                border-bottom-right-radius: 15px;
 
                 &:first-child {
-                    border-bottom-left-radius: 20px;
+                    border-bottom-left-radius: 15px;
                 }
 
                 &:last-child {
-                    border-bottom-right-radius: 20px;
+                    border-bottom-right-radius: 15px;
                 }
             }
             
         }
 
         &:not(:first-child) {
-            .button {
+            .new-button {
                 &:first-child {
-                    border-top-right-radius: 10px;
-                    border-bottom-right-radius: 10px;
+                    border-top-right-radius: 15px;
+                    border-bottom-right-radius: 15px;
                 }
 
                 &:last-child {
-                    border-top-left-radius: 10px;
-                    border-bottom-left-radius: 10px;
+                    border-top-left-radius: 15px;
+                    border-bottom-left-radius: 15px;
                 }
 
                 &:not(:first-child):not(:last-child) {
-                    border-radius: 10px;
+                    border-radius: initial;
                 }
             }
                 

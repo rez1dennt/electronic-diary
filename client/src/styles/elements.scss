@@ -1,0 +1,48 @@
+
+.section {
+    &__default {
+        gap: 15px;
+        position: scre;
+    }
+}
+
+.sticky__scroll {
+    white-space: nowrap;
+    position: sticky;
+    z-index: 100;
+    width: fit-content;
+    height: fit-content;
+}
+
+.layout__vertical .sticky__scroll {
+    top: calc(var(--height-actionBar) + var(--padding-actionBar));
+}
+
+.layout__sticky.layout__horizontal .sticky__scroll {
+    top: 0;
+    left: var(--padding-content-side);
+}
+
+.layout__sticky.layout__horizontal .new-card,
+.layout__sticky.layout__horizontal .prefab__card_horizontal {
+    margin-top: 40px; /* Компенсируем отрицательный margin заголовка */
+}
+
+.layout__sticky.layout__horizontal > .layout {
+    width: fit-content;
+    gap: inherit;
+}
+
+.changes {
+    border-radius: 999px;
+    background-color: var(--color-green);
+    width: 10px;
+    height: 10px;
+}
+
+
+@media (min-width: 1024px) {
+    .panelView, .card__vertical, .prefab__forward_link, .new-cardView__vertical, .new-button {
+        max-width: var(--max-width-content);
+    }
+}

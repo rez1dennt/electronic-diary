@@ -4,9 +4,8 @@
 // styles
 .text {
 
-    font-weight: 200;
     &__dimmed {
-        color: var(--color-dimmedText) !important;
+        color: var(--color-text-dimmed-on-white) !important;
     }
 
     &__caption {
@@ -55,6 +54,45 @@
         display: flex;
         flex-direction: column;
     }
+
+    // размеры: новое
+
+    &__size {
+        &__header {
+            @include text-size-header();
+        }
+
+        &__header-section {
+            @include text-size-header-section();
+        }
+
+        &__header-card {
+            @include text-size-header-card();
+        }
+
+        &__default {
+            @include text-size-default();
+        }
+
+        &__caption {
+            @include text-size-caption();
+        }
+    }
+
+    &__weight {
+        &__regular {
+            @include text-weight-regular();
+        }
+
+        &__medium {
+            @include text-weight-medium();
+        }
+
+        &__semibold {
+            @include text-weight-semibold();
+        }
+    }
+    
 
     &__underline {
         

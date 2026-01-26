@@ -1,21 +1,18 @@
 import "./HomeWork.scss"
 
-import { CardStandart } from "../../ui/card/card";
-import { CardView } from "../../ui/cardView/cardView";
-import { Layout } from "../../ui/layout/layout";
-import { Text } from "../../ui/text/text";
-import { Input } from "../../ui/Input/Input";
+import {CardView} from "../../ui/CardViewer/cardView.jsx"
+import {Layout} from "../../ui/layout/layout.jsx";
+import { SectionCountPrefab } from "../../ui/Prefabs/prefab.section.jsx";
+import { CardTallPrefab } from "../../ui/Prefabs/prefab.cards.jsx";
 
 const HomeWork = () => {
 	return (
-		<Layout orientation="vertical" gap="var(--gap-header-and-content)" className="no-content-view">
-			<Layout>
-				<Text variant="display" dimmed="true">Задания</Text>
-			</Layout>
+		<Layout as="section" orientation="vertical" className="section__default no-content-view">
+			<SectionCountPrefab header="Задания" count="1"></SectionCountPrefab>
 
 			<CardView scroll={true} orientation="horizontal">
 
-				<CardStandart title="Номера 343, 344ddddsds" size="double" additionalText="Математика"></CardStandart>
+				<CardTallPrefab title="Домашка" state="17 января" tip="Дискретная математика"></CardTallPrefab>
 			</CardView>
 		</Layout>
 	)

@@ -1,0 +1,23 @@
+
+.scrollCardView {
+    .new-card {
+        flex-shrink: 0;
+    }
+
+    position: relative;
+
+    border-radius: 25px;
+    box-shadow: none;
+    overflow-y: auto;
+    height: 600px;
+}
+
+.newGrades__content {
+    height: 100% !important;
+}
+
+.floatBottom {
+    position: fixed;
+    bottom: calc(var(--padding-content-side) + 110px);
+
+}
