@@ -172,4 +172,14 @@
     .metaText[data-theme="dark"] {
         mix-blend-mode: screen;
     }
+  
+ 
+}
+
+@media (max-width: 475px) {
+  .new-card {
+    height: auto;
+    min-height: auto;
+    width: 100% !important;
+  }
 }

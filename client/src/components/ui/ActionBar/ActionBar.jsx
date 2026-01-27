@@ -1,10 +1,8 @@
-import { useEffect } from "react"
-import { useFabButton } from "../../../hook/useFabButton.jsx"
+
 import { useMedia } from "../../../hook/useMedia.jsx"
 import { Layout } from "../layout/layout.jsx"
 import "./ActionBar.scss"
 import React from "react";
-
 import { ButtonMicroPrefab } from "../Prefabs/prefab.buttons.jsx"
 import { ArrowLeftIcon } from "../icons/icons.jsx"
 
