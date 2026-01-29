@@ -2,8 +2,9 @@
 import { lazy, Suspense, memo } from 'react';
 import { Routes, Route } from 'react-router-dom';
 import GroupPage from "../../pages/GroupPage.jsx";
+
 import ProtectedRoute from './protectRouter.jsx';
-import { GroupProvider } from "../../context/GroupContext.jsx"
+
 
 // Ленивая загрузка
 const Home = lazy(() => import('../../pages/Home.jsx'));
@@ -12,6 +13,11 @@ const AccountPage = lazy(() => import('../../pages/AccountPage.jsx'));
 const SettingsPage = lazy(() => import('../../pages/SettingsPage.jsx'));
 const TimeTable = lazy(() => import('../../pages/TimeTable.jsx'));
 const NewGradesPage = lazy(() => import('../../pages/NewGradesPage.jsx'));
+const AdminPage = lazy(() => import('../../pages/AdminPage.jsx'));
+const ActivitiesPage = lazy(() => import('../../pages/ActivitiesPage.jsx'));
+const DocumentsPage = lazy(() => import('../../pages/DocumentsPage.jsx'));
+const ServicesPage = lazy(() => import('../../pages/ServicesPage.jsx'));
+
 
 import ModeratorPage from '../../pages/ModeratorPage.jsx';
 import { StudentsPage } from '../../pages/StudentsPage.jsx';
@@ -95,6 +101,38 @@ const Router = memo(() => {
                         <GroupPage />
                     </ProtectedRoute>
                 } />
+            <Route
+              path="/group/:groupId/moderators"
+              element={
+                <ProtectedRoute requireAuth={true}>
+                  <AdminPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/group/:groupId/activities"
+              element={
+                <ProtectedRoute requireAuth={true}>
+                  <ActivitiesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/group/:groupId/documents"
+              element={
+                <ProtectedRoute requireAuth={true}>
+                  <DocumentsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/group/:groupId/services"
+              element={
+                <ProtectedRoute requireAuth={true}>
+                  <ServicesPage />
+                </ProtectedRoute>
+              }
+            />
 
                 {/* 404 */}
                 <Route path="*" element={<div> 404 </div>} />

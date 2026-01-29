@@ -1,134 +1,117 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { CardStandart } from "../components/ui/card/card.jsx";
 import { CardView } from "../components/ui/CardViewer/cardView.jsx";
 import { CardMetaPrefab, CardStandartPrefab } from "../components/ui/Prefabs/prefab.cards.jsx";
 import { ContentView } from "../components/ui/ContentView/ContentView.jsx";
-import { ArrowRightIcon } from "../components/ui/icons/icons.jsx";
 import { Layout } from "../components/ui/layout/layout.jsx";
-import { Text } from "../components/ui/text/text.jsx";
 import InviteCreate from "../components/Modals/Invite/Invite.General.jsx";
 import { useModalActions } from "../context/modalContext.jsx";
 import { SectionCountPrefab } from "../components/ui/Prefabs/prefab.section.jsx";
 import { MetaText } from "../components/ui/TextMeta/TextMeta.jsx";
-import {Divider} from "../components/ui/Divider/Divider.jsx"
+import { Divider } from "../components/ui/Divider/Divider.jsx";
 import { ForwardCountLinkHeader } from "../components/ui/Prefabs/prefab.elements.jsx";
 
 const GroupPage = () => {
-	const { openModal } = useModalActions();
-
-	const navigate = useNavigate();
-
-	const handleSubjectsPageClick = () => {
-		navigate('/group/:groupId/grades');
-	}
-
-	const openInvite = async () => {
-		await openModal(InviteCreate, {}, {
-			title: 'Пригласить',
-			showBack: true,
-			showNext: true
-		});
-	};
-
-	return (
-
-		<ContentView orientation="vertical" isPage={true} gap="60px">
-			<Layout orientation="vertical" gap="60px" className="no-content-view">
-				<CardView className="PersonalCardList__cards">
-					<CardStandart
-						title="Приглашения"
-						additionalText="2 заявки"
-						onClick={openInvite}
-					/>
-					<CardStandartPrefab
-						title="Создать"
-						tip="Активность документ"
-
-					/>
-					<CardStandartPrefab
-						title="Активности"
-						tip="Приглашения Опросы Задания"
-
-					/>
-					<CardStandartPrefab
-						title="Отметки"
-						tip="Выставить студентам"
-						onClick={handleSubjectsPageClick}
-					/>
-					<CardStandartPrefab
-						title="Отчеты"
-						tip="Отметки Посещения"
-
-					/>
-				</CardView>
-			</Layout>
-
-			<Divider/>
-
-			{/** documents */}
-
-			<Layout as="section" orientation="vertical" className="section__default">
-				{/* <Text marginBottom="15px" variant="header">Документы</Text> */}
-				<SectionCountPrefab header="Документы" count="2" navigate="/documents"/>
-
-				<Layout align="center" gap="5px">
-					<MetaText size="caption">Больничные</MetaText>
-					<MetaText size="caption">2</MetaText>
-				</Layout>
-
-				<CardView orientation="vertical" >
-					<CardStandartPrefab title="Айсин Рамиль" tip="С 21 декабря" />
-					<CardStandartPrefab title="Архипова Полина" tip="С 29 декабря" />
-
-				</CardView>
-
-			</Layout>
-
-			{/** moderators */}
-
-			<Layout as="section" orientation="vertical" className="no-content-view section__default">
-				<SectionCountPrefab header="Модераторы" count="3" navigate="/moderator"/>
-
-				<CardView scroll={true}>
-					<CardMetaPrefab
-						title="Архипова Полина"
-					>
-						<MetaText>Все</MetaText>
-						<MetaText>3 права</MetaText>
-					</CardMetaPrefab>
-
-					<CardMetaPrefab
-						title="Шмыглев Иван"
-					>
-						<MetaText>2 п/г</MetaText>
-						<MetaText>2 права</MetaText>
-					</CardMetaPrefab>
-				</CardView>
-			</Layout>
-
-			{/** subgroups */}
-			<Layout as="section" orientation="vertical" className="section__default">
-				<SectionCountPrefab header="Подгруппы" count="2" navigate="/subgroup"/>
-				<CardView orientation="vertical" >
-					<CardStandartPrefab
-						title="Первая подгруппа"
-						tip="15 человек"
-					/>
-					<CardStandartPrefab
-						title="Вторая подгруппа"
-						tip="15 человек"
-					/>
-				</CardView>
-			</Layout>
-
-			{/** forward links */}
-			<Layout as="section" orientation="vertical" className="section__default" gap="30px">
-				<ForwardCountLinkHeader name="Студенты" count="30"/>
-				<ForwardCountLinkHeader name="Сервисы" count="5"/>
-				<ForwardCountLinkHeader name="Дисциплины" count="15"/>
-			</Layout>
-		</ContentView>
-	)
-}
+  const { openModal } = useModalActions();
+  const navigate = useNavigate();
+  const { groupId } = useParams();
+  
+  const handleSubjectsPageClick = () => {
+    navigate(`/group/${groupId}/grades`);
+  };
+  
+  const handleModeratorsClick = () => {
+    navigate(`/group/${groupId}/moderators`);
+  };
+  
+  const handleActivitiesClick = () => {
+    navigate(`/group/${groupId}/activities`);
+  };
+  
+  const handleDocumentsClick = () => {
+    navigate(`/group/${groupId}/documents`);
+  };
+  
+  const openInvite = async () => {
+    await openModal(InviteCreate, {}, {
+      title: "Пригласить",
+      showBack: true,
+      showNext: true,
+    });
+  };
+  
+  return (
+    <ContentView orientation="vertical" isPage={true} gap="60px">
+      <Layout orientation="vertical" gap="60px" className="no-content-view">
+        <CardView className="PersonalCardList__cards">
+          <CardStandart title="Приглашения" additionalText="2 заявки" onClick={openInvite} />
+          
+          <CardStandartPrefab title="Создать" tip="Активность документ" />
+          <CardStandartPrefab title="Активности" tip="Приглашения Опросы Задания"  onClick={handleActivitiesClick} />
+          
+          <CardStandartPrefab title="Отметки" tip="Выставить студентам" onClick={handleSubjectsPageClick} />
+          
+          <CardStandartPrefab title="Отчеты" tip="Отметки Посещения" />
+        </CardView>
+      </Layout>
+      
+      <Divider />
+      
+      {/* documents */}
+      <Layout as="section" orientation="vertical" className="section__default">
+        <Layout onClick={handleDocumentsClick} style={{ cursor: "pointer" }}>
+          <SectionCountPrefab header="Документы" count="2" navigate="/documents" />
+        </Layout>
+ 
+        
+        <Layout align="center" gap="5px">
+          <MetaText size="caption">Больничные</MetaText>
+          <MetaText size="caption">2</MetaText>
+        </Layout>
+        
+        <CardView orientation="vertical">
+          <CardStandartPrefab title="Айсин Рамиль" tip="С 21 декабря" />
+          <CardStandartPrefab title="Архипова Полина" tip="С 29 декабря" />
+        </CardView>
+      </Layout>
+      
+      {/* moderators */}
+      <Layout as="section" orientation="vertical" className="no-content-view section__default">
+        <Layout onClick={handleModeratorsClick} style={{ cursor: "pointer" }}>
+          <SectionCountPrefab header="Модераторы" count="3" navigate="/moderator" />
+        </Layout>
+        
+        <CardView orientation="horizontal" wrap="wrap">
+          <CardMetaPrefab title="Архипова Полина">
+              <MetaText>Все</MetaText>
+              <MetaText>3 права</MetaText>
+          </CardMetaPrefab>
+          
+          <CardMetaPrefab title="Шмыглев Иван">
+              <MetaText>2 п/г</MetaText>
+              <MetaText>2 права</MetaText>
+          </CardMetaPrefab>
+        </CardView>
+      </Layout>
+      
+      {/* subgroups */}
+      <Layout as="section" orientation="vertical" className="section__default">
+        <SectionCountPrefab header="Подгруппы" count="2" navigate="/subgroup" />
+        
+        <CardView orientation="vertical">
+          <CardStandartPrefab title="Первая подгруппа" tip="15 человек" />
+          <CardStandartPrefab title="Вторая подгруппа" tip="15 человек" />
+        </CardView>
+      </Layout>
+      
+      {/* forward links */}
+      <Layout as="section" orientation="vertical" className="section__default" gap="30px">
+        <ForwardCountLinkHeader name="Студенты" count="30" />
+        <ForwardCountLinkHeader name="Сервисы" count="5" />
+        <ForwardCountLinkHeader name="Дисциплины" count="15" />
+      </Layout>
+    </ContentView>
+  );
+};
 
 export default GroupPage;

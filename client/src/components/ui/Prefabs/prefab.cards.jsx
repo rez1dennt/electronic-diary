@@ -1,7 +1,6 @@
 import "./prefabs.scss"
-import React, { useState, useMemo, useCallback, } from "react";
+import React, { useState, } from "react";
 import { Layout } from "../layout/layout"
-import { ChevronDownIcon } from "../icons/icons"
 import { Text } from "../text/text"
 import { MetaText } from "../TextMeta/TextMeta";
 import { Card } from "../CardViewer/card";

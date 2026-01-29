@@ -99,8 +99,12 @@ const NavigationDesktop = React.memo(({
             <Text weight="medium" size="default" dimmed={true}>Аккаунт</Text>
           </Layout>
         </Layout>
-
-        <ForwardLink name="Сервисы"/>
+        
+        <ForwardLink
+          name="Сервисы"
+          onClick={() =>  navigate(`/group/${groupId}/services`)}
+          
+        />
 
         <Divider/>
 
