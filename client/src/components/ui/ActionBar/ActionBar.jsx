@@ -5,6 +5,7 @@ import "./ActionBar.scss"
 import React from "react";
 import { ButtonMicroPrefab } from "../Prefabs/prefab.buttons.jsx"
 import { ArrowLeftIcon } from "../icons/icons.jsx"
+import { Text } from "../text/text.jsx";
 
 export const ActionBar = React.memo(({
   mobileTitle,
@@ -54,8 +55,8 @@ export const ActionBar = React.memo(({
     // </Layout>
 
     <Layout className={`actionBar text__nowrap ${isMobile ? "mobile" : ""}`} space_between={true}>
-      {handleBack && isMobile && <ButtonMicroPrefab variant="inverted">
-        <ArrowLeftIcon></ArrowLeftIcon>
+      {handleBack && isMobile && <ButtonMicroPrefab className="actionBar__backButton" variant="inverted" onClick={handleBack}>
+        <Text weight="semibold">←</Text>
         </ButtonMicroPrefab>}
 
       <div className="actionBar__title">

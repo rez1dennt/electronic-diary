@@ -19,7 +19,7 @@ export const CardStandartPrefab = React.memo(({
     return (
         <Card className={`prefab__card_standart ${className}`} {...props}>
             <Layout orientation="vertical" space_between={true}>
-                <Layout orientation="vertical" gap="10px">
+                <Layout orientation="vertical" gap="3px">
                     {state && <Text className="card__tip" dimmed={true}>{state}</Text>}
                     <Text weight="medium" size="header-card" className="card__accent">{title}</Text>
                 </Layout>
@@ -84,7 +84,7 @@ export const CardTallPrefab = React.memo(({
     return (
         <Card size="tall" className={`prefab__card_tall ${className}`} {...props}>
             <Layout orientation="vertical" space_between={true}>
-                <Layout orientation="vertical" gap="10px">
+                <Layout orientation="vertical" gap="3px">
                     {state && <Text className="card__tip" dimmed={true}>{state}</Text>}
                     <Text weight="medium" size="header-card" className="card__accent">{title}</Text>
                 </Layout>
@@ -230,7 +230,7 @@ export const CardMetaPrefab = React.memo(({
     return (
         <Card className={`prefab__card_standart_meta ${className}`} {...props}>
             <Layout orientation="vertical" space_between={true}>
-                <Layout orientation="vertical" gap="10px">
+                <Layout orientation="vertical" gap="3px">
                     {tip && <Text className="card__tip" dimmed={true}>{tip}</Text>}
                     <Text weight="medium" size="header-card" className="card__accent">
                         {title}
@@ -263,7 +263,7 @@ export const CardLessonPrefab = React.memo(({
     return (
         <Card size="wide" className={`prefab__card_standart_meta ${className}`} {...props}>
             <Layout orientation="vertical" space_between={true}>
-                <Layout orientation="vertical" gap="5px">
+                <Layout orientation="vertical" gap="3px">
                     {tip && <Text className="card__tip" dimmed={true}>{tip}</Text>}
                     <Layout align="center" gap="10px">
                         {titleIsChanged && <div className="changes"/>}

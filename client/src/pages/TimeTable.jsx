@@ -55,17 +55,20 @@ const TimetablePage = () => {
 					<TimeTable__ButtonNanoPrefab day="Вс" date="7 января" />
 				</Layout>
 
-				<CardView orientation="vertical" scroll={true} gap="10px">
+				<Layout orientation="vertical" gap="20px" className="no-content-view">
 					<Layout gap="5px" className="sticky__scroll">
-					<MetaText >8:30 — 9:50</MetaText>
-					<MetaText>к первой</MetaText>
+						<MetaText >8:30 — 9:50</MetaText>
+						<MetaText>к первой</MetaText>
 					</Layout>
 
-					<CardLessonPrefab isActive={true} title="история" tip="лекция" place="1-241" subgroup="первая"/>
-					<CardLessonPrefab title="история" tip="лекция" place="1-241" subgroup="первая"/>
-					<CardLessonPrefab title="история" tip="лекция" place="1-241" subgroup="первая"/>
-					
-				</CardView>
+					<CardView orientation="vertical" scroll={true} gap="10px">
+
+						<CardLessonPrefab isActive={true} title="история" tip="лекция" place="1-241" subgroup="первая"/>
+						<CardLessonPrefab title="история" tip="лекция" place="1-241" subgroup="первая"/>
+						<CardLessonPrefab title="история" tip="лекция" place="1-241" subgroup="первая"/>
+						
+					</CardView>
+				</Layout>
 			</Layout>
 
 

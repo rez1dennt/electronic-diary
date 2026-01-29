@@ -12,6 +12,7 @@
     z-index: 100;
     width: fit-content;
     height: fit-content;
+    margin-bottom: -10px;
 }
 
 .layout__vertical .sticky__scroll {
@@ -38,6 +39,27 @@
     background-color: var(--color-green);
     width: 10px;
     height: 10px;
+}
+
+.cardView {
+    &_grid {
+        &_2x2 {
+            @media (max-width: 475px) {
+                display: grid !important;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+                width: 100%;
+
+                .new-card {
+                    width: 100% !important;
+                    height: 100% !important;
+                    min-width: 0;
+                    min-height: 0;
+                    aspect-ratio: 1/1;
+                }
+            }
+        }
+    }
 }
 
 

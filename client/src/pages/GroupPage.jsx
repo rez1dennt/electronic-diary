@@ -43,14 +43,10 @@ const GroupPage = () => {
   return (
     <ContentView orientation="vertical" isPage={true} gap="60px">
       <Layout orientation="vertical" gap="60px" className="no-content-view">
-        <CardView className="PersonalCardList__cards">
-          <CardStandart title="Приглашения" additionalText="2 заявки" onClick={openInvite} />
-          
+        <CardView className="cardView_grid_2x2">
           <CardStandartPrefab title="Создать" tip="Активность документ" />
           <CardStandartPrefab title="Активности" tip="Приглашения Опросы Задания"  onClick={handleActivitiesClick} />
-          
           <CardStandartPrefab title="Отметки" tip="Выставить студентам" onClick={handleSubjectsPageClick} />
-          
           <CardStandartPrefab title="Отчеты" tip="Отметки Посещения" />
         </CardView>
       </Layout>
@@ -63,16 +59,17 @@ const GroupPage = () => {
           <SectionCountPrefab header="Документы" count="2" navigate="/documents" />
         </Layout>
  
-        
-        <Layout align="center" gap="5px">
-          <MetaText size="caption">Больничные</MetaText>
-          <MetaText size="caption">2</MetaText>
+        <Layout orientation="vertical" gap="20px">
+          <Layout align="center" gap="5px" className="sticky__scroll">
+              <MetaText size="caption">Больничные</MetaText>
+              <MetaText size="caption">2</MetaText>
+            </Layout>
+          
+          <CardView orientation="vertical" gap="10px" >
+            <CardStandartPrefab title="Айсин Рамиль" tip="С 21 декабря" />
+            <CardStandartPrefab title="Архипова Полина" tip="С 29 декабря" />
+          </CardView>
         </Layout>
-        
-        <CardView orientation="vertical">
-          <CardStandartPrefab title="Айсин Рамиль" tip="С 21 декабря" />
-          <CardStandartPrefab title="Архипова Полина" tip="С 29 декабря" />
-        </CardView>
       </Layout>
       
       {/* moderators */}
@@ -81,7 +78,7 @@ const GroupPage = () => {
           <SectionCountPrefab header="Модераторы" count="3" navigate="/moderator" />
         </Layout>
         
-        <CardView orientation="horizontal" wrap="wrap">
+        <CardView orientation="horizontal" scroll={true}>
           <CardMetaPrefab title="Архипова Полина">
               <MetaText>Все</MetaText>
               <MetaText>3 права</MetaText>
