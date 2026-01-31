@@ -9,7 +9,7 @@
 .sticky__scroll {
     white-space: nowrap;
     position: sticky;
-    z-index: 100;
+    z-index: 101;
     width: fit-content;
     height: fit-content;
     margin-bottom: -10px;
@@ -60,6 +60,11 @@
             }
         }
     }
+}
+
+.hidden {
+    transition: opacity 0.1s ease-in-out;
+    opacity: 0;
 }
 
 

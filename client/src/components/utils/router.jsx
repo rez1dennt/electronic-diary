@@ -74,35 +74,20 @@ const Router = memo(() => {
                     </ProtectedRoute>
                 } />
 
-                {/* Group moderator (protected) */}
-                <Route path="/group/:groupId/students" element={
-                    <ProtectedRoute requireAuth={true}>
-
-                        <StudentsPage />
-                    </ProtectedRoute>
-                } />
-
-                <Route path="/group/:groupId/journal" element={
-                    <ProtectedRoute requireAuth={true}>
-
-                        <ModeratorPage />
-                    </ProtectedRoute>
-                } />
-
-                <Route path="/group/:groupId/grades" element={
+                <Route path="/group/:groupId/group/grades" element={
                     <ProtectedRoute requireAuth={true}>
 
                         <NewGradesPage />
                     </ProtectedRoute>
                 } />
 
-                <Route path="/group/:groupId/MyGroup" element={
+                <Route path="/group/:groupId/group/" element={
                     <ProtectedRoute requireAuth={true}>
                         <GroupPage />
                     </ProtectedRoute>
                 } />
                 <Route
-                    path="/group/:groupId/moderators"
+                    path="/group/:groupId/group/moderators"
                     element={
                         <ProtectedRoute requireAuth={true}>
                             <AdminPage />
@@ -110,7 +95,7 @@ const Router = memo(() => {
                     }
                 />
                 <Route
-                    path="/group/:groupId/activities"
+                    path="/group/:groupId/group/activities"
                     element={
                         <ProtectedRoute requireAuth={true}>
                             <ActivitiesPage />
@@ -118,7 +103,7 @@ const Router = memo(() => {
                     }
                 />
                 <Route
-                    path="/group/:groupId/documents"
+                    path="/group/:groupId/group/documents"
                     element={
                         <ProtectedRoute requireAuth={true}>
                             <DocumentsPage />
@@ -126,7 +111,7 @@ const Router = memo(() => {
                     }
                 />
                 <Route
-                    path="/group/:groupId/services"
+                    path="/group/:groupId/group/services"
                     element={
                         <ProtectedRoute requireAuth={true}>
                             <ServicesPage />

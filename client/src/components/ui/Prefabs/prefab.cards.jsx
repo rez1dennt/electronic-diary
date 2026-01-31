@@ -20,7 +20,7 @@ export const CardStandartPrefab = React.memo(({
         <Card className={`prefab__card_standart ${className}`} {...props}>
             <Layout orientation="vertical" space_between={true}>
                 <Layout orientation="vertical" gap="3px">
-                    {state && <Text className="card__tip" dimmed={true}>{state}</Text>}
+                    {state && <Text className="card__tip" dimmed={true} isUppercase={true}>{state}</Text>}
                     <Text weight="medium" size="header-card" className="card__accent">{title}</Text>
                 </Layout>
 
@@ -85,7 +85,7 @@ export const CardTallPrefab = React.memo(({
         <Card size="tall" className={`prefab__card_tall ${className}`} {...props}>
             <Layout orientation="vertical" space_between={true}>
                 <Layout orientation="vertical" gap="3px">
-                    {state && <Text className="card__tip" dimmed={true}>{state}</Text>}
+                    {state && <Text className="card__tip" dimmed={true} isUppercase={true}>{state}</Text>}
                     <Text weight="medium" size="header-card" className="card__accent">{title}</Text>
                 </Layout>
 
@@ -152,7 +152,7 @@ export const CardFlipGradePrefab = React.memo(({
     const frontContent = (
         <Layout orientation="vertical" space_between={true}>
             <Layout orientation="vertical" gap="3px">
-                {tip && <Text className="card__tip" dimmed={true}>{tip}</Text>}
+                {tip && <Text className="card__tip" dimmed={true} isUppercase={true}>{tip}</Text>}
                 <Text weight="medium" size="header-card" className="card__accent">
                     {gradeInfo.title}
                 </Text>
@@ -231,7 +231,7 @@ export const CardMetaPrefab = React.memo(({
         <Card className={`prefab__card_standart_meta ${className}`} {...props}>
             <Layout orientation="vertical" space_between={true}>
                 <Layout orientation="vertical" gap="3px">
-                    {tip && <Text className="card__tip" dimmed={true}>{tip}</Text>}
+                    {tip && <Text className="card__tip" dimmed={true} isUppercase={true}>{tip}</Text>}
                     <Text weight="medium" size="header-card" className="card__accent">
                         {title}
                     </Text>
@@ -264,7 +264,7 @@ export const CardLessonPrefab = React.memo(({
         <Card size="wide" className={`prefab__card_standart_meta ${className}`} {...props}>
             <Layout orientation="vertical" space_between={true}>
                 <Layout orientation="vertical" gap="3px">
-                    {tip && <Text className="card__tip" dimmed={true}>{tip}</Text>}
+                    {tip && <Text className="card__tip" dimmed={true} isUppercase={true}>{tip}</Text>}
                     <Layout align="center" gap="10px">
                         {titleIsChanged && <div className="changes"/>}
 

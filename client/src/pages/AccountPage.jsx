@@ -74,7 +74,7 @@ const AccountPage = () => {
 	return (
 		<>
 			{!showRegistration && (<>
-				<ContentView orientation="vertical" isPage={true}>
+				<ContentView orientation="vertical" isPage={true} hasBlur={false}>
 					<Layout orientation="vertical" gap="60px">
 
 						<Layout as="section" orientation="vertical" className="section__default">

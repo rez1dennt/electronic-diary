@@ -89,7 +89,9 @@ const AdminPage = () => {
                 tip="Иностранный язык"
               />
             </CardView>
+          </Layout>
 
+          <Layout orientation="vertical" gap="20px">
             <Layout align="center" gap="5px" className="sticky__scroll">
               <MetaText size="caption">Документы</MetaText>
               <MetaText size="caption">1</MetaText>
@@ -102,13 +104,35 @@ const AdminPage = () => {
                 tip="Болеет с 29 декабря"
               />
             </CardView>
+          </Layout>
 
+          <Layout orientation="vertical" gap="20px">
             <Layout align="center" gap="5px" className="sticky__scroll">
               <MetaText size="caption">Приглашения</MetaText>
               <MetaText size="caption">1</MetaText>
             </Layout>
 
             <CardView orientation="vertical">
+              <CardStandartPrefab
+                state="Вы"
+                title="Вся группа"
+                tip="Добавлено 21 декабря"
+              />
+              <CardStandartPrefab
+                state="Вы"
+                title="Вся группа"
+                tip="Добавлено 21 декабря"
+              />
+              <CardStandartPrefab
+                state="Вы"
+                title="Вся группа"
+                tip="Добавлено 21 декабря"
+              />
+              <CardStandartPrefab
+                state="Вы"
+                title="Вся группа"
+                tip="Добавлено 21 декабря"
+              />
               <CardStandartPrefab
                 state="Вы"
                 title="Вся группа"

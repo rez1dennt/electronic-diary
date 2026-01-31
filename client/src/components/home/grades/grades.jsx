@@ -89,7 +89,7 @@ const mockGradesData = [
     { id: 14, grade: "4", subject: "Математика", tip: "Матан", date: currentWeekDates[6], type: "lecture" },
 ];
 
-const Grades = () => {
+const Grades = ({onFocusOpen, onFocusClose, isFocus}) => {
     const [allGrades] = useState(mockGradesData);
     const [filteredGrades, setFilteredGrades] = useState(allGrades);
     const [currentFilter, setCurrentFilter] = useState("");
@@ -293,6 +293,7 @@ const Grades = () => {
                     scroll={false}
                     className="prefab__suggestion_input_placeholder"
                     count = {filteredGrades.length}
+                    onClick={onFocusOpen}
                 />
             </Layout>
             

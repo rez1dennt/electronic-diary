@@ -60,7 +60,7 @@
         @include new-card-color-default();
 
         .metaText {
-            background-color: var(--color-background2);
+            background-color: rgb(var(--color-background2));
             color: var(--color-text-dimmed);
 
             mix-blend-mode: normal !important;

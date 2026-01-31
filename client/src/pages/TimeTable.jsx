@@ -29,11 +29,9 @@ const TimetablePage = () => {
 	};
 	
 	const navigate = useNavigate();
-	const handleBack = () => navigate("/");
 	
 	return (
 		<ContentView orientation = "vertical" isPage={true}
-		handleBack = {handleBack}
 		mobileTitle={<Text>Расписание</Text>}
 		desktopTitle={<Text>Расписание</Text>}
 		
@@ -46,7 +44,7 @@ const TimetablePage = () => {
 
 			<Layout orientation="vertical" className="no-content-view" gap="40px">
 				<Layout gap="6px" scroll={true}>
-					<TimeTable__ButtonNanoPrefab isChanged={true} day="Пн" date="1 января" />
+					<TimeTable__ButtonNanoPrefab isActive={true} isChanged={true} day="Пн" date="1 января" />
 					<TimeTable__ButtonNanoPrefab day="Вт" date="2 января" />
 					<TimeTable__ButtonNanoPrefab disabled={true} day="Ср" date="3 января" />
 					<TimeTable__ButtonNanoPrefab day="Чт" date="4 января" />

@@ -17,6 +17,9 @@ import { FabContextProvider } from "./context/fabContext.jsx";
 import { AuthProvider } from "./context/AuthContext.jsx";
 import Router from "./components/utils/router.jsx";
 
+import { NavbarProvider } from "./context/NavigationContext.jsx";
+import { Navbar } from "./components/ui/NavigationMobile/NavigationMobile.jsx";
+
 // import { NavigationRouterPlugin } from "./components/utils/navigation/navigationRouterPlugin.jsx";
 // import "./components/utils/navigation/nrp.config.jsx";
  
@@ -30,13 +33,15 @@ const AppContent = () => {
 	return (
 			<NotificationProvider>
 				<NotificationsRenderer/>
-					<ContextMenuProvider>
-						<FabContextProvider>
-							{isMobile ? <Navigation /> : <NavigationDesktop />}
+					<NavbarProvider>
+						<ContextMenuProvider>
+							<FabContextProvider>
+								{isMobile ? <Navbar /> : <NavigationDesktop />}
 
-							<Router />
-						</FabContextProvider>
-					</ContextMenuProvider>
+								<Router />
+							</FabContextProvider>
+						</ContextMenuProvider>
+					</NavbarProvider>
 			</NotificationProvider>
 	);
 };

@@ -4,6 +4,7 @@ import React from "react";
 import { MetaText } from "../TextMeta/TextMeta";
 import "./prefabs.scss"
 import { SuggestionInputHeaderPrefab } from "./prefab.input";
+import { useCallback } from "react";
 
 export const SectionDefaultPrefab = React.memo(({
     children,
@@ -53,12 +54,19 @@ export const SectionInputCountPrefab = React.memo(({
     className,
     placeholder,
     count,
+    onClick,
     ...props
 }) => {
 
+    const handleClick = useCallback(() => {
+        if (onClick) {
+            onClick(); // Вызываем переданную функцию
+        }
+    }, [onClick]);
+
     return (
         <Layout orientation="horizontal" className={`prefab__section_count ${className}`}>
-            <SuggestionInputHeaderPrefab placeholder={placeholder} {...props}/>
+            <SuggestionInputHeaderPrefab placeholder={placeholder} onClick={handleClick} {...props}/>
 
             {count > 0 && <MetaText>{count}</MetaText>}
             

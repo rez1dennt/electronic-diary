@@ -1,6 +1,6 @@
 import React, {useMemo, useCallback, useEffect} from 'react';
 import { useNavigate, useLocation } from "react-router-dom";
-import { Button } from "../button/button";
+// import { Button } from "../button/button";
 import { Layout } from "../layout/layout";
 import { Text } from "../text/text";
 import { useAuth } from "../../../hook/useAuth.jsx";
@@ -14,6 +14,8 @@ import {
 import "./NavigationDesktop.scss";
 import { Divider } from "../../ui/Divider/Divider.jsx"
 import { ForwardLink } from '../Prefabs/prefab.elements.jsx';
+import { ButtonStandartPrefab } from '../Prefabs/prefab.buttons.jsx';
+
 
 const NavigationDesktop = React.memo(({
                                         className = "",
@@ -39,7 +41,7 @@ const NavigationDesktop = React.memo(({
       id: 0,
       label: "Аккаунт",
       items: [
-        { path: "/account", icon: <UserIcon />, label: "Мой аккаунт" },
+        { path: "/account", icon: <UserIcon />, label: "Аккаунт" },
         { path: "/settings", icon: <SettingsIcon />, label: "Настройки" },
       ]
     };
@@ -51,24 +53,12 @@ const NavigationDesktop = React.memo(({
       items: [
         // { path: `/account`, icon: <UserIcon />, label: "Аккаунт" },
         { path: `/group/${groupId}/`, icon: <HomeIcon />, label: "Главная" },
-        { path: `/group/${groupId}/timetable`, icon: <UserIcon />, label: "Расписание" },
-        { path: `/group/${groupId}/MyGroup`, icon: <TrashIcon />, label: "Группа" },
+        { path: `/group/${groupId}/timetable`, icon: <UserIcon />, label: "Пары" },
+        { path: `/group/${groupId}/group`, icon: <TrashIcon />, label: "Группа" },
       ]
     } : null;
-    
-    // Контейнер модератора
-    const moderatorContainer = (isGroupPage && true) ? {
-      id: 2,
-      label: "Администрирование",
-      items: [
-        { path: `/group/${groupId}/students`, icon: <UserIcon />, label: "Студенты" },
-        { path: `/group/${groupId}/journal`, icon: <JournalIcon />, label: "Журнал" },
-      ]
-    } : null;
-    
     if (isAccountPage && accountContainer) result.push(accountContainer);
     if (groupContainer) result.push(groupContainer);
-    if (moderatorContainer) result.push(moderatorContainer);
     
     return result;
   }, [isAccountPage, isGroupPage, groupId]);
@@ -102,7 +92,7 @@ const NavigationDesktop = React.memo(({
         
         <ForwardLink
           name="Сервисы"
-          onClick={() =>  navigate(`/group/${groupId}/services`)}
+          onClick={() =>  navigate(`/group/${groupId}/group/services`)}
           
         />
 
@@ -117,17 +107,18 @@ const NavigationDesktop = React.memo(({
             
             <Layout orientation="vertical" gap="5px">
               {container.items.map((item) => (
-                <Button
+                <ButtonStandartPrefab
                   key={item.path}
                   variant="transparent"
-                  icon={item.icon}
+                  // icon={item.icon}
                   onClick={() => navigate(item.path)}
                   className={`navigationDesktop__item ${
                     isActive(item.path) ? 'active' : ''
                   }`}
+                  title={item.label}
                 >
-                  {item.label}
-                </Button>
+                  
+                </ButtonStandartPrefab>
               ))}
             </Layout>
           </Layout>

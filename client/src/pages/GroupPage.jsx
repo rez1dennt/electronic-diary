@@ -17,19 +17,19 @@ const GroupPage = () => {
   const { groupId } = useParams();
   
   const handleSubjectsPageClick = () => {
-    navigate(`/group/${groupId}/grades`);
+    navigate(`/group/${groupId}/group/grades`);
   };
   
   const handleModeratorsClick = () => {
-    navigate(`/group/${groupId}/moderators`);
+    navigate(`/group/${groupId}/group/moderators`);
   };
   
   const handleActivitiesClick = () => {
-    navigate(`/group/${groupId}/activities`);
+    navigate(`/group/${groupId}/group/activities`);
   };
   
   const handleDocumentsClick = () => {
-    navigate(`/group/${groupId}/documents`);
+    navigate(`/group/${groupId}/group/documents`);
   };
   
   const openInvite = async () => {
@@ -41,7 +41,7 @@ const GroupPage = () => {
   };
   
   return (
-    <ContentView orientation="vertical" isPage={true} gap="60px">
+    <ContentView orientation="vertical" isPage={true} gap="60px" hasBlur={false}>
       <Layout orientation="vertical" gap="60px" className="no-content-view">
         <CardView className="cardView_grid_2x2">
           <CardStandartPrefab title="Создать" tip="Активность документ" />
@@ -104,7 +104,7 @@ const GroupPage = () => {
       {/* forward links */}
       <Layout as="section" orientation="vertical" className="section__default" gap="30px">
         <ForwardCountLinkHeader name="Студенты" count="30" />
-        <ForwardCountLinkHeader name="Сервисы" count="5" />
+        <ForwardCountLinkHeader name="Сервисы" count="5" onClick={() =>  navigate(`/group/${groupId}/group/services`)}/>
         <ForwardCountLinkHeader name="Дисциплины" count="15" />
       </Layout>
     </ContentView>

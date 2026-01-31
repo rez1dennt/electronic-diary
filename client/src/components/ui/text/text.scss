@@ -101,4 +101,8 @@
             @include text-underline-dotted()
         }
     }
+
+    &__uppercase {
+        text-transform: uppercase;
+    }
 }

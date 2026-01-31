@@ -2,6 +2,7 @@
 @use "../../../styles/mixins.scss";
 
 .contentView {
+    position: relative;
     --content-padding-side: var(--padding-content-side);
     
     [class*="horizontal"][data-scroll="true"] {
@@ -30,6 +31,40 @@
         margin-left: var(--content-padding-side);
     }
 	
+    &__blur::after {
+        z-index: inherit;
+        content: "";
+        position: fixed;
+        width: 100%;
+        inset: -20px; /* запас, чтобы blur не обрезался */
+        margin: inherit;
+        height: var(--height-actionBar);
+        top: -25px;
+        padding: calc(var(--padding-actionBar));
+
+        // backdrop-filter: blur(5px);
+        // -webkit-backdrop-filter: blur(5px);
+
+        // filter: blur(10px);
+
+        pointer-events: none;
+
+        background-image: linear-gradient(
+                to bottom,
+                rgb(var(--color-background2) / 0.8) 40%,
+                rgb(var(--color-background2) / 0) 100%
+            );
+
+        // mask-image: linear-gradient(
+        //         to bottom,
+        //     rgb(0, 0, 0, 1) 20%,
+        //     rgba(0, 0, 0, 0) 100%
+        // );
+    }
+
+    &__page {
+        padding-top: 60px;
+    }
 
 }
 
