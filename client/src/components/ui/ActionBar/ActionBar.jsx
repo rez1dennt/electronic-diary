@@ -5,6 +5,7 @@ import "./ActionBar.scss"
 import React from "react";
 import { ButtonMicroPrefab } from "../Prefabs/prefab.buttons.jsx"
 import { ArrowLeftIcon } from "../icons/icons.jsx"
+import { Text } from "../text/text.jsx";
 
 export const ActionBar = React.memo(({
   mobileTitle,
@@ -15,47 +16,27 @@ export const ActionBar = React.memo(({
   fabButton,
 
   handleBack,
+  hasBlur=false,
 
   ...props
 }) => {
   const isMobile = useMedia("(max-width: 768px)")
-  // const { setFabButton, clearFabButton } = useFabButton()
-
-  // Регистрируем fabButton в глобальном контексте
-  // useEffect(() => {
-  //   if (fabButton) {
-  //     setFabButton(fabButton);
-
-  //     // Очищаем при размонтировании
-  //     return () => {
-  //       clearFabButton();
-  //     };
-  //   }
-  // }, [fabButton, setFabButton, clearFabButton])
+  
+  // Проверяем, есть ли заголовок для текущего устройства
+  const hasTitleForCurrentDevice = isMobile ? mobileTitle : desktopTitle
+  // Проверяем, есть ли вообще какой-либо заголовок
+  const hasAnyTitle = mobileTitle || desktopTitle
+  
+  // Если нет заголовка для текущего устройства ИЛИ вообще нет заголовков
+  // (в зависимости от ваших требований), не рендерим компонент
+  if (!hasTitleForCurrentDevice || !hasAnyTitle) {
+    return null
+  }
 
   return (
-    // <Layout className="actionBar text__nowrap" space_between={true}>
-    //   {editBar && (
-    //   <Layout className="actionBar__editBar">
-    //     {editBar}
-    //   </Layout>)}
-      
-      
-    //   <Layout className="actionBar__fab">
-    //     {toolsBar && (
-    //     <Layout className="actionBar__toolsBar">
-    //       {toolsBar}
-    //     </Layout>)}
-
-    //     {/* Показываем fabButton только на десктопе */}
-    //     {editBar && (
-    //     !isMobile && fabButton)}
-    //   </Layout>
-    // </Layout>
-
-    <Layout className={`actionBar text__nowrap ${isMobile ? "mobile" : ""}`} space_between={true}>
-      {handleBack && isMobile && <ButtonMicroPrefab variant="inverted">
-        <ArrowLeftIcon></ArrowLeftIcon>
+    <Layout className={`actionBar text__nowrap ${hasBlur ? "blur" : ""} ${isMobile ? "mobile" : ""}`} space_between={true}>
+      {handleBack && <ButtonMicroPrefab className="actionBar__backButton" variant="inverted" onClick={handleBack}>
+        <Text weight="semibold">←</Text>
         </ButtonMicroPrefab>}
 
       <div className="actionBar__title">

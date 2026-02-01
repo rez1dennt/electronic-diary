@@ -5,9 +5,9 @@ import {Layout} from "../../ui/layout/layout.jsx";
 import { SectionCountPrefab } from "../../ui/Prefabs/prefab.section.jsx";
 import { CardTallPrefab } from "../../ui/Prefabs/prefab.cards.jsx";
 
-const notifications = () => {
+const notifications = ({className}) => {
 	return (
-		<Layout as="section" orientation="vertical" className="section__default no-content-view">
+		<Layout as="section" orientation="vertical" className={`section__default no-content-view ${className}`}>
 			<SectionCountPrefab header="Уведомления" count="1"></SectionCountPrefab>
 
 			<CardView scroll={true} orientation="horizontal">

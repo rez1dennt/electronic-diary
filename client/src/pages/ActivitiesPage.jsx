@@ -5,7 +5,7 @@ import { CardView } from "../components/ui/CardViewer/cardView.jsx";
 import { Text } from "../components/ui/text/text.jsx";
 import { MetaText } from "../components/ui/TextMeta/TextMeta.jsx";
 import { Divider } from "../components/ui/Divider/Divider.jsx";
-import { ArrowLeftIcon } from "../components/ui/icons/icons.jsx";
+import { SectionCountPrefab } from "../components/ui/Prefabs/prefab.section.jsx";
 
 import {
   CardStandartPrefab,
@@ -27,97 +27,75 @@ const ActivitiesPage = () => {
   };
   
   return (
-    <ContentView orientation="vertical" isPage={true} gap="18px">
+    <ContentView orientation="vertical" isPage={true} 
+    handleBack={goBack}
+    mobileTitle={<Text>Активности</Text>}
+      desktopTitle={<Text>Активности</Text>}
+    >
+      <Layout orientation="vertical" className="no-content-view" gap="60px">
       {/* Header */}
-      <Layout orientation="vertical" gap="12px">
-        <Layout orientation="horizontal" align="center" gap="10px">
-          <div onClick={goBack} style={{ cursor: "pointer" }}>
-            <ArrowLeftIcon />
-          </div>
-          <Layout justify ="center">
-            <Text as="h1" size="header" weight="semibold">
-              Активности
-            </Text>
-          </Layout>
-       
-       
-        </Layout>
-        
         <CardView orientation="horizontal" wrap="wrap">
-          <CardStandartPrefab
-            title="Создать"
-            tip="Приглашение Опрос Сбор"
-            onClick={handleCreate}
-          />
-          <CardStandartPrefab
-            title="Изменение"
-            tip="Редактировать расписание"
-            onClick={handleEdit}
-          />
-        </CardView>
-      </Layout>
-      
-      {/* Изменения */}
-      <Layout orientation="vertical" gap="10px">
-        <Layout orientation="horizontal" align="center" gap="8px">
-          <Text size="header-section" weight="semibold">
-            Изменения
-          </Text>
-          <MetaText>3</MetaText>
-        </Layout>
+            <CardStandartPrefab
+              title="Создать"
+              tip="Приглашение Опрос Сбор"
+              onClick={handleCreate}
+            />
+            <CardStandartPrefab
+              title="Изменение"
+              tip="Редактировать расписание"
+              onClick={handleEdit}
+            />
+          </CardView>
+
+        <Divider></Divider>
         
-        <CardView orientation="vertical">
-          <CardStandartPrefab
-            title="Основы алгоритмизации"
-            tip="Вместо Дискретная математика"
-          />
-          <CardStandartPrefab
-            title="Основы алгоритмизации"
-            tip="Вместо Дискретная математика"
-          />
-          <CardStandartPrefab
-            title="Основы алгоритмизации"
-            tip="Вместо Дискретная математика"
-          />
-        </CardView>
-      </Layout>
-      
-      {/* Приглашения */}
-      <Layout orientation="vertical" gap="10px">
-        <Layout orientation="horizontal" align="center" gap="8px">
-          <Text size="header-section" weight="semibold">
-            Приглашения
-          </Text>
-          <MetaText>1</MetaText>
-        </Layout>
-        
-        <CardView orientation="vertical">
-          <CardStandartPrefab title="22 из 30" tip="Открыт вход" />
-        </CardView>
-      </Layout>
-      
-      {/* Активы */}
-      <Layout orientation="vertical" gap="10px">
-        <Layout orientation="horizontal" align="center" gap="8px">
-          <Text size="header-section" weight="semibold">
-            Активы
-          </Text>
-          <MetaText>2</MetaText>
-        </Layout>
-        
-        <CardView orientation="vertical">
-          <CardTallPrefab
-            state="СБОР"
-            title="скидываемся за пиццу"
-            tip="21 из 30"
-          />
+        {/* Изменения */}
+        <Layout as="section" orientation="vertical" className="section__default">
+          <SectionCountPrefab header="Изменения" count="3"></SectionCountPrefab>
           
-          <CardTallPrefab
-            state="ОПРОС"
-            title="что дарим куратору?"
-            tip="21 из 30"
-          />
-        </CardView>
+          <CardView orientation="vertical">
+            <CardStandartPrefab
+              title="Основы алгоритмизации"
+              tip="Вместо Дискретная математика"
+            />
+            <CardStandartPrefab
+              title="Основы алгоритмизации"
+              tip="Вместо Дискретная математика"
+            />
+            <CardStandartPrefab
+              title="Основы алгоритмизации"
+              tip="Вместо Дискретная математика"
+            />
+          </CardView>
+        </Layout>
+        
+        {/* Приглашения */}
+        <Layout as="section" orientation="vertical" className="section__default">
+          <SectionCountPrefab header="Приглашения" count="1"></SectionCountPrefab>
+          
+          <CardView orientation="vertical">
+            <CardStandartPrefab title="22 из 30" tip="Открыт вход" />
+          </CardView>
+        </Layout>
+        
+        {/* Активы */}
+        <Layout as="section" orientation="vertical" className="section__default">
+          <SectionCountPrefab header="Активы" count="2"></SectionCountPrefab>
+          
+          <CardView orientation="vertical">
+            <CardTallPrefab
+              state="СБОР"
+              title="скидываемся за пиццу"
+              tip="21 из 30"
+            />
+            
+            <CardTallPrefab
+              state="ОПРОС"
+              title="что дарим куратору?"
+              tip="21 из 30"
+            />
+          </CardView>
+        </Layout>
       </Layout>
     </ContentView>
   );

@@ -1,4 +1,4 @@
-
+@use "../../../styles/mixins" as *;
 
 .navigationDesktop {
     height: 100vh;
@@ -28,11 +28,21 @@
     &__item {
         width: 100%;
         justify-content: start !important;
-        border-radius: 999px;
+        border-radius: 999px !important;
         padding: 1.5em 2em !important;
+
+        .text {
+            @include text-size-default();
+            @include text-weight-medium();
+            
+        }
 
         &.active {
             background-color: var(--color-background-element) !important;
+            
+            .text {
+                @include text-weight-semibold();
+            }
         }
 
         &:hover {

@@ -13,6 +13,8 @@ export const Text = React.memo(({
                                   weight="regular",
                                   className = "",
                                   size="default",
+
+                                  isUppercase=false,
                                   ...props
                                 }) => {
   
@@ -47,6 +49,7 @@ export const Text = React.memo(({
     `text__weight__${weight}`,
     underlineVariant && `text__underline__${underlineVariant}`,
     dimmed && 'text__dimmed',
+    isUppercase && 'text__uppercase',
     className
   ].filter(Boolean).join(' '), [variant, underlineVariant, dimmed, className]);
   

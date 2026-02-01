@@ -7,6 +7,7 @@ import { MetaText } from "../components/ui/TextMeta/TextMeta.jsx";
 import { Divider } from "../components/ui/Divider/Divider.jsx";
 import { ArrowLeftIcon } from "../components/ui/icons/icons.jsx";
 import { CardStandartPrefab } from "../components/ui/Prefabs/prefab.cards.jsx";
+import { SectionCountPrefab } from "../components/ui/Prefabs/prefab.section.jsx";
 
 const DocumentsPage = () => {
   const navigate = useNavigate();
@@ -19,22 +20,12 @@ const DocumentsPage = () => {
   };
   
   return (
-    <ContentView orientation="vertical" isPage={true} gap="18px">
-      {/* Header */}
-      <Layout orientation="vertical" gap="12px">
-        <Layout orientation="horizontal" align="center" gap="10px">
-          <div onClick={goBack} style={{ cursor: "pointer" }}>
-            <ArrowLeftIcon />
-          </div>
-          <Layout justify = "center">
-            <Text as="h1" size="header" weight="semibold">
-              Документы
-            </Text>
-          </Layout>
-         
-        </Layout>
-        
-        {/* Create card */}
+    <ContentView orientation="vertical" isPage={true}
+      handleBack = {goBack}
+      mobileTitle={<Text>Документы</Text>}
+      desktopTitle={<Text>Документы</Text>}
+    >
+      <Layout orientation="vertical" className="no-content-view" gap="60px">
         <CardView orientation="horizontal">
           <CardStandartPrefab
             title="Создать"
@@ -42,37 +33,33 @@ const DocumentsPage = () => {
             onClick={handleCreate}
           />
         </CardView>
-      </Layout>
-      
-      {/* Текущие */}
-      <Layout orientation="vertical" gap="10px">
-        <Layout orientation="horizontal" align="center" gap="8px">
-          <Text size="header-section" weight="semibold">
-            Текущие
-          </Text>
-          <MetaText>3</MetaText>
+        
+        <Divider/>
+        
+        <Layout as="section" orientation="vertical" className="section__default">
+          <SectionCountPrefab header="Текущие" count="3"/>
+          
+          {/* Больничные */}
+          <Layout align="center" gap="5px">
+            <MetaText size="caption">Больничные</MetaText>
+            <MetaText size="caption">2</MetaText>
+          </Layout>
+          
+          <CardView orientation="vertical">
+            <CardStandartPrefab title="Айсин Рамиль" tip="С 21 декабря" />
+            <CardStandartPrefab title="Архипова Полина" tip="С 29 декабря" />
+          </CardView>
+          
+          {/* Отсутствия */}
+          <Layout align="center" gap="5px">
+            <MetaText size="caption">Отсутствия</MetaText>
+            <MetaText size="caption">1</MetaText>
+          </Layout>
+          
+          <CardView orientation="vertical">
+            <CardStandartPrefab title="Аникина Дарья" tip="10 — 14 декабря, кроме 12" />
+          </CardView>
         </Layout>
-        
-        {/* Больничные */}
-        <Layout orientation="horizontal" align="center" gap="8px">
-          <MetaText>Больничные</MetaText>
-          <MetaText>2</MetaText>
-        </Layout>
-        
-        <CardView orientation="vertical">
-          <CardStandartPrefab title="Айсин Рамиль" tip="С 21 декабря" />
-          <CardStandartPrefab title="Архипова Полина" tip="С 29 декабря" />
-        </CardView>
-        
-        {/* Отсутствия */}
-        <Layout orientation="horizontal" align="center" gap="8px" style={{ marginTop: "6px" }}>
-          <MetaText>Отсутствия</MetaText>
-          <MetaText>1</MetaText>
-        </Layout>
-        
-        <CardView orientation="vertical">
-          <CardStandartPrefab title="Аникина Дарья" tip="10 — 14 декабря, кроме 12" />
-        </CardView>
       </Layout>
     </ContentView>
   );

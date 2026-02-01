@@ -13,6 +13,8 @@ export const ContentView = React.memo(({
   fabButton,
   isPage = false,
 
+  hasBlur=true,
+
   handleBack, 
   mobileTitle, 
   desktopTitle, 
@@ -21,10 +23,10 @@ export const ContentView = React.memo(({
 }) => {
   return (
     <Layout
-      className={`contentView ${className}`}
+      className={`contentView ${isPage ? "contentView__page" : ""} ${hasBlur ? "contentView__blur" : ""} ${className}`}
       {...props}
     >
-      {isPage && (<ActionBar mobileTitle={mobileTitle} desktopTitle={desktopTitle} handleBack={handleBack} editBar={editBar} toolsBar={toolsBar} fabButton={fabButton} />)}
+      {isPage && (<ActionBar hasBlur={hasBlur} mobileTitle={mobileTitle} desktopTitle={desktopTitle} handleBack={handleBack} editBar={editBar} toolsBar={toolsBar} fabButton={fabButton} />)}
       {children}
     </Layout>
   )

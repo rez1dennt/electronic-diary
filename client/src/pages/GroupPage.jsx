@@ -17,19 +17,19 @@ const GroupPage = () => {
   const { groupId } = useParams();
   
   const handleSubjectsPageClick = () => {
-    navigate(`/group/${groupId}/grades`);
+    navigate(`/group/${groupId}/group/grades`);
   };
   
   const handleModeratorsClick = () => {
-    navigate(`/group/${groupId}/moderators`);
+    navigate(`/group/${groupId}/group/moderators`);
   };
   
   const handleActivitiesClick = () => {
-    navigate(`/group/${groupId}/activities`);
+    navigate(`/group/${groupId}/group/activities`);
   };
   
   const handleDocumentsClick = () => {
-    navigate(`/group/${groupId}/documents`);
+    navigate(`/group/${groupId}/group/documents`);
   };
   
   const openInvite = async () => {
@@ -41,16 +41,12 @@ const GroupPage = () => {
   };
   
   return (
-    <ContentView orientation="vertical" isPage={true} gap="60px">
+    <ContentView orientation="vertical" isPage={true} gap="60px" hasBlur={false}>
       <Layout orientation="vertical" gap="60px" className="no-content-view">
-        <CardView className="PersonalCardList__cards">
-          <CardStandart title="Приглашения" additionalText="2 заявки" onClick={openInvite} />
-          
+        <CardView className="cardView_grid_2x2">
           <CardStandartPrefab title="Создать" tip="Активность документ" />
           <CardStandartPrefab title="Активности" tip="Приглашения Опросы Задания"  onClick={handleActivitiesClick} />
-          
           <CardStandartPrefab title="Отметки" tip="Выставить студентам" onClick={handleSubjectsPageClick} />
-          
           <CardStandartPrefab title="Отчеты" tip="Отметки Посещения" />
         </CardView>
       </Layout>
@@ -63,16 +59,17 @@ const GroupPage = () => {
           <SectionCountPrefab header="Документы" count="2" navigate="/documents" />
         </Layout>
  
-        
-        <Layout align="center" gap="5px">
-          <MetaText size="caption">Больничные</MetaText>
-          <MetaText size="caption">2</MetaText>
+        <Layout orientation="vertical" gap="20px">
+          <Layout align="center" gap="5px" className="sticky__scroll">
+              <MetaText size="caption">Больничные</MetaText>
+              <MetaText size="caption">2</MetaText>
+            </Layout>
+          
+          <CardView orientation="vertical" gap="10px" >
+            <CardStandartPrefab title="Айсин Рамиль" tip="С 21 декабря" />
+            <CardStandartPrefab title="Архипова Полина" tip="С 29 декабря" />
+          </CardView>
         </Layout>
-        
-        <CardView orientation="vertical">
-          <CardStandartPrefab title="Айсин Рамиль" tip="С 21 декабря" />
-          <CardStandartPrefab title="Архипова Полина" tip="С 29 декабря" />
-        </CardView>
       </Layout>
       
       {/* moderators */}
@@ -81,7 +78,7 @@ const GroupPage = () => {
           <SectionCountPrefab header="Модераторы" count="3" navigate="/moderator" />
         </Layout>
         
-        <CardView orientation="horizontal" wrap="wrap">
+        <CardView orientation="horizontal" scroll={true}>
           <CardMetaPrefab title="Архипова Полина">
               <MetaText>Все</MetaText>
               <MetaText>3 права</MetaText>
@@ -107,7 +104,7 @@ const GroupPage = () => {
       {/* forward links */}
       <Layout as="section" orientation="vertical" className="section__default" gap="30px">
         <ForwardCountLinkHeader name="Студенты" count="30" />
-        <ForwardCountLinkHeader name="Сервисы" count="5" />
+        <ForwardCountLinkHeader name="Сервисы" count="5" onClick={() =>  navigate(`/group/${groupId}/group/services`)}/>
         <ForwardCountLinkHeader name="Дисциплины" count="15" />
       </Layout>
     </ContentView>

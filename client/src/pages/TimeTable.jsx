@@ -29,11 +29,9 @@ const TimetablePage = () => {
 	};
 	
 	const navigate = useNavigate();
-	const handleBack = () => navigate("/");
 	
 	return (
 		<ContentView orientation = "vertical" isPage={true}
-		handleBack = {handleBack}
 		mobileTitle={<Text>Расписание</Text>}
 		desktopTitle={<Text>Расписание</Text>}
 		
@@ -46,7 +44,7 @@ const TimetablePage = () => {
 
 			<Layout orientation="vertical" className="no-content-view" gap="40px">
 				<Layout gap="6px" scroll={true}>
-					<TimeTable__ButtonNanoPrefab isChanged={true} day="Пн" date="1 января" />
+					<TimeTable__ButtonNanoPrefab isActive={true} isChanged={true} day="Пн" date="1 января" />
 					<TimeTable__ButtonNanoPrefab day="Вт" date="2 января" />
 					<TimeTable__ButtonNanoPrefab disabled={true} day="Ср" date="3 января" />
 					<TimeTable__ButtonNanoPrefab day="Чт" date="4 января" />
@@ -55,17 +53,20 @@ const TimetablePage = () => {
 					<TimeTable__ButtonNanoPrefab day="Вс" date="7 января" />
 				</Layout>
 
-				<CardView orientation="vertical" scroll={true} gap="10px">
+				<Layout orientation="vertical" gap="20px" className="no-content-view">
 					<Layout gap="5px" className="sticky__scroll">
-					<MetaText >8:30 — 9:50</MetaText>
-					<MetaText>к первой</MetaText>
+						<MetaText >8:30 — 9:50</MetaText>
+						<MetaText>к первой</MetaText>
 					</Layout>
 
-					<CardLessonPrefab isActive={true} title="история" tip="лекция" place="1-241" subgroup="первая"/>
-					<CardLessonPrefab title="история" tip="лекция" place="1-241" subgroup="первая"/>
-					<CardLessonPrefab title="история" tip="лекция" place="1-241" subgroup="первая"/>
-					
-				</CardView>
+					<CardView orientation="vertical" scroll={true} gap="10px">
+
+						<CardLessonPrefab isActive={true} title="история" tip="лекция" place="1-241" subgroup="первая"/>
+						<CardLessonPrefab title="история" tip="лекция" place="1-241" subgroup="первая"/>
+						<CardLessonPrefab title="история" tip="лекция" place="1-241" subgroup="первая"/>
+						
+					</CardView>
+				</Layout>
 			</Layout>
 
 

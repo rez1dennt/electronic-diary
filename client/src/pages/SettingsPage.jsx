@@ -18,7 +18,7 @@ const SettingsPage = () => {
 	};
 
 	return (
-		<ContentView orientation="vertical" isPage={true}>
+		<ContentView orientation="vertical" isPage={true} hasBlur={false}>
 			<Layout orientation="vertical" gap="60px">
 				<NotificationsSection />
 				<Divider/>

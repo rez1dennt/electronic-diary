@@ -15,6 +15,7 @@ import { useStickyGroups } from "../hook/useStickyGroups.jsx";
 import { GradesKeyboard } from "../components/GradesPage/Keyboard/Keyboard.jsx";
 
 import { ButtonStandartPrefab } from "../components/ui/Prefabs/prefab.buttons.jsx";
+import { useNavigate } from "react-router-dom";
 
 import "./PagesStyles.scss"
 
@@ -27,11 +28,19 @@ const NewGradesPage = () => {
     const [valueStudent, setValueStudent] = useState("");
     const pagedView = usePagedView(2);
 
+    const navigate = useNavigate();
+    
+    const goBack = () => navigate(-1);
+
     useStickyGroups(".layout__sticky", isMobile);
 
 	return (
 		<>
-			<ContentView orientation="vertical" gap="60px">
+			<ContentView orientation="vertical" isPage={true} 
+            handleBack={goBack}
+            mobileTitle={<Text>Отметки</Text>}
+            desktopTitle={<Text>Отметки</Text>}
+            >
                 {isMobile && 
                 <>
                     <Pages pagedView={pagedView}>
