@@ -1,7 +1,7 @@
 import "./prefabs.scss"
 import React from "react";
 import { ConnectableInput } from "../../ui/InputConnected/InputConnected";
-import { InputSuggestionsProvider } from "../../../context/InputSuggestionsContext";
+// import { InputSuggestionsProvider } from "../../../context/InputSuggestionsContext";
 import { SuggestionsContainer } from "../InputConnected/SuggestionsContainer";
 import { Layout } from "../layout/layout";
 
@@ -21,7 +21,6 @@ export const SuggestionInputPrefab = React.memo(({
 }) => {
 
     return (
-        <InputSuggestionsProvider>
             <Layout className={`prefab__suggestion_input no-content-view ${className}`} scroll={false} {...props}>
                 <ConnectableInput 
                     id={id}
@@ -35,12 +34,11 @@ export const SuggestionInputPrefab = React.memo(({
                     placeholder={placeholder}
                 />
 
-                <SuggestionsContainer 
+                {suggestions && <SuggestionsContainer 
                     scroll={true} 
                     activeId={id} 
-                />
+                />}
             </Layout>
-        </InputSuggestionsProvider>
     )
 })
 

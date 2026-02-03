@@ -1,15 +1,14 @@
 import { useNavigate, useParams } from "react-router-dom";
-import { CardStandart } from "../components/ui/card/card.jsx";
 import { CardView } from "../components/ui/CardViewer/cardView.jsx";
 import { CardMetaPrefab, CardStandartPrefab } from "../components/ui/Prefabs/prefab.cards.jsx";
 import { ContentView } from "../components/ui/ContentView/ContentView.jsx";
 import { Layout } from "../components/ui/layout/layout.jsx";
-import InviteCreate from "../components/Modals/Invite/Invite.General.jsx";
 import { useModalActions } from "../context/modalContext.jsx";
 import { SectionCountPrefab } from "../components/ui/Prefabs/prefab.section.jsx";
 import { MetaText } from "../components/ui/TextMeta/TextMeta.jsx";
 import { Divider } from "../components/ui/Divider/Divider.jsx";
 import { ForwardCountLinkHeader } from "../components/ui/Prefabs/prefab.elements.jsx";
+import CreateReport from "../components/Modals/GroupPage/Report/Report.General.jsx";
 
 const GroupPage = () => {
   const { openModal } = useModalActions();
@@ -33,8 +32,13 @@ const GroupPage = () => {
   };
   
   const openInvite = async () => {
-    await openModal(InviteCreate, {}, {
-      title: "Пригласить",
+    await openModal(CreateReport, {
+      group: null,
+      month: null,
+      filetype: null,
+      tab: "grades"
+    }, {
+      title: "Отчет",
       showBack: true,
       showNext: true,
     });
@@ -47,7 +51,7 @@ const GroupPage = () => {
           <CardStandartPrefab title="Создать" tip="Активность документ" />
           <CardStandartPrefab title="Активности" tip="Приглашения Опросы Задания"  onClick={handleActivitiesClick} />
           <CardStandartPrefab title="Отметки" tip="Выставить студентам" onClick={handleSubjectsPageClick} />
-          <CardStandartPrefab title="Отчеты" tip="Отметки Посещения" />
+          <CardStandartPrefab title="Отчеты" tip="Отметки Посещения" onClick={openInvite}/>
         </CardView>
       </Layout>
       

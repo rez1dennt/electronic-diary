@@ -19,6 +19,7 @@ import { CardView } from "../components/ui/CardViewer/cardView.jsx";
 import { CardStandartPrefab, CardStandartIconPrefab, CardStandartCapsulePrefab } from "../components/ui/Prefabs/prefab.cards.jsx";
 
 import {SectionDefaultPrefab} from "../components/ui/Prefabs/prefab.section.jsx";
+import ModalLogin from "../components/Modals/Auth/ModalLogin.General.jsx";
 
 const AccountPage = () => {
 	const [addGroup, setAddGroup] = useState(false);
@@ -35,7 +36,7 @@ const AccountPage = () => {
 			try {
 				const res = await AccountServiceInstance.getDataBySession();
 
-				if (!res?.success) return;
+				if (!res?.success) null;
 
 				if (res.is_completed === 0) {
 					openModal(ModalCreatingAccount, {}, {

@@ -16,16 +16,21 @@
     // Анимация появления
     animation: fadeIn 0.2s ease-out forwards;
     opacity: 0;
+
+    .contentView {
+        --content-padding-side: var(--padding-modal)
+    }
 }
 
 .modal__content {
     border-radius: 30px;
-    padding: var(--padding-modal);
+    padding-top: var(--padding-modal);
+    padding-bottom: var(--padding-modal);
     max-width: 35vw;
     max-height: 90vh;
     overflow-y: auto;
     box-shadow: 0 14px 38px 0 rgba(0, 0, 0, 0.1);
-    background-color: var(--background-page);
+    background-color: rgb(var(--color-background2));
     position: relative; // Добавляем для псевдоэлемента
     z-index: 1;
     

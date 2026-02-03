@@ -32,8 +32,7 @@ const TimetablePage = () => {
 	
 	return (
 		<ContentView orientation = "vertical" isPage={true}
-		mobileTitle={<Text>Расписание</Text>}
-		desktopTitle={<Text>Расписание</Text>}
+		title="Расписание"
 		
 		toolsBar={<>
 			<ButtonMicroPrefab variant="inverted" borderRadius="capsule" ><ArrowRightIcon></ArrowRightIcon></ButtonMicroPrefab>

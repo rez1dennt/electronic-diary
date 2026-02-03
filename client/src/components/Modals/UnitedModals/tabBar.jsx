@@ -1,5 +1,6 @@
 import React from 'react';
 import { Button } from '../../ui/button/button';
+import { Text } from '../../ui/text/text';
 
 export const TabBar = ({ 
   title = '', 
@@ -15,7 +16,7 @@ export const TabBar = ({
       <div>
         {showBack && onBack && <Button onClick={onBack}>← Назад</Button>}
       </div>
-      <div><strong>{title}</strong></div>
+      <div><Text size="header-card" weight="semibold">{title}</Text></div>
       <div>
         {customButtons || (
           showNext && onNext ? (

@@ -2,6 +2,8 @@ import React from 'react';
 import { useModalState, useModalActions } from '../../../context/modalContext';
 import { Modal } from '../../ui/ModalView/ModalView';
 import { TabBar } from './tabBar';
+import { ActionBar } from "../../ui/ActionBar/ActionBar"
+import { ButtonMicroPrefab } from "../../ui/Prefabs/prefab.buttons"
 
 export const ModalManager = () => {
   const { stack } = useModalState();
@@ -10,26 +12,54 @@ export const ModalManager = () => {
   if (!stack.length) return null;
 
   const currentModal = stack[stack.length - 1];
-  const { Component, data, tabBarConfig, step, maxSteps } = currentModal;
+  const { Component, data, tabBarConfig = {}, step, maxSteps, isFullscreen } = currentModal;
 
-  const canGoBack = step > 0;
-  const canGoNext = step < maxSteps - 1;
+  // Используем useMemo для стабильных значений
+  const { canGoBack, canGoNext } = React.useMemo(() => ({
+    canGoBack: step > 0,
+    canGoNext: step < maxSteps - 1
+  }), [step, maxSteps]);
 
-  const tabProps = {
-    ...tabBarConfig,
-    onClose: closeModal,
-    onNext: (tabBarConfig.onNext && canGoNext) ? tabBarConfig.onNext : nextStep,
-    onBack: (tabBarConfig.onBack && canGoBack) ? tabBarConfig.onBack : backStep,
-    showBack: canGoBack,
-    showNext: canGoNext
-  };
+  // Стабильные обработчики
+  const handleNext = React.useCallback(() => {
+    if (canGoNext) {
+      nextStep();
+    }
+  }, [canGoNext, nextStep]);
+
+  const handleBack = React.useCallback(() => {
+    if (canGoBack) {
+      backStep();
+    }
+  }, [canGoBack, backStep]);
+
+  const handleClose = React.useCallback(() => {
+    closeModal();
+  }, [closeModal]);
+
+  // Стабильный toolsBar
+  const toolsBar = React.useMemo(() => {
+    return canGoNext ? (
+      <ButtonMicroPrefab 
+        className="actionBar__backButton" 
+        variant="primary" 
+        onClick={handleNext}
+      >
+        далее
+      </ButtonMicroPrefab>
+    ) : null;
+  }, [canGoNext, handleNext]);
 
   return (
-    <Modal open={true} onClose={closeModal}>
-      <TabBar {...tabProps} />
+    <Modal open={true} onClose={handleClose}>
+      <ActionBar 
+        title={tabBarConfig.title} 
+        handleBack={canGoBack ? handleBack : undefined}
+        toolsBar={toolsBar}
+      />
       <Component 
         data={data} 
-        close={closeModal} 
+        close={handleClose} 
         step={step}
         maxSteps={maxSteps}
       />

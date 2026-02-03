@@ -31,8 +31,7 @@ const AdminPage = () => {
       orientation="vertical"
       isPage={true}
       handleBack={goBack}
-      mobileTitle={<Text>Модераторы</Text>}
-      desktopTitle={<Text>Модераторы</Text>}
+      title="Модераторы"
     >
 
       <Layout orientation="vertical" className="no-content-view" gap="60px">

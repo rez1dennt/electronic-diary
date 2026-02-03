@@ -8,10 +8,8 @@ import { ArrowLeftIcon } from "../icons/icons.jsx"
 import { Text } from "../text/text.jsx";
 
 export const ActionBar = React.memo(({
-  mobileTitle,
-  desktopTitle,
+  title,
 
-  editBar,
   toolsBar,
   fabButton,
 
@@ -22,14 +20,9 @@ export const ActionBar = React.memo(({
 }) => {
   const isMobile = useMedia("(max-width: 768px)")
   
-  // Проверяем, есть ли заголовок для текущего устройства
-  const hasTitleForCurrentDevice = isMobile ? mobileTitle : desktopTitle
-  // Проверяем, есть ли вообще какой-либо заголовок
-  const hasAnyTitle = mobileTitle || desktopTitle
-  
   // Если нет заголовка для текущего устройства ИЛИ вообще нет заголовков
   // (в зависимости от ваших требований), не рендерим компонент
-  if (!hasTitleForCurrentDevice || !hasAnyTitle) {
+  if (!title) {
     return null
   }
 
@@ -39,10 +32,7 @@ export const ActionBar = React.memo(({
         <Text weight="semibold">←</Text>
         </ButtonMicroPrefab>}
 
-      <div className="actionBar__title">
-        {mobileTitle && isMobile && (mobileTitle)}
-        {desktopTitle && !isMobile && (desktopTitle)}
-      </div>
+      {title && <Text className="actionBar__title" size="header-card" weight="semibold">{title}</Text>}
 
       {toolsBar &&
       (<Layout gap="5px" className="actionBar__tools">

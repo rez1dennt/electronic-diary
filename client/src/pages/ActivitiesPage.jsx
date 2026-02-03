@@ -29,8 +29,7 @@ const ActivitiesPage = () => {
   return (
     <ContentView orientation="vertical" isPage={true} 
     handleBack={goBack}
-    mobileTitle={<Text>Активности</Text>}
-      desktopTitle={<Text>Активности</Text>}
+    title="Активности"
     >
       <Layout orientation="vertical" className="no-content-view" gap="60px">
       {/* Header */}
