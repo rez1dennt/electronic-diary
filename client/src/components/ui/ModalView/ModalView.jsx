@@ -2,6 +2,7 @@ import "./ModalView.scss";
 import UIComponent from '../UIComponent/UIComponent';
 import { Layout } from "../layout/layout";
 import React, { useEffect, useState, useMemo, useCallback } from "react";
+import { ContentView } from "../ContentView/ContentView";
 
 export const Modal = React.memo(({
                                    open = false,
@@ -123,7 +124,7 @@ export const Modal = React.memo(({
       className="modal__overlay"
       onClick={handleOverlayClick}
     >
-      <Layout
+      <ContentView
         as="div"
         className={modalClasses}
         onClick={handleContentClick}
@@ -131,7 +132,7 @@ export const Modal = React.memo(({
         orientation="vertical"
       >
         {renderContent()}
-      </Layout>
+      </ContentView>
     </UIComponent>
   );
 });

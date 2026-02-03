@@ -1,5 +1,9 @@
 @use "../../../styles/mixins.scss" as *;
 
+.modal__content .actionBar {
+    top: 0;
+}
+
 .actionBar {
     position: sticky !important;
     top: var(--padding-content-side);
@@ -20,10 +24,10 @@
 
     .actionBar__title {
         width: 100%;
-        .text {
-            @include text-size-header-card();
-            @include text-weight-semibold();
-        }
+        // .text {
+        //     @include text-size-header-card();
+        //     @include text-weight-semibold();
+        // }
     }
 
     &__backButton {

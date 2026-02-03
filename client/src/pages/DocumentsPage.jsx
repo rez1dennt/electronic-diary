@@ -22,8 +22,7 @@ const DocumentsPage = () => {
   return (
     <ContentView orientation="vertical" isPage={true}
       handleBack = {goBack}
-      mobileTitle={<Text>Документы</Text>}
-      desktopTitle={<Text>Документы</Text>}
+      title="Документы"
     >
       <Layout orientation="vertical" className="no-content-view" gap="60px">
         <CardView orientation="horizontal">

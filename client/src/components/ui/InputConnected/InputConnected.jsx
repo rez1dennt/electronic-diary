@@ -56,7 +56,8 @@ export const ConnectableInput = memo(forwardRef(({
   });
 
   return () => unregisterInput(id);
-}, [id, suggestions, onChange, registerInput, unregisterInput]);
+}, [id]); // ✅ ТОЛЬКО id
+
 
 
   const matched = useMemo(() => {

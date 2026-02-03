@@ -18,6 +18,7 @@ import { ButtonStandartPrefab } from "../components/ui/Prefabs/prefab.buttons.js
 import { useNavigate } from "react-router-dom";
 
 import "./PagesStyles.scss"
+import { InputSuggestionsProvider } from "../context/InputSuggestionsContext.jsx";
 
 
 const NewGradesPage = () => {
@@ -36,10 +37,10 @@ const NewGradesPage = () => {
 
 	return (
 		<>
+        <InputSuggestionsProvider>
 			<ContentView orientation="vertical" isPage={true} 
             handleBack={goBack}
-            mobileTitle={<Text>Отметки</Text>}
-            desktopTitle={<Text>Отметки</Text>}
+            title="Отметки"
             >
                 {isMobile && 
                 <>
@@ -175,7 +176,7 @@ const NewGradesPage = () => {
                         
                 </>}
 			</ContentView>
-		
+		</InputSuggestionsProvider>
 		</>
 	);
 };

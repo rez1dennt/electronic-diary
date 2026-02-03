@@ -7,6 +7,7 @@ import { ContentView } from "../components/ui/ContentView/ContentView.jsx";
 import { useState, useCallback, useEffect } from "react";
 import { useNavbar } from "../context/NavigationContext.jsx";
 import { useMedia } from "../hook/useMedia.jsx";
+import { InputSuggestionsProvider } from "../context/InputSuggestionsContext.jsx";
 
 const Home = () => {
 
@@ -39,6 +40,7 @@ const Home = () => {
 
 	return (
 		<>
+			<InputSuggestionsProvider>
 			<ContentView orientation="vertical" gap="60px" hasBlur={false} isPage={true}>
 
 				<Grades
@@ -51,6 +53,7 @@ const Home = () => {
 				<HomeWork className={`${isGradesFocus ? "hidden" : ""}`} />
 				<Notifications className={`${isGradesFocus ? "hidden" : ""}`} />
 			</ContentView>
+			</InputSuggestionsProvider>
 
 		</>
 	);

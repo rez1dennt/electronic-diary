@@ -20,7 +20,8 @@ export const ModalProvider = ({ children }) => {
             data,
             tabBarConfig,
             step: 0,
-            maxSteps
+            maxSteps,
+            isFullscreen: false,
         }]);
         return new Promise(resolve => {
             setStack(prev => prev.map(m => m.id === id ? { ...m, data: { ...m.data, resolve } } : m));
@@ -67,6 +68,17 @@ export const ModalProvider = ({ children }) => {
         ));
     }, []);
 
+    const setStep = useCallback((step) => {
+        setStack(prev => prev.map((m, i) => {
+            if (i === prev.length - 1) {
+                // Проверяем, что шаг в пределах допустимых границ
+                const newStep = Math.max(0, Math.min(step, m.maxSteps - 1));
+                return { ...m, step: newStep };
+            }
+            return m;
+        }));
+    }, []);
+
     const updateModalData = useCallback((id, newData) => {
         setStack(prev => prev.map(m => m.id === id ? { ...m, data: { ...m.data, ...newData } } : m));
     }, []);
@@ -74,8 +86,8 @@ export const ModalProvider = ({ children }) => {
     const stateValue = useMemo(() => ({ stack }), [stack]);
     const actionsValue = useMemo(() => ({
         openModal, closeModal, replaceModal,
-        nextStep, backStep, updateModalData
-    }), [openModal, closeModal, replaceModal, nextStep, backStep, updateModalData]);
+        nextStep, backStep, updateModalData, setStep
+    }), [openModal, closeModal, replaceModal, nextStep, backStep, updateModalData, setStep]);
 
     return (
         <ModalStateContext.Provider value={stateValue}>
