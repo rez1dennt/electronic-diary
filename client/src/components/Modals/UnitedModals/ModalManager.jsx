@@ -1,7 +1,7 @@
 import React from 'react';
 import { useModalState, useModalActions } from '../../../context/modalContext';
 import { Modal } from '../../ui/ModalView/ModalView';
-import { TabBar } from './tabBar';
+
 import { ActionBar } from "../../ui/ActionBar/ActionBar"
 import { ButtonMicroPrefab } from "../../ui/Prefabs/prefab.buttons"
 

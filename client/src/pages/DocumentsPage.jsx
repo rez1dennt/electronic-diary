@@ -1,4 +1,8 @@
 import { useNavigate, useParams } from "react-router-dom";
+import CreateReport
+  from "../components/Modals/GroupPage/Report/Report.General.jsx";
+import ModalDocument
+  from "../components/Modals/ModalDocument/ModalDocument.jsx";
 import { ContentView } from "../components/ui/ContentView/ContentView.jsx";
 import { Layout } from "../components/ui/layout/layout.jsx";
 import { CardView } from "../components/ui/CardViewer/cardView.jsx";
@@ -8,16 +12,29 @@ import { Divider } from "../components/ui/Divider/Divider.jsx";
 import { ArrowLeftIcon } from "../components/ui/icons/icons.jsx";
 import { CardStandartPrefab } from "../components/ui/Prefabs/prefab.cards.jsx";
 import { SectionCountPrefab } from "../components/ui/Prefabs/prefab.section.jsx";
+import {useModalActions} from "../context/modalContext.jsx";
 
 const DocumentsPage = () => {
+  const { openModal } = useModalActions();
   const navigate = useNavigate();
   const { groupId } = useParams();
   
   const goBack = () => navigate(-1);
   
-  const handleCreate = () => {
-    // например: navigate(`/group/${groupId}/documents/create`);
+  const openDocuments = async () => {
+    await openModal(ModalDocument, {
+      tab: "ill" ,// absent
+      
+    }, {
+      title: "Новый документ",
+      showNext: true,
+      showBack: true,
+     
+    });
+   
   };
+  
+  
   
   return (
     <ContentView orientation="vertical" isPage={true}
@@ -29,7 +46,7 @@ const DocumentsPage = () => {
           <CardStandartPrefab
             title="Создать"
             tip="Больничный Отсутствие"
-            onClick={handleCreate}
+            onClick = {openDocuments}
           />
         </CardView>
         
