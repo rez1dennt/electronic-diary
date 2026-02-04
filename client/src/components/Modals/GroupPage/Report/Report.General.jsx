@@ -50,7 +50,7 @@ const CreateReport = ({ data, close, step, maxSteps }) => {
                     <Layout orientation="vertical" gap="40px">
                         <Layout orientation="vertical" gap="10px">
                             <Text weight="semibold" size="header-card">Отчет готов</Text>
-                            <Text weight="medium" size="default" dimmed={true}>Можете сохранить, либо поделиться с другими</Text>
+                            <Text weight="medium" size="default" dimmed={true}>Можете сохранить, либо поделиться с другими</Text>
                         </Layout>
 
                         <ButtonStandartPrefab title="Поделиться"/>

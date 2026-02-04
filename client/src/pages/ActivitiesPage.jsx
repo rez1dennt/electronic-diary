@@ -1,4 +1,6 @@
 import { useNavigate, useParams } from "react-router-dom";
+import CreateReport
+  from "../components/Modals/GroupPage/Report/Report.General.jsx";
 import { ContentView } from "../components/ui/ContentView/ContentView.jsx";
 import { Layout } from "../components/ui/layout/layout.jsx";
 import { CardView } from "../components/ui/CardViewer/cardView.jsx";
@@ -6,25 +8,36 @@ import { Text } from "../components/ui/text/text.jsx";
 import { MetaText } from "../components/ui/TextMeta/TextMeta.jsx";
 import { Divider } from "../components/ui/Divider/Divider.jsx";
 import { SectionCountPrefab } from "../components/ui/Prefabs/prefab.section.jsx";
+import ModalActive from  "../components/Modals/ModalActive/ModalActive.jsx"
 
 import {
   CardStandartPrefab,
   CardTallPrefab,
 } from "../components/ui/Prefabs/prefab.cards.jsx";
+import {useModalActions} from "../context/modalContext.jsx";
 
 const ActivitiesPage = () => {
+  const { openModal } = useModalActions();
   const navigate = useNavigate();
   const { groupId } = useParams();
   
   const goBack = () => navigate(-1);
   
-  const handleCreate = () => {
-    // например: navigate(`/group/${groupId}/activities/create`);
+  
+
+  
+  const openNewActivity = async () => {
+    
+    await openModal(ModalActive, {
+      tab: "invite"
+    }, {
+      title: "Новая активность",
+      showBack: true,
+      showNext: false,
+    });
+    
   };
   
-  const handleEdit = () => {
-    // например: navigate(`/group/${groupId}/activities/edit`);
-  };
   
   return (
     <ContentView orientation="vertical" isPage={true} 
@@ -37,12 +50,12 @@ const ActivitiesPage = () => {
             <CardStandartPrefab
               title="Создать"
               tip="Приглашение Опрос Сбор"
-              onClick={handleCreate}
+              onClick={openNewActivity}
             />
             <CardStandartPrefab
               title="Изменение"
               tip="Редактировать расписание"
-              onClick={handleEdit}
+            
             />
           </CardView>
 
