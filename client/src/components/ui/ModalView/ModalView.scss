@@ -53,36 +53,64 @@
         opacity: 0.2;
     }
     
-    // Цветные модалки
-    &.modal--color-green::before {
-        background: linear-gradient(to top, var(--color-green) 0%, var(--background-page) 40%);
-    }
+    // // Цветные модалки
+    // &.modal--color-green::before {
+    //     background: linear-gradient(to top, var(--color-green) 0%, var(--background-page) 40%);
+    // }
     
-    &.modal--color-red::before {
-        background: linear-gradient(to top, var(--color-red) 0%, var(--background-page) 40%);
-    }
+    // &.modal--color-red::before {
+    //     background: linear-gradient(to top, var(--color-red) 0%, var(--background-page) 40%);
+    // }
     
-    &.modal--color-blue::before {
-        background: linear-gradient(to top, var(--color-blue) 0%, var(--background-page) 40%);
-    }
+    // &.modal--color-blue::before {
+    //     background: linear-gradient(to top, var(--color-blue) 0%, var(--background-page) 40%);
+    // }
     
-    &.modal--color-yellow::before {
-        background: linear-gradient(to top, var(--color-yellow) 0%, var(--background-page) 40%);
-    }
+    // &.modal--color-yellow::before {
+    //     background: linear-gradient(to top, var(--color-yellow) 0%, var(--background-page) 40%);
+    // }
     
-    &.modal--color-orange::before {
-        background: linear-gradient(to top, var(--color-orange) 0%, var(--background-page) 40%);
-    }
+    // &.modal--color-orange::before {
+    //     background: linear-gradient(to top, var(--color-orange) 0%, var(--background-page) 40%);
+    // }
     
-    &.modal--color-purple::before {
-        background: linear-gradient(to top, var(--color-purple) 0%, var(--background-page) 40%);
-    }
+    // &.modal--color-purple::before {
+    //     background: linear-gradient(to top, var(--color-purple) 0%, var(--background-page) 40%);
+    // }
 }
 
 // Анимация для мобильной версии
 @media (max-width: 475px) {
     .modal__overlay {
+        position: fixed;
         backdrop-filter: none;
+
+        &.fullscreen {
+            z-index: 9999;
+
+            .modal__content {
+                padding: 0;
+                padding-top: var(--padding-content-top-page);
+                padding-bottom: 30px;
+                min-height: 100vh;
+                min-width: 100vw;
+                border-radius: 0px;
+                top: 0;
+                left: 0;
+                bottom: 0;
+                right: 0;
+                position: relative;
+                
+                > .no-content-view {
+                    flex: 1;
+                    position: relative;
+
+                    &:not(.layout__space-between) {
+                        justify-content: flex-end;
+                    }
+                }
+            }
+        }
     }
 
     .modal__content {

@@ -15,7 +15,7 @@ export const SectionDefaultPrefab = React.memo(({
 }) => {
 
     return (
-        <Layout orientation="vertical" className={`prefab__section_default ${className}`}>
+        <Layout as="section" orientation="vertical" className={`prefab__section_default ${className}`}>
             <Text size="header-section" weight="semibold" as="h2">
                 {header}
             </Text>
@@ -37,7 +37,7 @@ export const SectionCountPrefab = React.memo(({
 }) => {
 
     return (
-        <Layout orientation="horizontal" className={`prefab__section_count ${navigate != "" ? "navigated" : ""} ${className}`} onClick="">
+        <Layout as="section"  orientation="horizontal" className={`prefab__section_count ${navigate != "" ? "navigated" : ""} ${className}`} onClick="">
             <Text size="header-section" weight="semibold" as="h2">
                 {header}
             </Text>
@@ -65,11 +65,50 @@ export const SectionInputCountPrefab = React.memo(({
     }, [onClick]);
 
     return (
-        <Layout orientation="horizontal" className={`prefab__section_count ${className}`}>
+        <Layout as="section" orientation="horizontal" className={`prefab__section_count ${className}`}>
             <SuggestionInputHeaderPrefab placeholder={placeholder} onClick={handleClick} {...props}/>
 
             {count > 0 && <MetaText>{count}</MetaText>}
             
         </Layout>
+    )
+})
+
+export const SectionModalPrefab = React.memo(({
+    className,
+    tip,
+    header,
+    description,
+    children,
+}) => {
+    return (
+        <Layout as="section" orientation="vertical" className={`prefab__section_modal ${className}`} gap="30px">
+            <Layout orientation="vertical" gap="10px">
+                <Layout orientation="vertical" gap="5px">
+                    {tip}
+                    {header}
+                </Layout>
+
+                {description}
+            </Layout>
+
+            {children}
+        </Layout>
+    )
+})
+
+export const SectionModalDefault_Prefab = React.memo(({
+    tip,
+    title,
+    description,
+    children,
+    ...props
+}) => {
+    return (
+        <SectionModalPrefab 
+            header={<Text weight="semibold" size="header-section" as="h2">{title}</Text>}
+            description={<Text weight="medium" size="default" dimmed={true}>{description}</Text>}
+            {...props}
+        >{children}</SectionModalPrefab>
     )
 })

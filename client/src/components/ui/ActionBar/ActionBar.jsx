@@ -16,6 +16,9 @@ export const ActionBar = React.memo(({
   handleBack,
   hasBlur=false,
 
+  onClose,
+  disableClose=false,
+
   ...props
 }) => {
   const isMobile = useMedia("(max-width: 768px)")
@@ -28,6 +31,9 @@ export const ActionBar = React.memo(({
 
   return (
     <Layout className={`actionBar text__nowrap ${hasBlur ? "blur" : ""} ${isMobile ? "mobile" : ""}`} space_between={true}>
+      {!handleBack && !disableClose && onClose && <ButtonMicroPrefab className="actionBar__backButton" variant="inverted" onClick={onClose}>
+      <Text weight="semibold">x</Text>
+    </ButtonMicroPrefab>}
       {handleBack && <ButtonMicroPrefab className="actionBar__backButton" variant="inverted" onClick={handleBack}>
         <Text weight="semibold">←</Text>
         </ButtonMicroPrefab>}

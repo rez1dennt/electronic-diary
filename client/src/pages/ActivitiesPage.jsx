@@ -34,6 +34,7 @@ const ActivitiesPage = () => {
       title: "Новая активность",
       showBack: true,
       showNext: false,
+      fullscreen: true
     });
     
   };

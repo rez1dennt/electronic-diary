@@ -152,7 +152,7 @@ const ActivityCreate = ({ step }) => {
     switch (step) {
       case 0:
         return (
-          <Layout orientation="vertical" space_between={true} gap="100px">
+          <Layout orientation="vertical" className="no-content-view" space_between={true} gap="100px">
             {/* TOP: slider */}
             <Layout orientation="vertical" gap="10px">
               <div className="activitySlider">
@@ -278,7 +278,7 @@ const InviteTab = ({ getField, setField }) => (
       onSuggestionSelect={(v) => setField("accessLabel", v)}
       onChange={(e) => setField("accessLabel", e.target.value)}
     />
-    <Text dimmed={true} size="subtitle">
+    <Text dimmed={true} size="default">
       Рассказывайте секретный код <br /> только для выбранных пользователей
     </Text>
   </Layout>

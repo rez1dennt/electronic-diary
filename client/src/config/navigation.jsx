@@ -21,7 +21,7 @@ export const navbarConfig = {
             { label: "Группа", to: ({ groupId }) => `/group/${groupId}/group` },
         ],
         gradeView: [
-            { label: "Назад", action: "home.closeGradeView" },
+            { label: "Назад", active: true, action: "home.closeGradeView" },
         ],
     },
 

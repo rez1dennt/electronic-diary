@@ -250,4 +250,6 @@
         }
     }
 
-
+.capsule:not(.hasTip) {
+    border-radius: 999px !important;
+}

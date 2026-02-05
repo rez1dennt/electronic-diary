@@ -18,10 +18,6 @@ const ActivitiesPage = lazy(() => import('../../pages/ActivitiesPage.jsx'));
 const DocumentsPage = lazy(() => import('../../pages/DocumentsPage.jsx'));
 const ServicesPage = lazy(() => import('../../pages/ServicesPage.jsx'));
 
-
-import ModeratorPage from '../../pages/ModeratorPage.jsx';
-import { StudentsPage } from '../../pages/StudentsPage.jsx';
-import GradesPage from '../../pages/GradesPage.jsx';
 import InvitePage from '../../pages/InvitePage.jsx';
 
 

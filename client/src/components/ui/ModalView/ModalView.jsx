@@ -14,6 +14,7 @@ export const Modal = React.memo(({
                                    initialView = "main",
                                    onViewChange,
                                    color, // ✅ Новый пропс для цвета
+                                   isFullscreen="",
                                    ...props
                                  }) => {
   const [currentView, setCurrentView] = useState(initialView);
@@ -121,7 +122,7 @@ export const Modal = React.memo(({
   return (
     <UIComponent
       as="div"
-      className="modal__overlay"
+      className={`modal__overlay ${isFullscreen ? 'fullscreen' : ''}`}
       onClick={handleOverlayClick}
     >
       <ContentView

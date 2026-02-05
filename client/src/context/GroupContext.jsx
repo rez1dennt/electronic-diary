@@ -33,7 +33,7 @@ export const GroupProvider = ({ children }) => {
                 const response = await GroupServiceInstance.getGroupData(groupId);
 
                 if (!response?.success) {
-                    navigate("/account", { replace: true });
+                    // navigate("/account", { replace: true });
                     return;
                 }
 
@@ -47,7 +47,7 @@ export const GroupProvider = ({ children }) => {
                 });
             } catch (e) {
                 console.error(e);
-                navigate("/account", { replace: true });
+                // navigate("/account", { replace: true });
             }
         };
 

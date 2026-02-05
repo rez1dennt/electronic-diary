@@ -41,6 +41,7 @@ const GroupPage = () => {
       title: "Отчет",
       showBack: true,
       showNext: true,
+      fullscreen: true,
     });
   };
   

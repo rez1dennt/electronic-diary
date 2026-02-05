@@ -32,6 +32,14 @@
         z-index: 2;
     }
 
+    &:active .icon {
+        color: currentColor !important;
+
+        &.image-icon {
+            background: currentColor !important;
+        }
+    }   
+
     &__primary {
         background-color: var(--color-accent);
         color: var(--color-background-element);

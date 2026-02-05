@@ -9,9 +9,7 @@ export const ModalProvider = ({ children }) => {
 
     const openModal = useCallback((Component, data = {}, tabBarConfig = {}) => {
         const id = ++idCounter;
-        
-        // УДАЛИТЬ ЭТУ СТРОКУ: ModalLogin.maxSteps = 2;
-        // Вместо этого просто получаем maxSteps из компонента
+
         const maxSteps = Component.maxSteps || 1;
 
         setStack(prev => [...prev, {
@@ -21,7 +19,6 @@ export const ModalProvider = ({ children }) => {
             tabBarConfig,
             step: 0,
             maxSteps,
-            isFullscreen: false,
         }]);
         return new Promise(resolve => {
             setStack(prev => prev.map(m => m.id === id ? { ...m, data: { ...m.data, resolve } } : m));

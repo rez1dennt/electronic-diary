@@ -12,7 +12,7 @@ export const ModalManager = () => {
   if (!stack.length) return null;
 
   const currentModal = stack[stack.length - 1];
-  const { Component, data, tabBarConfig = {}, step, maxSteps, isFullscreen } = currentModal;
+  const { Component, data, tabBarConfig = {}, step, maxSteps } = currentModal;
 
   // Используем useMemo для стабильных значений
   const { canGoBack, canGoNext } = React.useMemo(() => ({
@@ -51,11 +51,15 @@ export const ModalManager = () => {
   }, [canGoNext, handleNext]);
 
   return (
-    <Modal open={true} onClose={handleClose}>
+    
+    <Modal open={true} onClose={handleClose} isFullscreen={tabBarConfig.fullscreen}>
+      {console.log(tabBarConfig)}
       <ActionBar 
         title={tabBarConfig.title} 
         handleBack={canGoBack ? handleBack : undefined}
         toolsBar={toolsBar}
+        disableClose={tabBarConfig.disableClose || false}
+        onClose={handleClose}
       />
       <Component 
         data={data} 
