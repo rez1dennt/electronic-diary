@@ -78,6 +78,14 @@ export const MaxLogo = (props) => {
 	)
 }
 
+export const LoadIcon = (props) => {
+	return (
+		<IconBase color="loading" viewBox="0 0 17 18" {...props}>
+			<path d="M14.9869 13.8648C14.0711 14.9919 12.8557 15.8376 11.4805 16.3046C10.1054 16.7716 8.6263 16.8409 7.21349 16.5046C5.80068 16.1682 4.51151 15.4399 3.49426 14.4034C2.47701 13.3669 1.77301 12.0643 1.46324 10.6454C1.15347 9.22658 1.25051 7.74909 1.7432 6.38292C2.23589 5.01676 3.10422 3.81742 4.2483 2.92287C5.39238 2.02831 6.76574 1.47488 8.2104 1.32623C9.65506 1.17758 11.1123 1.43975 12.4146 2.08258" stroke="#292D32" stroke-width="2.57143" stroke-linecap="round" />
+		</IconBase>
+	)
+}
+
 export const MetkaLogoInverted = (props) => {
 	return (
 		<IconBase viewBox="0 0 27 27" className="logo" {...props}>

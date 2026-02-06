@@ -47,6 +47,11 @@ body {
 	}
 }
 
+body.modal-open {
+	overflow: hidden;
+	touch-action: none; /* важно для iOS */
+}
+
 body[data-theme="light"] {
 	@include light-theme();
 	--background-contextMenu: var(--color-light-theme);

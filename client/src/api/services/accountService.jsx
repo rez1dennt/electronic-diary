@@ -78,6 +78,8 @@ class AccountService {
                 encryptedPrivateKey.iv // IV для шифрования
             );
 
+            console.log(response)
+
             if (response.success) {
                 // Сохраняем данные локально
                 await DatabaseManager.set("data", "username", username);
@@ -98,7 +100,7 @@ class AccountService {
             }
             
         } catch (error) {
-            console.error("Ошибка создания аккаунта:", error);
+            console.error("ELSE Ошибка создания аккаунта:", error);
             throw error;
         }
     }

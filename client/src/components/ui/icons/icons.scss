@@ -121,6 +121,15 @@
         background-size: contain;
         mask: url('../../../assets/icon/max1.svg');
         mask-size: contain;
-        // fill: #22bbfe, linear-gradient(234deg, #682ccd 0%, rgba(104, 44, 205, 0) 100%), radial-gradient(58.82% 104.64% at 86.36% 93.18%, rgb(155, 46, 187) 0%, rgb(155, 46, 187) 100%), radial-gradient(66.91% 102.68% at 34.09% -11.36%, rgb(40, 43, 235) 0%, rgb(40, 43, 235) 100%);
+    }
+}
+
+.icon__loading {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
     }
 }

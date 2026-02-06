@@ -39,11 +39,12 @@ const AccountPage = () => {
 				if (!res?.success) null;
 
 				if (res.is_completed === 0) {
-					openModal(ModalCreatingAccount, {}, {
-						title: 'Завершение регистрации',
-						showBack: true,
-						showNext: false
-					});
+					// openModal(ModalCreatingAccount, {}, {
+					// 	title: 'Завершение регистрации',
+					// 	showBack: true,
+					// 	showNext: false
+					// });
+					// window.location.href = '/login';
 				}
 				else {
 

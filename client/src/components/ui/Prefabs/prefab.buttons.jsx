@@ -20,7 +20,7 @@ export const ButtonStandartPrefab = React.memo(({
     return (
         <Button className={`prefab__button_standart ${tip ? "hasTip" : ""} ${isCapsule ? "capsule" : ""} ${className}`} {...props}>
             <Layout orientation="vertical">
-                <Layout orientation="horizontal" gap="12px">
+                <Layout orientation="horizontal" gap="12px" align="center">
                     {icon}
                     {title && <Text weight={weight} size="header-card">{title}</Text> }
                 </Layout>

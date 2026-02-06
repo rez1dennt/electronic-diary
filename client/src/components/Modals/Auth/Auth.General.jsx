@@ -6,15 +6,16 @@ import { ButtonStandartPrefab } from '../../ui/Prefabs/prefab.buttons.jsx';
 import { InputSuggestionsProvider } from '../../../context/InputSuggestionsContext.jsx';
 import { DigitView } from '../../ui/DigitView/DigitView';
 import { SectionModalDefault_Prefab } from '../../ui/Prefabs/prefab.section';
-import { MaxLogo, TelegramLogo, VKLogo } from '../../ui/icons/icons.jsx';
+import { LoadIcon, MaxLogo, TelegramLogo, VKLogo } from '../../ui/icons/icons.jsx';
 import { capitalize } from '../../Plugins/Functions.jsx';
 import { AuthServiceInstance } from '../../../api/services/authService.jsx';
 import { DatabaseManager } from '../../Plugins/Storage/DatabaseManager.jsx';
 import { useConfirmationCheck } from '../../../hook/useConfirmationCheck.jsx';
+import AuthCreateModal from './Auth.CreateAccount.jsx';
 
 
 const AuthModal = ({ data, close, step, maxSteps }) => {
-    const { nextStep, backStep } = useModalActions(); // вперед/назад
+    const { nextStep, backStep, replaceModal } = useModalActions(); // вперед/назад
     const { getField, setField, setData, getData } = useModalData(); // работа с данными контекста
 
     const handlePlatformAuth = async (platform) => {
@@ -23,7 +24,6 @@ const AuthModal = ({ data, close, step, maxSteps }) => {
             // const token = CookieManager.get("session_token") || -1;
             const token = await DatabaseManager.get("keys", "session_token") || -1;
             const res = await AuthServiceInstance.checkSession(token, platform);
-            console.log(res)
 
             if (res.success && !res.needsCode) {
                 // Если не нужен код, сразу переходим в аккаунт
@@ -58,7 +58,10 @@ const AuthModal = ({ data, close, step, maxSteps }) => {
 
     useConfirmationCheck(
         step === 1 ? getField("token") : null, // Передаем токен только на шаге 1
-        () => {
+        async () => {
+            replaceModal(AuthCreateModal, { name: "", password: "" }, { title: "Почти готово", disableClose: true, fullscreen: true })
+        },
+        async () => {
             window.location.href = '/account';
             close();
         }
@@ -77,9 +80,9 @@ const AuthModal = ({ data, close, step, maxSteps }) => {
                             <Layout orientation="vertical" gap="8px">
                                 <ButtonStandartPrefab icon={<TelegramLogo colored={true}/>} weight="medium" size="small" isCapsule={true} variant="inverted" title="Telegram"
                                     onClick={() => handlePlatformAuth("telegram")}/>
-                                <ButtonStandartPrefab icon={<MaxLogo colored={true}/>} weight="medium" size="small" isCapsule={true} variant="inverted" title="Max"
+                                <ButtonStandartPrefab disabled={true} icon={<MaxLogo colored={true}/>} weight="medium" size="small" isCapsule={true} variant="inverted" title="Max"
                                     onClick={() => handlePlatformAuth("max")}/>
-                                <ButtonStandartPrefab icon={<VKLogo colored={true}/>} weight="medium" size="small" isCapsule={true} variant="inverted" title="VK"
+                                <ButtonStandartPrefab disabled={true} icon={<VKLogo colored={true}/>} weight="medium" size="small" isCapsule={true} variant="inverted" title="VK"
                                     onClick={() => handlePlatformAuth("vk")}/>
                             </Layout>
                         </SectionModalDefault_Prefab>
@@ -99,7 +102,7 @@ const AuthModal = ({ data, close, step, maxSteps }) => {
                         <SectionModalDefault_Prefab title="Отправьте код" description="Перейдите в нашего бота и отправьте цифры с экрана">
                             <Layout orientation="vertical" gap="8px">
                                 <ButtonStandartPrefab onClick={() => handleOpen()} weight="medium" size="small" variant="primary" title={`Перейти в ${capitalize(getField("platform"))}`} />
-                                <ButtonStandartPrefab weight="medium" size="small" variant="transparent" disabled={true} title="Max" />
+                                <ButtonStandartPrefab icon={<LoadIcon size="small"/>} weight="medium" size="small" variant="transparent" disabled={true} title="Новый через 5:00" />
                             </Layout>
                         </SectionModalDefault_Prefab>
                     </Layout>
@@ -110,9 +113,7 @@ const AuthModal = ({ data, close, step, maxSteps }) => {
     }
 
     return (
-        <InputSuggestionsProvider>
-            {render()}
-        </InputSuggestionsProvider>
+        render()
     )
 };
 

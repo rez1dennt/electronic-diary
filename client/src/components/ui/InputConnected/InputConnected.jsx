@@ -11,140 +11,150 @@ import UIComponent from "../UIComponent/UIComponent";
 import { Text } from "../text/text";
 import { useInputSuggestions } from "../../../hook/useInputSuggestions";
 
-const useDebounce = (value, delay) => {
-  const [debounced, setDebounced] = useState(value);
+export const ConnectableInput = memo(
+  forwardRef(({
+    id,
+    value,
+    onChange,
+    suggestions = [],
+    placeholder = "",
+    type = "text",
+    disabled = false,
+    error = false,
+    className = "",
+    size = "default",
+    weight = "regular",
+    ...props
+  }, ref) => {
+    const innerRef = useRef(null);
+    const isRegisteredRef = useRef(false);
 
-  useEffect(() => {
-    const t = setTimeout(() => setDebounced(value), delay);
-    return () => clearTimeout(t);
-  }, [value, delay]);
 
-  return debounced;
-};
+    // ✅ правильное объединение ref
+    const setRefs = useCallback((node) => {
+      innerRef.current = node;
 
-export const ConnectableInput = memo(forwardRef(({
-  id,
-  value,
-  onChange,
-  suggestions = [],
-  placeholder = "",
-  type = "text",
-  disabled = false,
-  error = false,
-  variant = "body",
-  className = "",
-  size = "default",
-  weight = "regular",
-  ...props
-}, ref) => {
-  const inputRef = ref || useRef(null);
-  const { registerInput, unregisterInput, setFocused } = useInputSuggestions();
+      if (typeof ref === "function") {
+        ref(node);
+      } else if (ref && typeof ref === "object") {
+        ref.current = node;
+      }
+    }, [ref]);
 
-  const [showAutocomplete, setShowAutocomplete] = useState(false);
-  const [autoText, setAutoText] = useState("");
+    const { registerInput, unregisterInput, setFocused } = useInputSuggestions();
 
-  const debouncedValue = useDebounce(value, 120);
+    const [showAutocomplete, setShowAutocomplete] = useState(false);
+    const [autoText, setAutoText] = useState("");
 
-  useEffect(() => {
-  registerInput(id, {
-    suggestions,
-    isFocused: false,
-    onSelect: (value) => {
-      onChange({ target: { value } });
+    const getLiveValue = useCallback(() => {
+      return (innerRef.current?.value ?? value ?? "").toString();
+    }, [value]);
+
+    const handleSelect = useCallback((v) => {
+      onChange({ target: { value: v } });
       setShowAutocomplete(false);
-    }
-  });
+    }, [onChange]);
 
-  return () => unregisterInput(id);
-}, [id]); // ✅ ТОЛЬКО id
+    useEffect(() => {
+      if (isRegisteredRef.current) return;
+
+      registerInput(id, {
+        suggestions,
+        isFocused: false,
+        onSelect: handleSelect
+      });
+
+      isRegisteredRef.current = true;
+
+      return () => {
+        unregisterInput(id);
+        isRegisteredRef.current = false;
+      };
+    }, [id, registerInput, unregisterInput, handleSelect]);
 
 
+    const matched = useMemo(() => {
+      const current = getLiveValue().trim();
+      if (!current) return null;
+      const v = current.toLowerCase();
+      return suggestions.find(s => s.toLowerCase().startsWith(v)) ?? null;
+    }, [suggestions, getLiveValue]);
 
-  const matched = useMemo(() => {
-    if (!debouncedValue) return null;
-    const v = debouncedValue.toLowerCase();
-    return suggestions.find(s => s.toLowerCase().startsWith(v));
-  }, [debouncedValue, suggestions]);
+    useEffect(() => {
+      const current = (value ?? "").toString();
+      if (matched && matched !== current) {
+        setAutoText(matched);
+        setShowAutocomplete(true);
+      } else {
+        setShowAutocomplete(false);
+        setAutoText("");
+      }
+    }, [matched, value]);
 
-  useEffect(() => {
-    if (matched && matched !== value) {
-      setAutoText(matched);
-      setShowAutocomplete(true);
-    } else {
-      setShowAutocomplete(false);
-      setAutoText("");
-    }
-  }, [matched, value]);
+    const handleChange = useCallback((e) => {
+      onChange(e);
+    }, [onChange]);
 
-  const handleChange = useCallback((e) => {
-    onChange(e);
-  }, [onChange]);
+    const handleFocus = useCallback(() => {
+      setFocused(id, true);
+    }, [id, setFocused]);
 
-  const handleFocus = useCallback(() => {
-    setFocused(id, true);
-  }, [id, setFocused]);
+    const handleBlur = useCallback(() => {
+      setTimeout(() => {
+        setFocused(id, false);
+        setShowAutocomplete(false);
+      }, 100);
+    }, [id, setFocused]);
 
-  const handleBlur = useCallback(() => {
-    setTimeout(() => {
-      setFocused(id, false);
-      setShowAutocomplete(false);
-    }, 100);
-  }, [id, setFocused]);
+    const handleKeyDown = useCallback((e) => {
+      if (e.key === "Tab" && showAutocomplete) {
+        e.preventDefault();
+        onChange({ target: { value: autoText } });
+        setShowAutocomplete(false);
+        return;
+      }
+      props.onKeyDown?.(e);
+    }, [showAutocomplete, autoText, onChange, props]);
 
-  const handleKeyDown = useCallback((e) => {
-    if (e.key === "Tab" && showAutocomplete) {
-      e.preventDefault();
-      onChange({ target: { value: autoText } });
-      setShowAutocomplete(false);
-    }
-    props.onKeyDown?.(e);
-  }, [showAutocomplete, autoText, onChange, props]);
+    const wrapperClass = useMemo(() => [
+      "input__field-wrapper",
+      error && "input__field-wrapper--error",
+      disabled && "input__field-wrapper--disabled"
+    ].filter(Boolean).join(" "), [error, disabled]);
 
-  const wrapperClass = useMemo(() => [
-    "input__field-wrapper",
-    error && "input__field-wrapper--error",
-    disabled && "input__field-wrapper--disabled"
-  ].filter(Boolean).join(" "), [error, disabled]);
+    const chars = useMemo(() => {
+      const base = (showAutocomplete && autoText)
+        ? autoText
+        : ((value ?? "") || placeholder || " ");
+      return base.length || 1;
+    }, [showAutocomplete, autoText, value, placeholder]);
 
-  const chars = useMemo(() => {
-    if (showAutocomplete && autoText) {
-      return autoText.length;
-    }
+    return (
+      <UIComponent className={`input ${className}`}>
+        <UIComponent className={wrapperClass}>
+          {showAutocomplete && (
+            <Text className="input__autocomplete" size={size} weight={weight}>
+              {autoText}
+            </Text>
+          )}
 
-    if (value && value.length > 0) {
-      return value.length;
-    }
-
-    return placeholder?.length || 1;
-  }, [showAutocomplete, autoText, value, placeholder]);
-
-  return (
-    <UIComponent className={`input ${className}`}>
-      <UIComponent className={wrapperClass}>
-        {showAutocomplete && (
-          <Text className="input__autocomplete" size={size} weight={weight}>
-            {autoText}
-          </Text>
-        )}
-
-        <input
-          ref={inputRef}
-          value={value}
-          style={{
-            "--chars": chars
-          }}
-          type={type}
-          onChange={handleChange}
-          onFocus={handleFocus}
-          onBlur={handleBlur}
-          onKeyDown={handleKeyDown}
-          placeholder={placeholder}
-          disabled={disabled}
-          className={`input__field input__field__${variant} text__size__${size} text__weight__${weight}`}
-        />
+          <input
+            ref={setRefs}   // 🔥 ВАЖНО
+            value={value ?? ""}
+            style={{ "--chars": chars }}
+            type={type}
+            onChange={handleChange}
+            onFocus={handleFocus}
+            onBlur={handleBlur}
+            onKeyDown={handleKeyDown}
+            placeholder={placeholder}
+            disabled={disabled}
+            className={`input__field text__size__${size} text__weight__${weight}`}
+          />
+        </UIComponent>
       </UIComponent>
-    </UIComponent>
-  );
-}));
+    );
+  })
+);
 
 ConnectableInput.displayName = "ConnectableInput";

@@ -44,6 +44,10 @@
         background-color: var(--color-accent);
         color: var(--color-background-element);
 
+        .text {
+            @include text-weight-medium();
+        }
+
         &:hover::before {
             opacity: 1;
             background-color: rgba(0,0,0,0.1);
@@ -103,13 +107,19 @@
     &__disabled:hover,
     &__disabled:active {
         background-color: var(--color-gray-background) !important;
-
-        .text {
-            color: var(--color-text-dimmed) !important;
-        }
+        color: var(--color-text-dimmed) !important;
+        cursor: not-allowed;
 
         &::before {
             opacity: 0 !important;
+        }
+
+        .icon {
+            color: currentColor !important;
+
+            &.image-icon {
+                background: currentColor !important;
+            }
         }
     }
 

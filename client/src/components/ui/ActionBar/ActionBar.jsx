@@ -32,7 +32,7 @@ export const ActionBar = React.memo(({
   return (
     <Layout className={`actionBar text__nowrap ${hasBlur ? "blur" : ""} ${isMobile ? "mobile" : ""}`} space_between={true}>
       {!handleBack && !disableClose && onClose && <ButtonMicroPrefab className="actionBar__backButton" variant="inverted" onClick={onClose}>
-      <Text weight="semibold">x</Text>
+        <Text weight="medium">✕</Text>
     </ButtonMicroPrefab>}
       {handleBack && <ButtonMicroPrefab className="actionBar__backButton" variant="inverted" onClick={handleBack}>
         <Text weight="semibold">←</Text>

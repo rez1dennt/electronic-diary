@@ -6,7 +6,7 @@ export const Button = React.memo(({
     id,
     children,
     variant = "primary",
-    size = "default",
+    size = "small",
     disabled = false,
     onClick,
     isActive = false,
@@ -17,7 +17,7 @@ export const Button = React.memo(({
 
     const handleClick = (e) => {
         if (disabled) return;
-        if (id && onCardClick) onCardClick(id);
+        // if (id && onCardClick) onCardClick(id);
         if (onClick) onClick(e);
     };
 
