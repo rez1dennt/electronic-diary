@@ -15,10 +15,18 @@ const PORT = 3000;
 
 const app: Express = express();
 
-app.use(cors({
-    origin: process.env.CLIENT_URL || '*',
+// app.use(cors({
+//     origin: process.env.CLIENT_URL || '*',
+//     credentials: true,
+// }));
+
+
+app.use(
+    cors({
+    origin: "*",
     credentials: true,
-}));
+    }),
+);
 
 // Middleware
 app.use(cookieParser());

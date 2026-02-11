@@ -121,19 +121,19 @@
             padding-left: 0;
             padding-right: 0;
         }
-        // padding: 20px;
+        padding: 20px;
         position: absolute;
         
         // Отступы со всех сторон по 10px
         left: 8px;
         right: 8px;
-        // top: 10px;
+        top: 10px;
         bottom: 8px;
         
         overflow-x: hidden;
         // max-width и max-height нужно скорректировать с учетом отступов
-        // max-width: calc(100vw - 16px); // 10px слева + 10px справа
-        // max-height: calc(95% - 16px); // 10px сверху + 10px снизу
+        max-width: calc(100vw - 16px); // 10px слева + 10px справа
+        max-height: calc(95% - 16px); // 10px сверху + 10px снизу
         
         border-radius: 40px 40px 40px 40px;
         
@@ -148,6 +148,7 @@
 	.modal__content {
 		padding-left: 20px;
 		padding-right: 20px;
+        min-width: 80vw;
 	}
 }
 

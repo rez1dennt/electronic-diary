@@ -1,7 +1,6 @@
 import { Route, BrowserRouter, Routes, } from "react-router-dom";
 import "./App.scss";
 
-import { Navigation } from "./components/ui/Navigation/Navigation.jsx";
 import { NotificationsRenderer } from "./components/ui/NotificationView/NotificationRender.jsx";
 import { ContextMenuProvider } from "./context/ContextMenuContext.jsx";
 import { NotificationProvider } from "./context/NotificationContext.jsx";
@@ -24,11 +23,19 @@ import { Navbar } from "./components/ui/NavigationMobile/NavigationMobile.jsx";
 // import "./components/utils/navigation/nrp.config.jsx";
  
 
+const HIDE_NAV_PATHS = [
+	"/login",
+];
+
 const AppContent = () => {
 	// Если скролл внутри контейнера с overflow, передай селектор, например '#page-container'
 	useScrollRestoration(); // или useScrollRestorationFull("#page-container");
 
 	const isMobile = useMedia('(max-width: 1023px)');
+
+	const hideNavigation = HIDE_NAV_PATHS.some((path) =>
+		location.pathname.startsWith(path)
+	);
 	
 	return (
 			<NotificationProvider>
@@ -36,7 +43,10 @@ const AppContent = () => {
 					<NavbarProvider>
 						<ContextMenuProvider>
 							<FabContextProvider>
-								{isMobile ? <Navbar /> : <NavigationDesktop />}
+								{!hideNavigation && (
+									isMobile ? <Navbar /> : <NavigationDesktop />
+								)}
+
 
 								<Router />
 							</FabContextProvider>

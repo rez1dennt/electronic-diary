@@ -2,6 +2,7 @@ import { ContentView } from "../components/ui/ContentView/ContentView"
 import { useEffect } from 'react';
 import { useModalActions } from '../context/modalContext';
 import AuthModal from "../components/Modals/Auth/Auth.General";
+import "./PagesStyles.scss"
 
 const LoginPage = () => {
     const { openModal } = useModalActions();
@@ -26,7 +27,7 @@ const LoginPage = () => {
     }, [openModal]);
 
     return (
-        <ContentView>
+        <ContentView className="modal-fullscreen-solid">
             {/* Можно добавить какой-то контент на фоне или индикатор загрузки */}
         </ContentView>
     );
