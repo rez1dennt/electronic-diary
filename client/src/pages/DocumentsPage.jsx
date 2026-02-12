@@ -29,7 +29,8 @@ const DocumentsPage = () => {
       title: "Новый документ",
       showNext: true,
       showBack: true,
-     
+      fullscreen: true,
+      modalClassName: "modal-document"
     });
    
   };

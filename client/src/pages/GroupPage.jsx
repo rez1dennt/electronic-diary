@@ -42,6 +42,7 @@ const GroupPage = () => {
       showBack: true,
       showNext: true,
       fullscreen: true,
+      modalClassName: "modal-report",
     });
   };
   

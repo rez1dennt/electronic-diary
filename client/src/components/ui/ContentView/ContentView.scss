@@ -48,13 +48,7 @@
         // filter: blur(10px);
 
         pointer-events: none;
-
-        background-image: linear-gradient(
-                to bottom,
-                rgb(var(--color-background2) / 0.8) 40%,
-                rgb(var(--color-background2) / 0) 100%
-            );
-
+      
         // mask-image: linear-gradient(
         //         to bottom,
         //     rgb(0, 0, 0, 1) 20%,
@@ -68,11 +62,7 @@
 
 }
 
-@media (min-width: 768px) {
-    .modal__content .contentView {
-        --content-padding-side: 0px !important;
-    }
-}
+
 
 // @media (min-width: 768px) and (max-width: 990px) {
 // 	.contentView > [data-scroll=false]:not(.panelView) {

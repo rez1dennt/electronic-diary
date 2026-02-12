@@ -1,9 +1,9 @@
-import React, {useEffect} from "react";
+import React from "react";
 import QRCode from "qrcode";
 
 import { useModalActions } from "../../../context/modalContext.jsx";
 import { useModalData } from "../../../hook/useModalData";
-import {Button} from "../../ui/button/button.jsx";
+
 import { Layout } from "../../ui/layout/layout.jsx";
 import { CardStandartPrefab } from "../../ui/Prefabs/prefab.cards.jsx";
 import { ButtonStandartPrefab } from "../../ui/Prefabs/prefab.buttons.jsx";
@@ -127,7 +127,7 @@ const ActivityCreate = ({ step }) => {
           url,
         });
         return;
-      } catch (e) {
+      } catch {
         // если пользователь отменил — молчим
       }
     }
@@ -137,7 +137,7 @@ const ActivityCreate = ({ step }) => {
       await navigator.clipboard.writeText(url || code);
       // можешь показать тост
       console.log("copied");
-    } catch (e) {
+    } catch {
       console.log("copy failed");
     }
   }, [getField]);
@@ -152,7 +152,12 @@ const ActivityCreate = ({ step }) => {
     switch (step) {
       case 0:
         return (
-          <Layout orientation="vertical" className="no-content-view" space_between={true} gap="100px">
+          <Layout
+            orientation="vertical"
+            className="no-content-view modal-layout"
+            space_between={true}
+            gap={{ mobile: "28px", md: "100px" }}
+          >
             {/* TOP: slider */}
             <Layout orientation="vertical" gap="10px">
               <div className="activitySlider">
@@ -195,7 +200,7 @@ const ActivityCreate = ({ step }) => {
             </Layout>
             
             {/* BOTTOM: content + button */}
-            <Layout orientation="vertical" gap="40px">
+            <Layout orientation="vertical" gap={{ mobile: "22px", md: "40px" }}>
               <Layout orientation="vertical" gap="20px">
                 {tab === "invite" && <InviteTab getField={getField} setField={setField} />}
                 {tab === "poll" && <PollTab getField={getField} setField={setField} />}
@@ -208,10 +213,15 @@ const ActivityCreate = ({ step }) => {
         );
       
       case 1: {
-        // ✅ Страница как на скрине
+     
         const qr = getField("inviteQr");
         return (
-          <Layout orientation="vertical" space_between={true} gap="40px" className="no-content-view inviteScreen">
+          <Layout
+            orientation="vertical"
+            space_between={true}
+            gap={{ mobile: "20px", md: "40px" }}
+            className="no-content-view inviteScreen modal-layout"
+          >
             <Layout orientation="vertical" gap="22px" className="inviteScreen__top">
               <div className="inviteScreen__qrWrap">
                 {qr ? (
@@ -252,7 +262,9 @@ const ActivityCreate = ({ step }) => {
   
   return (
     <InputSuggestionsProvider>
-      {render()}
+      <div className="modalActive">
+        {render()}
+      </div>
     </InputSuggestionsProvider>
   );
 };

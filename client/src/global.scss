@@ -47,9 +47,11 @@ body {
 	}
 }
 
+html.modal-open,
 body.modal-open {
+	height: 100%;
 	overflow: hidden;
-	touch-action: none; /* важно для iOS */
+	overscroll-behavior: none;
 }
 
 body[data-theme="light"] {
