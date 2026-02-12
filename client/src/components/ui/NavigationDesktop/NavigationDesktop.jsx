@@ -69,7 +69,7 @@ const NavigationDesktop = React.memo(({
   useEffect(() => {
     // Если нет контейнеров - делаем редирект
     if (containers.length === 0) {
-      navigate('/account');
+      // navigate('/account');
     }
   }, [containers.length, navigate]);
   

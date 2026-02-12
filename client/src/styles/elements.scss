@@ -4,6 +4,15 @@
         gap: 15px;
         position: scre;
     }
+
+    &__digit {
+        align-items: center;
+        width: 100%;
+
+        .layout {
+            width: fit-content;
+        }
+    }
 }
 
 .sticky__scroll {

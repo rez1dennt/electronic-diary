@@ -3,61 +3,57 @@ import UIComponent from "../UIComponent/UIComponent";
 import React, { useMemo } from "react";
 
 export const Text = React.memo(({
-                                  children,
-                                  variant = "body",
-                                  color = "inherit",
-                                  opacity = 1,
-                                  dimmed = false,
-                                  underlineVariant,
-                                  as="p",
-                                  weight="regular",
-                                  className,
-                                  size="default",
+  children,
+  color = "inherit",
+  dimmed = false,
+  underlineVariant,
+  as = "p",
+  weight = "regular",
+  className,
+  size = "default",
+  isUppercase = false,
+  link=null,
+  ...props
+}) => {
 
-                                  isUppercase=false,
-                                  ...props
-                                }) => {
-  
-  // ✅ ОПТИМИЗАЦИЯ: Мемоизируем контент
+  // ✅ Простая и эффективная обработка переносов строк
   const renderContent = useMemo(() => {
-    if (variant === 'display' || variant === 'header') {
-      if (typeof children === 'string' && children.includes('\n')) {
-        return children.split('\n').map((line, index) => (
-          <div key={index} className="heading-line">
+    if (typeof children === "string") {
+      // Заменяем литерал "\n" на настоящий перенос строки
+      const normalizedText = children.replace(/\\n/g, '\n');
+
+      // Разбиваем текст по переносам строк
+      if (normalizedText.includes("\n")) {
+        return normalizedText.split("\n").map((line, index, array) => (
+          <React.Fragment key={index}>
             {line}
-          </div>
-        ));
-      }
-    } else {
-      if (typeof children === 'string' && children.includes('\n')) {
-        return children.split('\n').map((line, index, array) => (
-          <span key={index}>
-                        {line}
             {index < array.length - 1 && <br />}
-                    </span>
+          </React.Fragment>
         ));
       }
+      return children;
     }
     return children;
-  }, [children, variant]);
-  
-  // ✅ ОПТИМИЗАЦИЯ: Мемоизируем классы
+  }, [children]);
+
+  // ✅ Мемоизируем классы
   const textClasses = useMemo(() => [
-    'text',
-    `text__${variant}`,
+    "text",
     `text__size__${size}`,
     `text__weight__${weight}`,
     underlineVariant && `text__underline__${underlineVariant}`,
-    dimmed && 'text__dimmed',
-    isUppercase && 'text__uppercase',
+    dimmed && "text__dimmed",
+    isUppercase && "text__uppercase",
+    link && "text__link",
     className
-  ].filter(Boolean).join(' '), [variant, size, weight, underlineVariant, dimmed, isUppercase, className]);
-  
+  ].filter(Boolean).join(" "), [size, weight, underlineVariant, dimmed, isUppercase, link, className]);
+
   return (
     <UIComponent
       as={as}
       className={textClasses}
-      style={{ color, opacity }}
+      style={{ color }}
+      onClick={() => link && window.open(link, '_blank')}
       {...props}
     >
       {renderContent}
@@ -65,4 +61,4 @@ export const Text = React.memo(({
   );
 });
 
-Text.displayName = 'Text';
+Text.displayName = "Text";

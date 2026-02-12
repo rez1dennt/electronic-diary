@@ -21,3 +21,8 @@
     bottom: calc(var(--padding-content-side) + 110px);
 
 }
+
+
+.modal-fullscreen-solid + .modal__overlay {
+    background: var(--color-background-element);
+}

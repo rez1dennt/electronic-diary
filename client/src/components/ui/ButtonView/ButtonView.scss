@@ -32,9 +32,21 @@
         z-index: 2;
     }
 
+    &:active .icon {
+        color: currentColor !important;
+
+        &.image-icon {
+            background: currentColor !important;
+        }
+    }   
+
     &__primary {
         background-color: var(--color-accent);
         color: var(--color-background-element);
+
+        .text {
+            @include text-weight-medium();
+        }
 
         &:hover::before {
             opacity: 1;
@@ -95,13 +107,19 @@
     &__disabled:hover,
     &__disabled:active {
         background-color: var(--color-gray-background) !important;
-
-        .text {
-            color: var(--color-text-dimmed) !important;
-        }
+        color: var(--color-text-dimmed) !important;
+        cursor: not-allowed;
 
         &::before {
             opacity: 0 !important;
+        }
+
+        .icon {
+            color: currentColor !important;
+
+            &.image-icon {
+                background: currentColor !important;
+            }
         }
     }
 

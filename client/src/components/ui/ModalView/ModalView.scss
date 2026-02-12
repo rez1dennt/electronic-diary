@@ -53,36 +53,67 @@
         opacity: 0.2;
     }
     
-    // Цветные модалки
-    &.modal--color-green::before {
-        background: linear-gradient(to top, var(--color-green) 0%, var(--background-page) 40%);
-    }
+    // // Цветные модалки
+    // &.modal--color-green::before {
+    //     background: linear-gradient(to top, var(--color-green) 0%, var(--background-page) 40%);
+    // }
     
-    &.modal--color-red::before {
-        background: linear-gradient(to top, var(--color-red) 0%, var(--background-page) 40%);
-    }
+    // &.modal--color-red::before {
+    //     background: linear-gradient(to top, var(--color-red) 0%, var(--background-page) 40%);
+    // }
     
-    &.modal--color-blue::before {
-        background: linear-gradient(to top, var(--color-blue) 0%, var(--background-page) 40%);
-    }
+    // &.modal--color-blue::before {
+    //     background: linear-gradient(to top, var(--color-blue) 0%, var(--background-page) 40%);
+    // }
     
-    &.modal--color-yellow::before {
-        background: linear-gradient(to top, var(--color-yellow) 0%, var(--background-page) 40%);
-    }
+    // &.modal--color-yellow::before {
+    //     background: linear-gradient(to top, var(--color-yellow) 0%, var(--background-page) 40%);
+    // }
     
-    &.modal--color-orange::before {
-        background: linear-gradient(to top, var(--color-orange) 0%, var(--background-page) 40%);
-    }
+    // &.modal--color-orange::before {
+    //     background: linear-gradient(to top, var(--color-orange) 0%, var(--background-page) 40%);
+    // }
     
-    &.modal--color-purple::before {
-        background: linear-gradient(to top, var(--color-purple) 0%, var(--background-page) 40%);
-    }
+    // &.modal--color-purple::before {
+    //     background: linear-gradient(to top, var(--color-purple) 0%, var(--background-page) 40%);
+    // }
 }
 
 // Анимация для мобильной версии
 @media (max-width: 475px) {
     .modal__overlay {
+        position: fixed;
         backdrop-filter: none;
+
+        &.fullscreen {
+            z-index: 9999;
+
+            .modal__content {
+                padding: 0;
+                padding-top: calc(var(--padding-content-top-page) + env(safe-area-inset-top));
+                padding-bottom: 30px;
+                min-height: 100dvh;   /* динамическая высота (правильно при скролле/адресной строке) */
+                // min-height: 100svh;   /* fallback для некоторых случаев */
+                // min-height: 100vh;
+                min-width: 100vw;
+                border-radius: 0px;
+                top: calc(-1 * var(--padding-content-side));
+                left: 0;
+                bottom: 0;
+                right: 0;
+                position: relative;
+                animation: slideIn 0.45s cubic-bezier(0.23, 1, 0.32, 1) 0.1s forwards;
+                
+                > .no-content-view {
+                    flex: 1;
+                    position: relative;
+
+                    &:not(.layout__space-between) {
+                        justify-content: flex-end;
+                    }
+                }
+            }
+        }
     }
 
     .modal__content {
@@ -96,7 +127,7 @@
         // Отступы со всех сторон по 10px
         left: 8px;
         right: 8px;
-        // top: 10px;
+        top: 10px;
         bottom: 8px;
         
         overflow-x: hidden;
@@ -117,6 +148,7 @@
 	.modal__content {
 		padding-left: 20px;
 		padding-right: 20px;
+        min-width: 80vw;
 	}
 }
 
@@ -150,5 +182,14 @@
     }
     to {
         transform: translateY(0);
+    }
+}
+
+@keyframes slideIn {
+    from {
+        transform: translateX(100%);
+    }
+    to {
+        transform: translateX(0);
     }
 }

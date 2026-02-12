@@ -927,7 +927,7 @@
 }
 
 @mixin text-size-default {
-	font-size: clamp(14px, calc(16px - 1vw), 16px) !important;
+	font-size: clamp(15px, calc(16px - 1vw), 16px) !important;
 }
 
 @mixin text-size-caption {

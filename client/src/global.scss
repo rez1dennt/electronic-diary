@@ -10,7 +10,7 @@ body {
 	font-size: 25px; // default minimal
 
 	overflow-x: hidden;
-	background-color: rgb(var(--color-background2));
+	background: rgb(var(--color-background2));
 	color: var(--color-text-default);
 	margin-bottom: 20vh;
 	
@@ -45,6 +45,11 @@ body {
 			}
 		}
 	}
+}
+
+body.modal-open {
+	overflow: hidden;
+	touch-action: none; /* важно для iOS */
 }
 
 body[data-theme="light"] {

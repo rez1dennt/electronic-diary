@@ -12,15 +12,17 @@ export const ButtonStandartPrefab = React.memo(({
     title,
     tip,
     dimmedTip=false,
+    isCapsule=false,
+    weight="regular",
     ...props
 }) => {
 
     return (
-        <Button className={`prefab__button_standart ${tip ? "hasTip" : ""} ${className}`} {...props}>
+        <Button className={`prefab__button_standart ${tip ? "hasTip" : ""} ${isCapsule ? "capsule" : ""} ${className}`} {...props}>
             <Layout orientation="vertical">
-                <Layout orientation="vertical" gap="12px">
-                    {icon && {icon}}
-                    {title && <Text weight="regular" size="header-card">{title}</Text> }
+                <Layout orientation="horizontal" gap="12px" align="center">
+                    {icon}
+                    {title && <Text weight={weight} size="header-card">{title}</Text> }
                 </Layout>
 
                 {tip && <Text dimmed={dimmedTip}>{tip}</Text>}

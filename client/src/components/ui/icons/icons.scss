@@ -105,3 +105,31 @@
 .icon_text {
     width: 0.5em;
 }
+
+
+.colored {
+    &.telegram {
+        color: #2BABEE;
+    }
+
+    &.vk {
+        color: #0077FF;
+    }
+
+    &.max {
+        background: url("../../../assets/icon/max.png") no-repeat center;
+        background-size: contain;
+        mask: url('../../../assets/icon/max1.svg');
+        mask-size: contain;
+    }
+}
+
+.icon__loading {
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

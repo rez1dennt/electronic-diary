@@ -95,7 +95,7 @@
     
 
     &__underline {
-        
+        @include text-underline();
 
         &__dotted {
             @include text-underline-dotted()
@@ -104,5 +104,12 @@
 
     &__uppercase {
         text-transform: uppercase;
+    }
+
+    &__link {
+
+        cursor: pointer;
+
+        color: var(--color-green) !important;
     }
 }

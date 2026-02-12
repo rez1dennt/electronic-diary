@@ -1,0 +1,17 @@
+@use "../../../styles/mixins" as *;
+
+.digitView {
+
+    &__cell {
+        width: 44px;
+        height: 54px;
+        border-radius: 8px;
+        display: grid;
+        place-items: center;
+
+        background: var(--color-gray-background);
+    }
+
+    &.is-loading .digitView__cell {
+    }
+}

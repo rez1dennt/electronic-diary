@@ -39,11 +39,12 @@ const AccountPage = () => {
 				if (!res?.success) null;
 
 				if (res.is_completed === 0) {
-					openModal(ModalCreatingAccount, {}, {
-						title: 'Завершение регистрации',
-						showBack: true,
-						showNext: false
-					});
+					// openModal(ModalCreatingAccount, {}, {
+					// 	title: 'Завершение регистрации',
+					// 	showBack: true,
+					// 	showNext: false
+					// });
+					// window.location.href = '/login';
 				}
 				else {
 
@@ -76,11 +77,11 @@ const AccountPage = () => {
 		<>
 			{!showRegistration && (<>
 				<ContentView orientation="vertical" isPage={true} hasBlur={false}>
-					<Layout orientation="vertical" gap="60px">
+					<Layout orientation="vertical" gap="60px" className="no-content-view">
 
-						<Layout as="section" orientation="vertical" className="section__default">
+						<Layout as="section" orientation="vertical" className="section__default no-content-view">
 							<SectionDefaultPrefab header="Мои группы" description="Выберите нужную или создайте новую"></SectionDefaultPrefab>
-							<CardView>
+							<CardView scroll={true}>
 								{groups.map(group => (
 									<CardStandartPrefab
 										title={group.slice(8)}

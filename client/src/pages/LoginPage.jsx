@@ -1,7 +1,8 @@
 import { ContentView } from "../components/ui/ContentView/ContentView"
 import { useEffect } from 'react';
 import { useModalActions } from '../context/modalContext';
-import ModalLogin from '../components/Modals/Auth/ModalLogin.General';
+import AuthModal from "../components/Modals/Auth/Auth.General";
+import "./PagesStyles.scss"
 
 const LoginPage = () => {
     const { openModal } = useModalActions();
@@ -10,10 +11,12 @@ const LoginPage = () => {
         // Автоматически открываем модальное окно при загрузке страницы
         const openLoginModal = async () => {
             try {
-                await openModal(ModalLogin, {}, {
-                    title: 'Вход в систему',
+                await openModal(AuthModal, {status: "idle", code: null, token: null, platform: null}, {
+                    title: 'Вход',
                     showBack: true,
                     showNext: false,
+                    disableClose:true,
+                    fullscreen: true,
                 });
             } catch (error) {
                 console.error('Failed to open login modal:', error);
@@ -24,7 +27,7 @@ const LoginPage = () => {
     }, [openModal]);
 
     return (
-        <ContentView>
+        <ContentView className="modal-fullscreen-solid">
             {/* Можно добавить какой-то контент на фоне или индикатор загрузки */}
         </ContentView>
     );
