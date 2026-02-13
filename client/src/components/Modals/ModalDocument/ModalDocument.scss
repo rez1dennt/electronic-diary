@@ -1,17 +1,3 @@
-
-.modalDocumentRoot {
-  display: flex;
-  flex-direction: column;
-  min-height: 100%;
-}
-
-.modal-layout {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-
 .modalDocument__tabCard {
   width: 100% !important;
 }
@@ -26,6 +12,5 @@ flex-direction: column;
 gap: 10px;
 }
 }
-
 
 
