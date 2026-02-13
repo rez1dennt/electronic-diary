@@ -20,3 +20,12 @@
   margin-top: auto;
 }
 
+@media (max-width:375px) {
+  .modalDocument__tabRow {
+flex-direction: column;
+gap: 10px;
+}
+}
+
+
+

@@ -36,7 +36,7 @@ const ModalDocument = ({step}) => {
   );
   
   const renderTabCards = () => (
-    <CardView width="100%" orientation="horizontal" className="modalDocument__tabRow">
+    <CardView  width="100%"  orientation="horizontal" className="modalDocument__tabRow">
       <CardStandartPrefab
         className="modalDocument__tabCard"
         title={TAB_META.ill.title}

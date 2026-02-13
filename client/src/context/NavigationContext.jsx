@@ -10,7 +10,7 @@ export function NavbarProvider({ children }) {
     const actionsRef = useRef({});
 
     const registerAction = (key, handler) => {
-        console.log("register: ", key, handler);
+       
         actionsRef.current[key] = handler;
     };
 

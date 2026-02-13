@@ -34,11 +34,17 @@ export const SectionCountPrefab = React.memo(({
     header,
     navigate="",
     count,
+    onClick,
     ...props
 }) => {
 
     return (
-        <Layout as="section"  orientation="horizontal" className={`prefab__section_count ${navigate != "" ? "navigated" : ""} ${className}`} onClick="">
+        <Layout
+            as="section"
+            orientation="horizontal"
+            className={`prefab__section_count ${navigate !== "" ? "navigated" : ""} ${className}`}
+            onClick={typeof onClick === "function" ? onClick : undefined}
+        >
             <Text size="header-section" weight="semibold" as="h2">
                 {header}
             </Text>

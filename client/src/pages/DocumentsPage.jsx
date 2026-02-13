@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate} from "react-router-dom";
 import CreateReport
   from "../components/Modals/GroupPage/Report/Report.General.jsx";
 import ModalDocument
@@ -17,7 +17,7 @@ import {useModalActions} from "../context/modalContext.jsx";
 const DocumentsPage = () => {
   const { openModal } = useModalActions();
   const navigate = useNavigate();
-  const { groupId } = useParams();
+ 
   
   const goBack = () => navigate(-1);
   
@@ -38,7 +38,9 @@ const DocumentsPage = () => {
   
   
   return (
-    <ContentView orientation="vertical" isPage={true}
+    <ContentView
+      orientation="vertical"
+      isPage={true}
       handleBack = {goBack}
       title="Документы"
     >

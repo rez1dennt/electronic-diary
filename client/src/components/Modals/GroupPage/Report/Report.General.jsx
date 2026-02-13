@@ -23,7 +23,7 @@ const CreateReport = ({ step, }) => {
                     <Layout orientation="vertical" space_between={true} className="modalReport modal-layout no-content-view" gap="100px">
                         {/* {data} */}
                         <Layout orientation="vertical" gap="10px" className="no-content-view">
-                            <CardView>
+                            <CardView scroll = "true">
                                 <CardStandartPrefab size="wide" title="Отметки" tip="Успеваемость группы в одном файле" 
                                 isActive={getField("tab") == "grades"} 
                                 onClick={() => setField("tab", "grades")}/>
