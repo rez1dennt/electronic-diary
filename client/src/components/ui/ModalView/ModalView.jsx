@@ -15,8 +15,10 @@ export const Modal = ({
   useEffect(() => {
     if (!open) return;
 
+    document.documentElement.classList.add("modal-open");
     document.body.classList.add("modal-open");
     return () => {
+      document.documentElement.classList.remove("modal-open");
       document.body.classList.remove("modal-open");
     };
   }, [open]);
@@ -54,7 +56,9 @@ export const Modal = ({
         onClick={(e) => e.stopPropagation()}
         orientation="vertical"
       >
-        {children}
+        <div className="modal__body">
+          {children}
+        </div>
       </ContentView>
     </UIComponent>
   );

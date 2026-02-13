@@ -1,8 +1,7 @@
-import React from 'react';
+import { useMemo, useCallback } from 'react';
 import { useModalState, useModalActions } from '../../../context/modalContext';
 import { Modal } from '../../ui/ModalView/ModalView';
 import { Text } from '../../ui/text/text';
-
 import { ActionBar } from "../../ui/ActionBar/ActionBar"
 import { ButtonMicroPrefab } from "../../ui/Prefabs/prefab.buttons"
 
@@ -16,30 +15,30 @@ export const ModalManager = () => {
   const { Component, data, tabBarConfig = {}, step, maxSteps } = currentModal;
 
   // Используем useMemo для стабильных значений
-  const { canGoBack, canGoNext } = React.useMemo(() => ({
+  const { canGoBack, canGoNext } = useMemo(() => ({
     canGoBack: step > 0,
     canGoNext: step < maxSteps - 1
   }), [step, maxSteps]);
 
   // Стабильные обработчики
-  const handleNext = React.useCallback(() => {
+  const handleNext = useCallback(() => {
     if (canGoNext) {
       nextStep();
     }
   }, [canGoNext, nextStep]);
 
-  const handleBack = React.useCallback(() => {
+  const handleBack = useCallback(() => {
     if (canGoBack) {
       backStep();
     }
   }, [canGoBack, backStep]);
 
-  const handleClose = React.useCallback(() => {
+  const handleClose = useCallback(() => {
     closeModal();
   }, [closeModal]);
 
   // Стабильный toolsBar
-  const toolsBar = React.useMemo(() => {
+  const toolsBar = useMemo(() => {
     return canGoNext ? (
       <ButtonMicroPrefab 
         className="actionBar__backButton" 
@@ -53,7 +52,13 @@ export const ModalManager = () => {
 
   return (
     
-    <Modal open={true} onClose={handleClose} isFullscreen={tabBarConfig.fullscreen} disableClose={tabBarConfig.disableClose}>
+    <Modal
+      open={true}
+      onClose={handleClose}
+      className={tabBarConfig.modalClassName || ""}
+      isFullscreen={tabBarConfig.fullscreen}
+      disableClose={tabBarConfig.disableClose}
+    >
       <ActionBar 
         title={tabBarConfig.title} 
         handleBack={canGoBack ? handleBack : undefined}

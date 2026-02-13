@@ -7,10 +7,11 @@ import { CardView } from '../../../ui/cardView/cardView.jsx';
 import { ButtonStandartPrefab } from '../../../ui/Prefabs/prefab.buttons.jsx';
 import { SuggestionInputHeaderPrefab } from '../../../ui/Prefabs/prefab.input.jsx';
 import { InputSuggestionsProvider } from '../../../../context/InputSuggestionsContext.jsx';
+import "./Report.General.scss";
 
 
-const CreateReport = ({ data, close, step, maxSteps }) => {
-    const { nextStep, backStep } = useModalActions(); // вперед/назад
+const CreateReport = ({ step, }) => {
+    const { nextStep } = useModalActions(); // вперед/назад
     const { getField, setField } = useModalData(); // работа с данными контекста
 
     // контент
@@ -19,10 +20,10 @@ const CreateReport = ({ data, close, step, maxSteps }) => {
             case 0: // первая страница
                 return (
                     
-                    <Layout orientation="vertical" space_between={true} className="no-content-view" gap="100px">
+                    <Layout orientation="vertical" space_between={true} className="modalReport modal-layout no-content-view" gap="100px">
                         {/* {data} */}
                         <Layout orientation="vertical" gap="10px" className="no-content-view">
-                            <CardView scroll="true">
+                            <CardView>
                                 <CardStandartPrefab size="wide" title="Отметки" tip="Успеваемость группы в одном файле" 
                                 isActive={getField("tab") == "grades"} 
                                 onClick={() => setField("tab", "grades")}/>
@@ -47,7 +48,7 @@ const CreateReport = ({ data, close, step, maxSteps }) => {
 
             case 1: // вторая страница
                 return (
-                    <Layout orientation="vertical" gap="40px">
+                    <Layout orientation="vertical" gap="40px" className="modalReport modal-layout no-content-view">
                         <Layout orientation="vertical" gap="10px">
                             <Text weight="semibold" size="header-card">Отчет готов</Text>
                             <Text weight="medium" size="default" dimmed={true}>Можете сохранить, либо поделиться с другими</Text>
@@ -63,7 +64,9 @@ const CreateReport = ({ data, close, step, maxSteps }) => {
 
     return (
         <InputSuggestionsProvider>
-            {render()}
+            <div className="modalReportRoot">
+                {render()}
+            </div>
         </InputSuggestionsProvider>
     )
 };
