@@ -7,7 +7,6 @@ import { CardView } from '../../../ui/cardView/cardView.jsx';
 import { ButtonStandartPrefab } from '../../../ui/Prefabs/prefab.buttons.jsx';
 import { SuggestionInputHeaderPrefab } from '../../../ui/Prefabs/prefab.input.jsx';
 import { InputSuggestionsProvider } from '../../../../context/InputSuggestionsContext.jsx';
-import "./Report.General.scss";
 
 
 const CreateReport = ({ step, }) => {
@@ -20,7 +19,7 @@ const CreateReport = ({ step, }) => {
             case 0: // первая страница
                 return (
                     
-                    <Layout orientation="vertical" space_between={true} className="modalReport modal-layout no-content-view" gap="100px">
+                    <Layout orientation="vertical" space_between={true} className="no-content-view" gap="100px">
                         {/* {data} */}
                         <Layout orientation="vertical" gap="10px" className="no-content-view">
                             <CardView scroll = "true">
@@ -48,7 +47,7 @@ const CreateReport = ({ step, }) => {
 
             case 1: // вторая страница
                 return (
-                    <Layout orientation="vertical" gap="40px" className="modalReport modal-layout no-content-view">
+                    <Layout orientation="vertical" gap="40px">
                         <Layout orientation="vertical" gap="10px">
                             <Text weight="semibold" size="header-card">Отчет готов</Text>
                             <Text weight="medium" size="default" dimmed={true}>Можете сохранить, либо поделиться с другими</Text>
@@ -64,9 +63,7 @@ const CreateReport = ({ step, }) => {
 
     return (
         <InputSuggestionsProvider>
-            <div className="modalReportRoot">
-                {render()}
-            </div>
+            {render()}
         </InputSuggestionsProvider>
     )
 };

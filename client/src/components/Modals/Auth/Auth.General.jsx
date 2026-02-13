@@ -14,9 +14,9 @@ import { useConfirmationCheck } from '../../../hook/useConfirmationCheck.jsx';
 import AuthCreateModal from './Auth.CreateAccount.jsx';
 
 
-const AuthModal = ({ data, close, step, maxSteps }) => {
-    const { nextStep, backStep, replaceModal } = useModalActions(); // вперед/назад
-    const { getField, setField, setData, getData } = useModalData(); // работа с данными контекста
+const AuthModal = ({ close, step }) => {
+    const { nextStep, replaceModal } = useModalActions(); // вперед/назад
+    const { getField, setData, getData } = useModalData(); // работа с данными контекста
 
     const handlePlatformAuth = async (platform) => {
         try {
@@ -59,7 +59,11 @@ const AuthModal = ({ data, close, step, maxSteps }) => {
     useConfirmationCheck(
         step === 1 ? getField("token") : null, // Передаем токен только на шаге 1
         async () => {
-            replaceModal(AuthCreateModal, { name: "", password: "" }, { title: "Почти готово", disableClose: true, fullscreen: true })
+            replaceModal(AuthCreateModal, { name: "", password: "" }, {
+                title: "Почти готово",
+                disableClose: true,
+                fullscreen: true
+            })
         },
         async () => {
             window.location.href = '/account';
@@ -113,7 +117,9 @@ const AuthModal = ({ data, close, step, maxSteps }) => {
     }
 
     return (
-        render()
+        <InputSuggestionsProvider>
+            {render()}
+        </InputSuggestionsProvider>
     )
 };
 

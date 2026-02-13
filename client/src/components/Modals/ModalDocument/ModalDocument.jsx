@@ -144,7 +144,7 @@ const ModalDocument = ({step}) => {
             orientation="vertical"
             space_between={true}
             gap="30px"
-            className="modalDocument modal-layout no-content-view"
+            className="modalDocument no-content-view"
           >
             <Layout orientation="vertical" gap="30px">
               {renderTabCards()}
@@ -159,7 +159,7 @@ const ModalDocument = ({step}) => {
       
       case 1:
         return (
-          <Layout orientation="vertical" gap="40px" className="modalDocument modal-layout no-content-view">
+          <Layout orientation="vertical" gap="40px">
             <Layout orientation="vertical" gap="10px">
               <Text weight="semibold" size="header-card">Новый документ готов</Text>
               <Text weight="medium" size="default" dimmed={true}>
@@ -178,9 +178,7 @@ const ModalDocument = ({step}) => {
   
   return (
     <InputSuggestionsProvider>
-      <div className="modalDocumentRoot">
-        {render()}
-      </div>
+      {render()}
     </InputSuggestionsProvider>
   );
 };

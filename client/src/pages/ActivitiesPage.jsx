@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import CreateReport
   from "../components/Modals/GroupPage/Report/Report.General.jsx";
 import { ContentView } from "../components/ui/ContentView/ContentView.jsx";
@@ -19,7 +19,6 @@ import {useModalActions} from "../context/modalContext.jsx";
 const ActivitiesPage = () => {
   const { openModal } = useModalActions();
   const navigate = useNavigate();
-  const { groupId } = useParams();
   
   const goBack = () => navigate(-1);
   
@@ -34,8 +33,7 @@ const ActivitiesPage = () => {
       title: "Новая активность",
       showBack: true,
       showNext: false,
-      fullscreen: true,
-      modalClassName: "modal-active"
+      fullscreen: true
     });
     
   };

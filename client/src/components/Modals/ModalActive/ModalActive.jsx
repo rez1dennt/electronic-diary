@@ -154,7 +154,7 @@ const ActivityCreate = ({ step }) => {
         return (
           <Layout
             orientation="vertical"
-            className="no-content-view modal-layout"
+            className="no-content-view"
             space_between={true}
             gap={{ mobile: "28px", md: "100px" }}
           >
@@ -220,7 +220,7 @@ const ActivityCreate = ({ step }) => {
             orientation="vertical"
             space_between={true}
             gap={{ mobile: "20px", md: "40px" }}
-            className="no-content-view inviteScreen modal-layout"
+            className="no-content-view inviteScreen"
           >
             <Layout orientation="vertical" gap="22px" className="inviteScreen__top">
               <div className="inviteScreen__qrWrap">
@@ -262,9 +262,7 @@ const ActivityCreate = ({ step }) => {
   
   return (
     <InputSuggestionsProvider>
-      <div className="modalActive">
-        {render()}
-      </div>
+      {render()}
     </InputSuggestionsProvider>
   );
 };
