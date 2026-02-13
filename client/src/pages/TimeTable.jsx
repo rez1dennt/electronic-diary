@@ -31,11 +31,12 @@ const TimetablePage = () => {
 	const navigate = useNavigate();
 	
 	return (
+
 		<ContentView orientation = "vertical" isPage={true}
 		title="Расписание"
 		
 		toolsBar={<>
-			<ButtonMicroPrefab variant="inverted" borderRadius="capsule" ><ArrowRightIcon></ArrowRightIcon></ButtonMicroPrefab>
+			<ButtonMicroPrefab  variant="inverted" borderRadius="capsule" ><ArrowRightIcon   color = "inherit"></ArrowRightIcon></ButtonMicroPrefab>
 		</>}
 		
 		fabButton={<Button onClick={openPreview} variant="borderBlur" borderRadius="capsule" icon={<PlusIcon></PlusIcon>}>Предпросмотр</Button>}>

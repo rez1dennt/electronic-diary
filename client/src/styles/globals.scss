@@ -79,7 +79,8 @@
 // Медиа-запросы
 @media (max-width: 768px) {
 	:root {
-		--padding-content-side: 30px;
+		--padding-content-side: 15px;
+		--padding-content-top-page:15px;
 		--padding-bottom-priorityView: 40px;
 		
 		--min-width-card-compact: 180px;
@@ -92,11 +93,7 @@
 	}
 }
 
-@media (min-width: 768px) and (max-width: 990px) {
-	:root {
-		--padding-content-side: 50px;
-	}
-}
+
 
 @media (max-width: 476px) {
 	:root {
