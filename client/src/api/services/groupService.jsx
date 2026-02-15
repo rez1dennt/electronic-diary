@@ -1,4 +1,4 @@
-import { createGroup, getAllGroups, getGroupData, getStudentsUid } from "../responces/group";
+import { createGroup, getAllGroups, getGroupData, getGroupList, getStudentsUid } from "../responces/group";
 import { DatabaseManager } from "../../components/Plugins/Storage/DatabaseManager";
 
 class GroupService {
@@ -33,7 +33,7 @@ class GroupService {
             console.log(response)
 
             if (response.success) {
-                await DatabaseManager.set("data", "groups_uid", response.groups)
+                // await DatabaseManager.set("data", "groups_uid", response.groups)
 
                 return {
                     success: true,
@@ -45,6 +45,14 @@ class GroupService {
         }
     }
 
+    async getGroupList() {
+        try {
+            return await getGroupList();
+        } catch (error) {
+            console.log(`Error getGroupList ${error}`)
+        }
+    }
+
     async getGroupData(group_uid) {
         try {
 
@@ -52,7 +60,7 @@ class GroupService {
             console.log(response)
 
             if (response.success) {
-                await DatabaseManager.set("data", group_uid, response.group)
+                // await DatabaseManager.set("data", group_uid, response.group)
 
                 return {
                     success: true,
@@ -73,7 +81,7 @@ class GroupService {
             const res = getStudentsUid(group_uid);
 
             if (res) {
-                await DatabaseManager.set("data", "activeGroup_stu", { ...res.data })
+                // await DatabaseManager.set("data", "activeGroup_stu", { ...res.data })
                 return {
                     success: true,
                     students: { ...res.data }

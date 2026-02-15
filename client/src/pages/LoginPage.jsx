@@ -1,36 +1,57 @@
-import { ContentView } from "../components/ui/ContentView/ContentView"
-import { useEffect } from 'react';
-import { useModalActions } from '../context/modalContext';
-import AuthModal from "../components/Modals/Auth/Auth.General";
-import "./PagesStyles.scss"
+import { ContentView } from "../components/ui/ContentView/ContentView";
+import { useEffect } from "react";
+import { useModalActions } from "../context/modalContext";
+import { useLocation } from "react-router-dom";
 
-const LoginPage = () => {
+import AuthModal from "../components/Modals/Auth/Auth.General";
+import AuthCreateModal from "../components/Modals/Auth/Auth.CreateAccount";
+import AuthPasswordModal from "../components/Modals/Auth/Auth.Password";
+
+import "./PagesStyles.scss";
+
+const AuthPage = () => {
     const { openModal } = useModalActions();
+    const location = useLocation();
 
     useEffect(() => {
-        // Автоматически открываем модальное окно при загрузке страницы
-        const openLoginModal = async () => {
+        const params = new URLSearchParams(location.search);
+        const mode = params.get("mode") || "login";
+
+        const open = async () => {
             try {
-                await openModal(AuthModal, {status: "idle", code: null, token: null, platform: null}, {
-                    title: 'Вход',
-                    showBack: true,
-                    showNext: false,
-                    disableClose:true,
-                    fullscreen: true,
-                });
+                switch (mode) {
+                    case "create":
+                        await openModal(AuthCreateModal, { username: "", password: "" }, {
+                            title: "Почти готово",
+                            disableClose: true,
+                            fullscreen: true,
+                        });
+                        break;
+
+                    case "password":
+                        await openModal(AuthPasswordModal, { password:"" }, {
+                            title: "Пароль",
+                            disableClose: true,
+                            fullscreen: true,
+                        });
+                        break;
+
+                    default:
+                        await openModal(AuthModal, { status: "idle" }, {
+                            title: "Вход",
+                            disableClose: true,
+                            fullscreen: true,
+                        });
+                }
             } catch (error) {
-                console.error('Failed to open login modal:', error);
+                console.error("Failed to open modal:", error);
             }
         };
 
-        openLoginModal();
-    }, [openModal]);
+        open();
+    }, [openModal, location.search]);
 
-    return (
-        <ContentView className="modal-fullscreen-solid">
-            {/* Можно добавить какой-то контент на фоне или индикатор загрузки */}
-        </ContentView>
-    );
-}
+    return <ContentView className="modal-fullscreen-solid" />;
+};
 
-export default LoginPage;
+export default AuthPage;

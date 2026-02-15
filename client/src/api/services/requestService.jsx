@@ -5,24 +5,28 @@ export class RequestService {
     static async request(url, options = {}) {
         const defaultOptions = {
             'ngrok-skip-browser-warning': 'true',
-            // credentials: 'include', // Отправляем куки с каждым запросом
         };
-        
-        // Получаем сессионный токен из кук
-        // const sessionToken = CookieManager.get('session_token');
+
+        // Получаем сессионный токен
         const sessionToken = await DatabaseManager.get('keys', 'session_token');
-        
-        const headers = {
+
+        // Базовые заголовки
+        const baseHeaders = {
             'Content-Type': 'application/json',
-            // 'ngrok-skip-browser-warning': 'true',
-            ...options.headers,
+            'ngrok-skip-browser-warning': 'true',
         };
-        
-        // Если есть токен сессии, добавляем его в Authorization header
+
+        // Добавляем токен если есть
         if (sessionToken) {
-            headers['Authorization'] = `Bearer ${sessionToken}`;
+            baseHeaders['Authorization'] = `Bearer ${sessionToken}`;
         }
-        
+
+        // Объединяем с пользовательскими заголовками
+        const headers = {
+            ...baseHeaders,
+            ...(options.headers || {})
+        };
+
         const response = await fetch(url, {
             ...defaultOptions,
             ...options,

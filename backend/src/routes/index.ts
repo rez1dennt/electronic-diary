@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import authRoutes from './auth';
+import authRoutes from './session';
 import accountRoutes from './account';
 import loginRoutes from './loginAttempts';
 import groupRoutes from './group';
@@ -15,9 +15,9 @@ const authMiddleware = getAuthMiddleware();
 const router = Router();
 
 // Основные маршруты
-router.use('/auth', authRoutes);
+router.use('/session', authRoutes);
 router.use('/account', authMiddleware, accountRoutes);
-router.use('/attempts', loginRoutes);
+router.use('/attempt', loginRoutes);
 router.use('/group', authMiddleware, groupRoutes);
 
 router.use('/invites', authMiddleware, invitrRoutes);

@@ -25,7 +25,6 @@ export function createAuthMiddleware() {
             
             // ПРИОРИТЕТ 1: Проверяем Authorization header (Bearer token)
             const authHeader = req.headers.authorization;
-            console.log(authHeader)
             if (authHeader && authHeader.startsWith('Bearer ')) {
                 token = authHeader.substring(7); // Убираем "Bearer "
             }
@@ -39,8 +38,6 @@ export function createAuthMiddleware() {
             if (!token) {
                 token = req.headers['x-session-token'] as string;
             }
-            
-            console.log('Получен токен:', token ? 'Да' : 'Нет');
             
             if (!token) {
                 return res.status(401).json({

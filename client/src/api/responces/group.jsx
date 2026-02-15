@@ -21,6 +21,10 @@ export async function getAllGroups() {
     return RequestService.post(`${API_URL}/group/all`, {});
 }
 
+export async function getGroupList() {
+    return RequestService.post(`${API_URL}/group/groups`, {});
+}
+
 
 
 export async function getGroupData(group_uid) {

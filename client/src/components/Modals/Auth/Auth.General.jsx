@@ -3,48 +3,37 @@ import { useModalData } from '../../../hook/useModalData';
 import { Layout } from '../../ui/layout/layout.jsx';
 import { Text } from '../../ui/text/text.jsx';
 import { ButtonStandartPrefab } from '../../ui/Prefabs/prefab.buttons.jsx';
-import { InputSuggestionsProvider } from '../../../context/InputSuggestionsContext.jsx';
 import { DigitView } from '../../ui/DigitView/DigitView';
 import { SectionModalDefault_Prefab } from '../../ui/Prefabs/prefab.section';
 import { LoadIcon, MaxLogo, TelegramLogo, VKLogo } from '../../ui/icons/icons.jsx';
 import { capitalize } from '../../Plugins/Functions.jsx';
-import { AuthServiceInstance } from '../../../api/services/authService.jsx';
-import { DatabaseManager } from '../../Plugins/Storage/DatabaseManager.jsx';
 import { useConfirmationCheck } from '../../../hook/useConfirmationCheck.jsx';
-import AuthCreateModal from './Auth.CreateAccount.jsx';
+import { AttemptServiceInstance } from '../../../api/services/attemptService';
+import { useAuth } from '../../../hook/useAuth';
+import { SessionServiceInstance } from '../../../api/services/sessionService';
 
 
 const AuthModal = ({ close, step }) => {
-    const { nextStep, replaceModal } = useModalActions(); // вперед/назад
+    const { nextStep } = useModalActions(); // вперед/назад
     const { getField, setData, getData } = useModalData(); // работа с данными контекста
+    const { refresh } = useAuth();
 
-    const handlePlatformAuth = async (platform) => {
+    const handlePlatformAttempt = async (platform) => { // создаем попытку
         try {
-            // Проверяем сессию
-            // const token = CookieManager.get("session_token") || -1;
-            const token = await DatabaseManager.get("keys", "session_token") || -1;
-            const res = await AuthServiceInstance.checkSession(token, platform);
+            const attempt = await AttemptServiceInstance.createAttempt(platform);
 
-            if (res.success && !res.needsCode) {
-                // Если не нужен код, сразу переходим в аккаунт
-                window.location.href = '/account';
-                close();
-            } else if (res.needsCode) {
-
+            if (attempt.success && attempt.code != null) { // вносим данные
                 setData({
                     ...getData(),
-                    code: res.code,
+                    code: attempt.code,
                     platform: platform,
-                    token: res.token
+                    token: attempt.token
                 })
 
-                // Переходим к шагу с кодом
-                if (res.code != null) {
-                    nextStep();
-                }
+                nextStep();
             }
         } catch (error) {
-            console.error('Auth error:', error);
+            console.error('AuthModal error:', error);
             // Можно добавить уведомление об ошибке
         }
     };
@@ -56,18 +45,14 @@ const AuthModal = ({ close, step }) => {
         }
     };
 
-    useConfirmationCheck(
+    const handleCode = async (id) => {
+        const res = await SessionServiceInstance.checkCode(getField("platform"), getField("token"), getField("code"), id);
+    };
+
+    useConfirmationCheck( // проверяем попытку (успешна или нет)
         step === 1 ? getField("token") : null, // Передаем токен только на шаге 1
         async () => {
-            replaceModal(AuthCreateModal, { name: "", password: "" }, {
-                title: "Почти готово",
-                disableClose: true,
-                fullscreen: true
-            })
-        },
-        async () => {
-            window.location.href = '/account';
-            close();
+            refresh();
         }
     );
 
@@ -83,11 +68,11 @@ const AuthModal = ({ close, step }) => {
                         <SectionModalDefault_Prefab title="Входите через \nлюбимый мессенджер" description="Используйте любой удобный сервис и начинайте выставлять отметки!">
                             <Layout orientation="vertical" gap="8px">
                                 <ButtonStandartPrefab icon={<TelegramLogo colored={true}/>} weight="medium" size="small" isCapsule={true} variant="inverted" title="Telegram"
-                                    onClick={() => handlePlatformAuth("telegram")}/>
+                                    onClick={() => handlePlatformAttempt("telegram")}/>
                                 <ButtonStandartPrefab disabled={true} icon={<MaxLogo colored={true}/>} weight="medium" size="small" isCapsule={true} variant="inverted" title="Max"
-                                    onClick={() => handlePlatformAuth("max")}/>
+                                    onClick={() => handlePlatformAttempt("max")}/>
                                 <ButtonStandartPrefab disabled={true} icon={<VKLogo colored={true}/>} weight="medium" size="small" isCapsule={true} variant="inverted" title="VK"
-                                    onClick={() => handlePlatformAuth("vk")}/>
+                                    onClick={() => handlePlatformAttempt("vk")}/>
                             </Layout>
                         </SectionModalDefault_Prefab>
                     </Layout>
@@ -107,6 +92,7 @@ const AuthModal = ({ close, step }) => {
                             <Layout orientation="vertical" gap="8px">
                                 <ButtonStandartPrefab onClick={() => handleOpen()} weight="medium" size="small" variant="primary" title={`Перейти в ${capitalize(getField("platform"))}`} />
                                 <ButtonStandartPrefab icon={<LoadIcon size="small"/>} weight="medium" size="small" variant="transparent" disabled={true} title="Новый через 5:00" />
+                                <ButtonStandartPrefab onClick={() => handleCode("0002")} weight="medium" size="small" variant="transparent" title="DEV: Accept code" />
                             </Layout>
                         </SectionModalDefault_Prefab>
                     </Layout>
@@ -117,9 +103,7 @@ const AuthModal = ({ close, step }) => {
     }
 
     return (
-        <InputSuggestionsProvider>
-            {render()}
-        </InputSuggestionsProvider>
+            render()
     )
 };
 

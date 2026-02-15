@@ -18,7 +18,7 @@ const ActivitiesPage = lazy(() => import('../../pages/ActivitiesPage.jsx'));
 const DocumentsPage = lazy(() => import('../../pages/DocumentsPage.jsx'));
 const ServicesPage = lazy(() => import('../../pages/ServicesPage.jsx'));
 
-import InvitePage from '../../pages/InvitePage.jsx';
+// import InvitePage from '../../pages/InvitePage.jsx';
 
 
 const Router = memo(() => {
@@ -35,20 +35,20 @@ const Router = memo(() => {
                     </LoginPage>
                 } />
 
-                <Route path="/invite/:inviteId/" element={
+                {/* <Route path="/invite/:inviteId/" element={
                     <InvitePage />
-                } />
+                } /> */}
 
                 {/* Account (protected) */}
                 <Route path="/account" element={
-                    <ProtectedRoute requireAuth={true}>
+                    <ProtectedRoute requireUnlock>
 
                         <AccountPage />
                     </ProtectedRoute>
                 } />
 
                 <Route path="/settings" element={
-                    <ProtectedRoute requireAuth={true}>
+                    <ProtectedRoute requireUnlock>
 
                         <SettingsPage />
                     </ProtectedRoute>
@@ -56,7 +56,7 @@ const Router = memo(() => {
 
                 {/* Group public (protected) */}
                 <Route path="/group/:groupId/" element={
-                    <ProtectedRoute requireAuth={true}>
+                    <ProtectedRoute requireUnlock>
                         {/* <GroupProvider> */}
                         <Home />
                         {/* </GroupProvider> */}
@@ -64,28 +64,28 @@ const Router = memo(() => {
                 } />
 
                 <Route path="/group/:groupId/timetable" element={
-                    <ProtectedRoute requireAuth={true}>
+                    <ProtectedRoute requireUnlock>
 
                         <TimeTable />
                     </ProtectedRoute>
                 } />
 
                 <Route path="/group/:groupId/group/grades" element={
-                    <ProtectedRoute requireAuth={true}>
+                    <ProtectedRoute requireUnlock={true}>
 
                         <NewGradesPage />
                     </ProtectedRoute>
                 } />
 
                 <Route path="/group/:groupId/group/" element={
-                    <ProtectedRoute requireAuth={true}>
+                    <ProtectedRoute requireUnlock={true}>
                         <GroupPage />
                     </ProtectedRoute>
                 } />
                 <Route
                     path="/group/:groupId/group/moderators"
                     element={
-                        <ProtectedRoute requireAuth={true}>
+                        <ProtectedRoute requireUnlock={true}>
                             <AdminPage />
                         </ProtectedRoute>
                     }
@@ -93,7 +93,7 @@ const Router = memo(() => {
                 <Route
                     path="/group/:groupId/group/activities"
                     element={
-                        <ProtectedRoute requireAuth={true}>
+                        <ProtectedRoute requireUnlock={true}>
                             <ActivitiesPage />
                         </ProtectedRoute>
                     }
@@ -101,7 +101,7 @@ const Router = memo(() => {
                 <Route
                     path="/group/:groupId/group/documents"
                     element={
-                        <ProtectedRoute requireAuth={true}>
+                        <ProtectedRoute requireUnlock={true}>
                             <DocumentsPage />
                         </ProtectedRoute>
                     }
@@ -109,7 +109,7 @@ const Router = memo(() => {
                 <Route
                     path="/group/:groupId/group/services"
                     element={
-                        <ProtectedRoute requireAuth={true}>
+                        <ProtectedRoute requireUnlock={true}>
                             <ServicesPage />
                         </ProtectedRoute>
                     }

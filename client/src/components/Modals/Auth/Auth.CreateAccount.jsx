@@ -2,218 +2,124 @@ import { useModalActions } from "../../../context/modalContext";
 import { useModalData } from "../../../hook/useModalData";
 import { Layout } from "../../ui/layout/layout.jsx";
 import { ButtonStandartPrefab } from "../../ui/Prefabs/prefab.buttons.jsx";
-import { InputSuggestionsProvider } from "../../../context/InputSuggestionsContext.jsx";
 import {
     SectionModalDefault_Prefab,
     SectionModalDefault_Input_Prefab
 } from "../../ui/Prefabs/prefab.section";
-import { useCallback, useEffect, useRef, useState } from "react";
+
+import { useMemo } from "react";
+import { useInputValue, useInputStore } from "../../../hook/useInputStore.Hooks.jsx";
 import { AccountServiceInstance } from "../../../api/services/accountService.jsx";
 
 const AuthCreateModal = ({ step }) => {
-    const { nextStep, setStep } = useModalActions();
+    const { nextStep, setStep, closeModal } = useModalActions();
     const { getField, setField } = useModalData();
+    const { getValue } = useInputStore();
 
-    const nameRef = useRef(null);
-    const passRef = useRef(null);
-    const repeatRef = useRef(null);
+    // 🔥 значения из InputStore
+    const name = useInputValue("name");
+    const password = useInputValue("password");
+    const repeat = useInputValue("repeatPassword");
 
-    const [localName, setLocalName] = useState("");
-    const [localPass, setLocalPass] = useState("");
-    const [localRepeat, setLocalRepeat] = useState("");
+    // ===============================
+    // VALIDATION
+    // ===============================
+    const nameStatus = useMemo(() => {
+        const v = (name ?? "").trim();
+        if (!v) return "idle";
+        if (v.length <= 3) return "short";
+        if (v.toLowerCase() === "admin") return "taken";
+        return "idle";
+    }, [name]);
 
-    // отдельные статусы (а не один на всё)
-    const [nameStatus, setNameStatus] = useState("idle");     // idle | short | taken
-    const [passStatus, setPassStatus] = useState("idle");     // idle | weak
-    const [repeatStatus, setRepeatStatus] = useState("mismatch"); // idle | mismatch
+    const passStatus = useMemo(() => {
+        if (!password) return "idle";
+        return password.length < 6 ? "weak" : "idle";
+    }, [password]);
 
-    /* ---------- STEP INIT (только по step) ---------- */
-    useEffect(() => {
-        if (step === 1) {
-            const v = getField("name") ?? "";
-            setLocalName(v);
-            setNameStatus(v.trim().length > 3 ? "idle" : "short");
-        }
+    const repeatStatus = useMemo(() => {
+        if (!repeat) return "mismatch";
+        return repeat === password ? "idle" : "mismatch";
+    }, [repeat, password]);
 
-        if (step === 2) {
-            const v = getField("password") ?? "";
-            setLocalPass(v);
-            setPassStatus(v.length >= 6 ? "idle" : "weak");
-        }
-
-        if (step === 3) {
-            // повтор пароля всегда начинаем пустым
-            setLocalRepeat("");
-            setRepeatStatus("mismatch");
-        }
-        // ВАЖНО: намеренно зависим только от step,
-        // иначе getField может триггерить эффект и перетирать ввод.
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [step]);
-
-    /* ---------- HANDLERS ---------- */
-    const handleNameChange = useCallback((e) => {
-        const v = e.target.value;
-        setLocalName(v);
-
-        const trimmed = v.trim();
-        if (trimmed.length <= 3) {
-            setNameStatus("short");
-            return;
-        }
-
-        // пример проверки "занято"
-        if (trimmed.toLowerCase() === "admin") {
-            setNameStatus("taken");
-            return;
-        }
-
-        setNameStatus("idle");
-    }, []);
-
-    const handlePassChange = useCallback((e) => {
-        const v = e.target.value;
-        setLocalPass(v);
-        setPassStatus(v.length >= 6 ? "idle" : "weak");
-    }, []);
-
-    const handleRepeatChange = useCallback((e) => {
-        const v = e.target.value;
-        setLocalRepeat(v);
-
-        const realPass = localPass || (getField("password") ?? "");
-        setRepeatStatus(v === realPass ? "idle" : "mismatch");
-    }, [localPass, getField]);
-
-    /* ---------- SUBMIT ---------- */
-    const handleNextField = useCallback((value, field) => {
+    // ===============================
+    // ACTIONS
+    // ===============================
+    const commitField = (field, value) => {
         setField(field, value);
         nextStep();
-    }, [nextStep, setField]);
+    };
 
-    const handleNameNext = useCallback(() => {
-        const current = (nameRef.current?.value ?? localName).trim();
-
-        if (current.length <= 3) {
-            setNameStatus("short");
-            return;
-        }
-
-        if (current.toLowerCase() === "admin") {
-            setNameStatus("taken");
-            return;
-        }
-
-        handleNextField(current, "name");
-    }, [localName, handleNextField]);
-
-    const handlePassNext = useCallback(() => {
-        const current = (passRef.current?.value ?? localPass);
-
-        if (current.length < 6) {
-            setPassStatus("weak");
-            return;
-        }
-
-        handleNextField(current, "password");
-    }, [localPass, handleNextField]);
-
-    const handleRepeatNext = useCallback(async () => {
-        const realPass = localPass || (getField("password") ?? "");
-        const current = (repeatRef.current?.value ?? localRepeat);
-
-        if (current !== realPass) {
-            setRepeatStatus("mismatch");
-            return;
-        }
-
+    const handleRegister = async () => {
         try {
+            // 🔥 Получаем актуальные значения напрямую из InputStore
+            const actualName = getValue("name");
+            const actualPassword = getValue("password");
+
             const result = await AccountServiceInstance.createAccount(
-                getField('username'),
-                getField('password')
+                actualName,
+                actualPassword
             );
 
             if (result.success) {
-                const enc_key = await DatabaseManager.get("keys", "account_enc_key")
-                const enc_iv = await DatabaseManager.get("keys", "account_iv")
-                const enc_salt = await DatabaseManager.get("keys", "account_salt")
-
-                const key = await decryptPrivateKeyWithPassword(enc_key, enc_iv, password, enc_salt);
-
-                if (key) {
-                    await DatabaseManager.set("data", "private_key", key)
-                }
-
-                // Перезагружаем страницу для обновления состояния
-                window.location.href = '/account';
+                closeModal();
             } else {
                 console.error("Ошибка регистрации:", result.error);
             }
         } catch (err) {
             console.error("❌ Ошибка при регистрации:", err);
         }
-    }, [localPass, localRepeat, nextStep, getField]);
+    };
 
-    /* ---------- RENDER ---------- */
+    // ===============================
+    // RENDER
+    // ===============================
     const render = () => {
         switch (step) {
             case 0:
                 return (
-                        <SectionModalDefault_Prefab
-                            title={"Осталось\nчуть-чуть"}
-                            description="Нам нужно чтобы вы указали важные данные для завершения регистрации "
-                        >
-                            <Layout orientation="vertical" gap="8px">
-                                <ButtonStandartPrefab
-                                    weight="medium"
-                                    size="small"
-                                    variant="primary"
-                                    title="Закончить"
-                                    onClick={nextStep}
-                                />
-                                <ButtonStandartPrefab
-                                    size="small"
-                                    variant="secondary"
-                                    title="У меня есть аккаунт"
-                                    onClick={() => setStep(6)}
-                                />
-                            </Layout>
-                        </SectionModalDefault_Prefab>
+                    <SectionModalDefault_Prefab
+                        title={"Осталось\nчуть-чуть"}
+                        description="Нам нужно чтобы вы указали важные данные для завершения регистрации"
+                    >
+                        <Layout orientation="vertical" gap="8px">
+                            <ButtonStandartPrefab title="Закончить" onClick={nextStep} />
+                            <ButtonStandartPrefab
+                                variant="secondary"
+                                title="У меня есть аккаунт"
+                                onClick={() => setStep(6)}
+                            />
+                        </Layout>
+                    </SectionModalDefault_Prefab>
                 );
 
             case 1:
                 return (
-                        <SectionModalDefault_Input_Prefab
-                            ref={nameRef}
-                            id="name"
-                            value={localName}
-                            onChange={handleNameChange}
-                            placeholder="моя метка"
-                            description="Как к вам обращаться в Метке?"
-                            tip={
-                                nameStatus === "short"
-                                    ? "Минимум 4 символа"
-                                    : nameStatus === "taken"
-                                        ? "Имя занято"
-                                        : ""
-                            }
-                            colorTip={nameStatus !== "idle" ? "var(--color-red)" : ""}
-                        >
-                            <ButtonStandartPrefab
-                                disabled={nameStatus !== "idle"}
-                                title="Продолжить"
-                                onClick={handleNameNext}
-                            />
-                        </SectionModalDefault_Input_Prefab>
+                    <SectionModalDefault_Input_Prefab
+                        id="name"
+                        placeholder="моя метка"
+                        description="Как к вам обращаться в Метке?"
+                        tip={
+                            nameStatus === "short"
+                                ? "Минимум 4 символа"
+                                : nameStatus === "taken"
+                                    ? "Имя занято"
+                                    : ""
+                        }
+                        colorTip={nameStatus !== "idle" ? "var(--color-red)" : ""}
+                    >
+                        <ButtonStandartPrefab
+                            disabled={nameStatus !== "idle"}
+                            title="Продолжить"
+                            onClick={() => commitField("name", name)}
+                        />
+                    </SectionModalDefault_Input_Prefab>
                 );
 
             case 2:
                 return (
                     <SectionModalDefault_Input_Prefab
-                        ref={passRef}
                         id="password"
-                        value={localPass}
-                        onChange={handlePassChange}
                         placeholder="Пароль"
                         description="Придумайте пароль"
                         tip={passStatus === "weak" ? "Минимум 6 символов" : ""}
@@ -222,7 +128,7 @@ const AuthCreateModal = ({ step }) => {
                         <ButtonStandartPrefab
                             disabled={passStatus !== "idle"}
                             title="Продолжить"
-                            onClick={handlePassNext}
+                            onClick={() => commitField("password", password)}
                         />
                     </SectionModalDefault_Input_Prefab>
                 );
@@ -230,10 +136,7 @@ const AuthCreateModal = ({ step }) => {
             case 3:
                 return (
                     <SectionModalDefault_Input_Prefab
-                        ref={repeatRef}
                         id="repeatPassword"
-                        value={localRepeat}
-                        onChange={handleRepeatChange}
                         placeholder="Повторите пароль"
                         description="Введите пароль ещё раз"
                         tip={repeatStatus === "mismatch" ? "Пароли не совпадают" : ""}
@@ -241,8 +144,8 @@ const AuthCreateModal = ({ step }) => {
                     >
                         <ButtonStandartPrefab
                             disabled={repeatStatus !== "idle"}
-                            title="Продолжить"
-                            onClick={handleRepeatNext}
+                            title="Зарегистрироваться"
+                            onClick={handleRegister}
                         />
                     </SectionModalDefault_Input_Prefab>
                 );
@@ -260,11 +163,11 @@ const AuthCreateModal = ({ step }) => {
         }
     };
 
-    return <InputSuggestionsProvider>
+    return (
         <Layout orientation="vertical" className="no-content-view" gap="100px">
             {render()}
         </Layout>
-    </InputSuggestionsProvider>;
+    );
 };
 
 AuthCreateModal.maxSteps = 6;

@@ -15,8 +15,6 @@ export class AccountController {
             }
             
             const { username, public_key, private_key, hash, salt, iv } = req.body;
-            console.log(req.user)
-            console.log(req.body)
             
             // Используем req.user.id вместо session.account_id
             const account = await AccountServiceInstance.createAccount(

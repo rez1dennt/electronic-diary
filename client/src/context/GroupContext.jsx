@@ -1,64 +1,115 @@
-import { createContext, useContext, useEffect, useState } from "react";
-import { useParams, useNavigate } from "react-router-dom";
-import { DatabaseManager } from "../components/Plugins/Storage/DatabaseManager";
+// context/GroupContext.jsx
+import { createContext, useContext, useEffect, useState, useCallback } from "react";
+import { useParams } from "react-router-dom";
+import { useAuth } from "../hook/useAuth";
 import { GroupServiceInstance } from "../api/services/groupService";
 
-const GroupContext = createContext(null);
+export const GroupContext = createContext(null);
 
 export const GroupProvider = ({ children }) => {
     const { groupId } = useParams();
-    const navigate = useNavigate();
+    const auth = useAuth();
 
     const [state, setState] = useState({
-        group: null,
-        loading: true,
+        groups: [],
+        currentGroup: null,
+        membership: null,
+        loading: false,
         error: null,
     });
 
+    // ========================================
+    // 🔹 Загрузка списка групп пользователя
+    // ========================================
+    const loadGroups = useCallback(async () => {
+        try {
+            setState(prev => ({ ...prev, loading: true }));
+
+            // 🔥 TODO: запрос на сервер
+            const response = await GroupServiceInstance.getGroupList();
+
+            if (!response.success) throw new Error("Не удалось загрузить группы");
+
+            setState(prev => ({
+                ...prev,
+                groups: response.groups,
+                loading: false,
+            }));
+        } catch (e) {
+            console.error(e);
+            setState(prev => ({
+                ...prev,
+                loading: false,
+                error: e.message,
+            }));
+        }
+    }, [auth.token]);
+
+    // ========================================
+    // 🔹 Проверка членства + загрузка данных группы
+    // ========================================
+    const loadGroupMembership = useCallback(async (id) => {
+        try {
+            setState(prev => ({ ...prev, loading: true }));
+
+            // 🔥 TODO: запрос на сервер
+            // const response = await GroupServiceInstance.checkMembership(id, auth.token);
+
+            const response = {
+                success: true,
+                group: { groupId: id, groupName: "Dev Team", groupType: "work" },
+                membership: {
+                    role: "admin",
+                    joinedAt: "2024-01-01",
+                },
+            };
+
+            if (!response.success) {
+                throw new Error("Пользователь не состоит в группе");
+            }
+
+            setState(prev => ({
+                ...prev,
+                currentGroup: response.group,
+                membership: response.membership,
+                loading: false,
+            }));
+        } catch (e) {
+            console.error(e);
+            setState(prev => ({
+                ...prev,
+                loading: false,
+                error: e.message,
+            }));
+        }
+    }, [auth.token]);
+
+    // ========================================
+    // 🔹 Запуск после готовности Auth
+    // ========================================
+    useEffect(() => {
+        if (!auth.initialized || !auth.isAuthenticated || !auth.isUnlocked) return;
+
+        loadGroups();
+    }, [auth.initialized, auth.isAuthenticated, auth.isUnlocked, loadGroups]);
+
+    // ========================================
+    // 🔹 При переходе в конкретную группу
+    // ========================================
     useEffect(() => {
         if (!groupId) return;
+        if (!auth.isUnlocked) return;
 
-        const loadGroup = async () => {
-            try {
-                // 1. пробуем IndexedDB
-                const cached = await DatabaseManager.get("data", groupId);
-                console.log(groupId)
+        loadGroupMembership(groupId);
+    }, [groupId, auth.isUnlocked, loadGroupMembership]);
 
-                if (cached) {
-                    setState({ group: cached, loading: false, error: null });
-                    return;
-                }
+    // ========================================
+    const value = {
+        ...state,
+        reloadGroups: loadGroups,
+    };
 
-                // 2. грузим с сервера
-                const response = await GroupServiceInstance.getGroupData(groupId);
-
-                if (!response?.success) {
-                    // navigate("/account", { replace: true });
-                    return;
-                }
-
-                // 3. сохраняем
-                await DatabaseManager.set("data", groupId, response.group);
-
-                setState({
-                    group: response.group,
-                    loading: false,
-                    error: null,
-                });
-            } catch (e) {
-                console.error(e);
-                // navigate("/account", { replace: true });
-            }
-        };
-
-        loadGroup();
-    }, [groupId]);
-
-    return (
-        <GroupContext.Provider value={state}>
-            {children}
-        </GroupContext.Provider>
-    );
+    return <GroupContext.Provider value={value}>{children}</GroupContext.Provider>;
 };
 
 export const useGroup = () => {

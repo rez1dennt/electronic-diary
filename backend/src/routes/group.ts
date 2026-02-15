@@ -9,6 +9,7 @@ const groupController = new GroupController();
 // Все основные маршруты ПРЕЖДЕ middleware
 router.post('/createGroup', groupController.createGroup.bind(groupController));
 router.post('/all', groupController.getAllGroupsUID.bind(groupController));
+router.post('/groups', groupController.getGroupList.bind(groupController));
 
 // scoped routes - с :id
 routerScoped.post('/getPublic', groupController.getGroupPublicData.bind(groupController))

@@ -13,6 +13,8 @@ const DropdownMenu = React.memo(({
                                    onValueChange,
                                    initialValue,
                                    textVariant = "title",
+                                   textSize = "default",
+                                   textWeight = "regular",
                                    textDimmed = true,
                                    ...props
                                  }) => {
@@ -137,9 +139,9 @@ const DropdownMenu = React.memo(({
         className="dropdownMenu__children layout__gap_standart"
       >
         {selectedValue ? (
-          <Text variant={textVariant} dimmed={textDimmed}>{selectedValue.label}</Text>
+          <Text size={textSize} weight={textWeight} dimmed={textDimmed}>{selectedValue.label}</Text>
         ) : (
-          <Text variant={textVariant} dimmed={textDimmed}>{children}</Text>
+            <Text size={textSize} weight={textWeight} dimmed={textDimmed}>{children}</Text>
         )}
         <ChevronDownIcon className="dropdownMenu__chevron" size="small" />
       </Layout>

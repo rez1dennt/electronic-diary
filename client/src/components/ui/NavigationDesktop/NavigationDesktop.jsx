@@ -23,7 +23,7 @@ const NavigationDesktop = React.memo(({
                                       }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user } = useAuth();
+  const { username } = useAuth();
   
   // Определяем текущий groupId из пути
   const groupMatch = location.pathname.match(/\/group\/([^/]+)/);
@@ -85,7 +85,7 @@ const NavigationDesktop = React.memo(({
         <Layout className="navigationDesktop__account" onClick={() => navigate("/account")}> {/** только если в группе */}
           <MetkaLogoInverted size="xlarge"/>
           <Layout orientation="vertical">
-            <Text weight="semibold" size="header-card">@метка</Text>
+            <Text weight="semibold" size="header-card">@{username}</Text>
             <Text weight="medium" size="default" dimmed={true}>Аккаунт</Text>
           </Layout>
         </Layout>

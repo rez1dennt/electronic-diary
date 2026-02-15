@@ -11,10 +11,10 @@ class AccountService {
 
             if (response.success) {
                 // Сохраняем данные в локальное хранилище
-                await DatabaseManager.set("keys", "account_enc_key", response.account.private_key);
-                await DatabaseManager.set("keys", "account_iv", response.account.iv);
-                await DatabaseManager.set("keys", "account_salt", response.account.salt);
-                await DatabaseManager.set("data", "public_key", response.account.public_key);
+                // await DatabaseManager.set("keys", "account_enc_key", response.account.private_key);
+                // await DatabaseManager.set("keys", "account_iv", response.account.iv);
+                // await DatabaseManager.set("keys", "account_salt", response.account.salt);
+                // await DatabaseManager.set("data", "public_key", response.account.public_key);
 
                 return {
                     success: true,
@@ -58,14 +58,6 @@ class AccountService {
                 salt
             );
 
-            console.log("Ключи созданы:", {
-                privateKeyLength: privateKeyPem.length,
-                publicKeyLength: publicKeyPem.length,
-                saltLength: salt.length,
-                publicKeyPreview: publicKeyPem.substring(0, 100) + "...",
-                privateKeyPempreview: privateKeyPem.substring(0, 100) + "..."
-            });
-
             const validationHash = await generateHash(password, salt)
 
             // 5. Отправляем данные на сервер
@@ -80,20 +72,11 @@ class AccountService {
 
             console.log(response)
 
-            if (response.success) {
-                // Сохраняем данные локально
-                await DatabaseManager.set("data", "username", username);
-                await DatabaseManager.set("keys", "account_enc_key", encryptedPrivateKey.encryptedKey);
-                await DatabaseManager.set("keys", "account_iv", encryptedPrivateKey.iv);
-                await DatabaseManager.set("keys", "account_salt", salt);
-                await DatabaseManager.set("data", "public_key", publicKeyPem);
+            if (response.success) { // новое: перезагружаем страницу, чтобы контекст авторизации начал действовать вновь
 
                 console.log("Аккаунт успешно создан");
                 return {
-                    success: true,
-                    message: "Аккаунт создан успешно",
-                    username: username,
-                    salt: salt
+                    success: true
                 };
             } else {
                 throw new Error(response.message || "Ошибка создания аккаунта");
@@ -101,27 +84,6 @@ class AccountService {
             
         } catch (error) {
             console.error("ELSE Ошибка создания аккаунта:", error);
-            throw error;
-        }
-    }
-
-    async decryptAccountKey(encryptedKeyBase64, ivBase64, saltBase64, password) {
-        try {
-            // Здесь будет логика расшифровки приватного ключа при входе
-            // Используй crypto.subtle.decrypt
-            
-            // 1. Создаем ключ из пароля и соли
-            // 2. Расшифровываем приватный ключ
-            // 3. Импортируем ключ обратно в CryptoKey
-            
-            // Эта функция будет использоваться при входе в аккаунт
-            console.log("Расшифровка ключа аккаунта...");
-            
-            // TODO: Реализовать логику расшифровки
-            
-            return null;
-        } catch (error) {
-            console.error("Ошибка расшифровки ключа:", error);
             throw error;
         }
     }
