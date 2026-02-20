@@ -1,24 +1,37 @@
-import { createGroup, getAllGroups, getGroupData, getGroupList, getStudentsUid } from "../responces/group";
+import { createGroup, getAllStudents, checkInGroup, getGroupData, getGroupList, getStudentsUid } from "../responces/group";
 import { DatabaseManager } from "../../components/Plugins/Storage/DatabaseManager";
 
 class GroupService {
     constructor() {
     }
 
-    async createGroup({ owner_student_uid, max_students, students, group_name = '', group_type = 'study' }) {
+    async createGroup({
+        owner_student_uid,
+        max_students,
+        students,
+        subgroups,
+        group_name = '',
+        group_type = 'study'
+    }) {
         try {
-            console.log({ owner_student_uid, max_students, students, group_name, group_type })
 
-            const res = await createGroup(owner_student_uid, max_students, students, group_name, '', group_type)
-            if (res) {
+            const res = await createGroup({
+                owner_student_uid,
+                max_students,
+                students,
+                subgroups,
+                group_name,
+                group_type
+            });
+
+            if (res?.success) {
                 return {
                     success: true,
                     group: { ...res.group }
-                }
+                };
             }
-            return {
-                success: false
-            };
+
+            return { success: false };
 
         } catch (error) {
             console.error("Error creating group:", error);
@@ -26,24 +39,25 @@ class GroupService {
         }
     }
 
-    async getAllGroups() {
-        try {
 
-            const response = await getAllGroups();
-            console.log(response)
+    // async getAllGroups() {
+    //     try {
 
-            if (response.success) {
-                // await DatabaseManager.set("data", "groups_uid", response.groups)
+    //         const response = await getAllGroups();
+    //         console.log(response)
 
-                return {
-                    success: true,
-                    groups: response.groups
-                }
-            }
-        } catch (error) {
-            console.log(`Error ${error}`)
-        }
-    }
+    //         if (response.success) {
+    //             // await DatabaseManager.set("data", "groups_uid", response.groups)
+
+    //             return {
+    //                 success: true,
+    //                 groups: response.groups
+    //             }
+    //         }
+    //     } catch (error) {
+    //         console.log(`Error ${error}`)
+    //     }
+    // }
 
     async getGroupList() {
         try {
@@ -90,6 +104,52 @@ class GroupService {
             return {
                 success: false
             }
+
+        } catch (error) {
+            console.log("Error get students uid: ", error)
+            return {
+                success: false
+            }
+        }
+    }
+
+    async checkInGroup(group_uid) {
+        try {
+            if (!group_uid) {
+                throw new Error("group_uid аутентификации не найден");
+            }
+
+            const res = checkInGroup(group_uid);
+
+            if (!res) {
+                return {
+                    success: false
+                }
+            }
+            return res;
+
+        } catch (error) {
+            console.log("Error get students uid: ", error)
+            return {
+                success: false
+            }
+        }
+    }
+
+    async getAllStudents(group_uid) {
+        try {
+            if (!group_uid) {
+                throw new Error("group_uid аутентификации не найден");
+            }
+
+            const res = getAllStudents(group_uid);
+
+            if (!res) {
+                return {
+                    success: false
+                }
+            }
+            return res;
 
         } catch (error) {
             console.log("Error get students uid: ", error)

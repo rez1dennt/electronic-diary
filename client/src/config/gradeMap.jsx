@@ -5,6 +5,7 @@ export const GRADE_MAP = {
         '2': { title: 'Плохо', color: 'red' },
         'н': { title: 'Не был', color: 'red' },
         '': { title: 'Нет оценки', color: 'default' },
+        'null': { title: '', color: 'default' },
         'з': { title: 'Зачёт', color: 'green' },
         'нз': { title: 'Незачёт', color: 'red' },
         'б': { title: 'Болеет', color: 'blue' },

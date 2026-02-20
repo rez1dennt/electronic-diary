@@ -3,113 +3,175 @@ import { createContext, useContext, useEffect, useState, useCallback } from "rea
 import { useParams } from "react-router-dom";
 import { useAuth } from "../hook/useAuth";
 import { GroupServiceInstance } from "../api/services/groupService";
+import { decryptWithPrivateKey, decryptWithGroupKey } from "../api/services/cryptoService";
+import { DatabaseManager } from "../components/Plugins/Storage/DatabaseManager";
 
 export const GroupContext = createContext(null);
 
 export const GroupProvider = ({ children }) => {
-    const { groupId } = useParams();
+    const { groupId } = useParams(); // group UID
     const auth = useAuth();
 
     const [state, setState] = useState({
-        groups: [],
         currentGroup: null,
-        membership: null,
+
+        student_uid: null,
+        subgroup_index: null,
+        isModerator: false,
+
+        groupKey: null,
+        gradeKey: null,
+
+        grades: [],
+        ModeratorStudentsData: [],
+
         loading: false,
         error: null,
     });
 
     // ========================================
-    // 🔹 Загрузка списка групп пользователя
+    // 🔹 Найти группу из AuthContext
     // ========================================
-    const loadGroups = useCallback(async () => {
+    const resolveCurrentGroup = useCallback(() => {
+        if (!auth.groupsLoaded) return null;
+        return auth.groups.find(g => g.group_uid === groupId) || null;
+    }, [auth.groups, auth.groupsLoaded, groupId]);
+
+    // ========================================
+    // 🔹 Загрузка студентов (только для модератора)
+    // ========================================
+    const loadModeratorStudents = useCallback(async (group_key) => {
         try {
-            setState(prev => ({ ...prev, loading: true }));
+            const response = await GroupServiceInstance.getAllStudents(groupId);
 
-            // 🔥 TODO: запрос на сервер
-            const response = await GroupServiceInstance.getGroupList();
+            if (!response.success) return [];
 
-            if (!response.success) throw new Error("Не удалось загрузить группы");
+            const students = await Promise.all(
+                response.data.map(async (student) => {
+                    // если студент разрешён → расшифровать gradeKey
+                    if (student.moderator_grade_key && student.moderator_grade_iv && group_key) {
+                        const decryptedKey = await decryptWithGroupKey(
+                            student.moderator_grade_key,
+                            student.moderator_grade_iv,
+                            group_key
+                        );
 
-            setState(prev => ({
-                ...prev,
-                groups: response.groups,
-                loading: false,
-            }));
-        } catch (e) {
-            console.error(e);
-            setState(prev => ({
-                ...prev,
-                loading: false,
-                error: e.message,
-            }));
+                        return {
+                            ...student,
+                            gradeKey: decryptedKey,
+                        };
+                    }
+
+                    return student;
+                })
+            );
+
+            return students;
+        } catch (err) {
+            console.error("Moderator students load error:", err);
+            return [];
         }
-    }, [auth.token]);
+    }, [groupId, state.groupKey]);
+
 
     // ========================================
-    // 🔹 Проверка членства + загрузка данных группы
+    // 🔹 Загрузка group session
     // ========================================
-    const loadGroupMembership = useCallback(async (id) => {
+    const loadGroupSession = useCallback(async (uid) => {
         try {
-            setState(prev => ({ ...prev, loading: true }));
+            setState(prev => ({ ...prev, loading: true, error: null }));
 
-            // 🔥 TODO: запрос на сервер
-            // const response = await GroupServiceInstance.checkMembership(id, auth.token);
-
-            const response = {
-                success: true,
-                group: { groupId: id, groupName: "Dev Team", groupType: "work" },
-                membership: {
-                    role: "admin",
-                    joinedAt: "2024-01-01",
-                },
-            };
+            const response = await GroupServiceInstance.checkInGroup(uid);
 
             if (!response.success) {
-                throw new Error("Пользователь не состоит в группе");
+                throw new Error(response.error || "Нет доступа к группе");
             }
 
-            setState(prev => ({
-                ...prev,
-                currentGroup: response.group,
-                membership: response.membership,
+            const data = response.data;
+
+            // 🔐 Расшифровка ключей
+            const decryptedGroupKey = data.moderator_group_key
+                ? await decryptWithPrivateKey(data.moderator_group_key, auth.privateKey)
+                : null;
+
+            const decryptedGradeKey = data.grade_key
+                ? await decryptWithPrivateKey(data.grade_key, auth.privateKey)
+                : null;
+
+            let moderatorStudents = [];
+
+            // 🔥 если модератор → грузим студентов
+            if (data.is_moderator) {
+                moderatorStudents = await loadModeratorStudents(decryptedGroupKey);
+
+                // ========================================
+                // 🔹 Подмешиваем локальные имена студентов
+                // ========================================
+                try {
+                    const localGroupData = await DatabaseManager.get("data", uid);
+
+                    if (localGroupData?.students?.length) {
+                        const nameMap = new Map(
+                            localGroupData.students.map(s => [s.uid, s.name])
+                        );
+
+                        moderatorStudents = moderatorStudents.map(student => ({
+                            ...student,
+                            name: nameMap.get(student.student_uid) || null
+                        }));
+                    }
+                } catch (err) {
+                    console.warn("Local student names load failed:", err);
+                }
+
+                console.log(moderatorStudents);
+            }
+
+
+            setState({
+                currentGroup: resolveCurrentGroup(),
+
+                student_uid: data.student_uid,
+                subgroup_index: data.subgroup_index,
+                isModerator: data.is_moderator,
+
+                groupKey: decryptedGroupKey,
+                gradeKey: decryptedGradeKey,
+
+                grades: [],
+                ModeratorStudentsData: moderatorStudents,
+
                 loading: false,
-            }));
+                error: null,
+            });
         } catch (e) {
-            console.error(e);
+            console.error("Group session error:", e);
             setState(prev => ({
                 ...prev,
                 loading: false,
                 error: e.message,
             }));
         }
-    }, [auth.token]);
+    }, [auth.privateKey, resolveCurrentGroup, loadModeratorStudents]);
 
     // ========================================
-    // 🔹 Запуск после готовности Auth
-    // ========================================
-    useEffect(() => {
-        if (!auth.initialized || !auth.isAuthenticated || !auth.isUnlocked) return;
-
-        loadGroups();
-    }, [auth.initialized, auth.isAuthenticated, auth.isUnlocked, loadGroups]);
-
-    // ========================================
-    // 🔹 При переходе в конкретную группу
+    // 🔹 При смене группы
     // ========================================
     useEffect(() => {
         if (!groupId) return;
         if (!auth.isUnlocked) return;
+        if (!auth.privateKey) return;
 
-        loadGroupMembership(groupId);
-    }, [groupId, auth.isUnlocked, loadGroupMembership]);
+        if (state.currentGroup?.group_uid === groupId) return;
 
-    // ========================================
-    const value = {
-        ...state,
-        reloadGroups: loadGroups,
-    };
+        loadGroupSession(groupId);
+    }, [groupId, auth.isUnlocked, auth.privateKey, loadGroupSession, state.currentGroup]);
 
-    return <GroupContext.Provider value={value}>{children}</GroupContext.Provider>;
+    return (
+        <GroupContext.Provider value={state}>
+            {children}
+        </GroupContext.Provider>
+    );
 };
 
 export const useGroup = () => {

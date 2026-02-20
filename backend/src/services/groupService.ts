@@ -11,6 +11,7 @@ export class GroupService {
     }
 
     /** Создает новую группу и добавляет студентов */
+    /** Создает новую группу и добавляет студентов + подгруппы */
     public async createGroup(params: {
         id: number;
         owner_student_uid: string;
@@ -18,7 +19,8 @@ export class GroupService {
         group_name?: string;
         group_type?: string;
         college_id?: number | null;
-        students: string[];
+        students: { uid: string; subgroup_index: number }[];
+        subgroups: { name: string; index: number }[];
     }): Promise<Group | null> {
         const {
             id,
@@ -28,6 +30,7 @@ export class GroupService {
             group_type = "study",
             college_id = null,
             students,
+            subgroups,
         } = params;
 
         if (!Array.isArray(students) || students.length === 0) {
@@ -35,7 +38,7 @@ export class GroupService {
             return null;
         }
 
-        if (!students.includes(owner_student_uid)) {
+        if (!students.some((s) => s.uid === owner_student_uid)) {
             console.error("Owner student must be in students list");
             return null;
         }
@@ -47,9 +50,13 @@ export class GroupService {
         }
 
         const conn = await this.db.getConnection();
+
         try {
             await conn.beginTransaction();
 
+            // ===============================
+            // 1. Создаем группу
+            // ===============================
             const group_uid = crypto.generateUUID();
             const groupKey = crypto.generateGroupKey();
 
@@ -62,10 +69,11 @@ export class GroupService {
 
             const [groupResult] = await conn.execute<ResultSetHeader>(
                 `
-                INSERT INTO \`groups\` (
-                    group_uid, group_name, group_type, college_id, group_key_server, group_key_iv, max_students, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
-            `,
+            INSERT INTO \`groups\` (
+                group_uid, group_name, group_type, college_id,
+                group_key_server, group_key_iv, max_students, created_at, updated_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, NOW(), NOW())
+        `,
                 [
                     group_uid,
                     group_name,
@@ -79,41 +87,78 @@ export class GroupService {
 
             const group_id = (groupResult as ResultSetHeader).insertId;
 
-            // Добавляем связь с аккаунтом владельца
+            // связь аккаунта с группой
             await conn.execute(
-                `
-                INSERT INTO group_accounts (account_id, group_id, joined_at)
-                VALUES (?, ?, NOW())
-            `,
+                `INSERT INTO group_accounts (account_id, group_id, joined_at)
+             VALUES (?, ?, NOW())`,
                 [id, group_id],
             );
 
-            // Добавляем студентов
-            for (const student of students) {
-                const isOwner = student === owner_student_uid;
-                const gradeKey = crypto.generateGroupKey();
+            // ===============================
+            // 2. Создаем подгруппы
+            // ===============================
+            const subgroupIndexToId = new Map<number, number>();
 
-                // Шифруем gradeKey групповым ключом
-                const encryptedGroupKeyForStudent = crypto
-                    .encryptWithGroupKey(gradeKey, groupKey)
-                    .encrypted.toString("base64");
-                const iv = crypto
-                    .encryptWithGroupKey(gradeKey, groupKey)
-                    .iv.toString("base64");
+            for (const subgroup of subgroups) {
+                const [res] = await conn.execute<ResultSetHeader>(
+                    `
+                INSERT INTO subgroups (group_id, subgroup_uid, name)
+                VALUES (?, ?, ?)
+                `,
+                    [group_id, subgroup.index, subgroup.name],
+                );
+
+                subgroupIndexToId.set(
+                    subgroup.index,
+                    (res as ResultSetHeader).insertId,
+                );
+            }
+
+            // ===============================
+            // 3. Добавляем студентов
+            // ===============================
+            for (const student of students) {
+                const { uid, subgroup_index } = student;
+
+                const isOwner = uid === owner_student_uid;
+                const subgroup_id = subgroupIndexToId.get(subgroup_index) ?? null;
+
+                const gradeKey = crypto.generateGroupKey();
+                const encGradeKeyByGroup = crypto.encryptWithGroupKey(
+                    gradeKey,
+                    groupKey,
+                );
+                const encGradeKeyByPublic = crypto
+                    .encryptWithPublicKey(gradeKey, public_key)
+                    .toString("base64");
+
+                const encryptedGroupKeyForStudent =
+                    encGradeKeyByGroup.encrypted.toString("base64");
+                const iv = encGradeKeyByGroup.iv.toString("base64");
 
                 await conn.execute(
                     `
-                    INSERT INTO group_students (
-                        group_id, account_id, student_uid, moderator_group_key, grade_key,
-                        moderator_grade_key, moderator_grade_iv, is_moderator, status, added_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
-                `,
+                INSERT INTO group_students (
+                    group_id,
+                    account_id,
+                    student_uid,
+                    subgroup_id,
+                    moderator_group_key,
+                    grade_key,
+                    moderator_grade_key,
+                    moderator_grade_iv,
+                    is_moderator,
+                    status,
+                    added_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())
+            `,
                     [
                         group_id,
                         isOwner ? id : null,
-                        student,
+                        uid,
+                        subgroup_id,
                         isOwner ? moderator_group_key : "",
-                        "", // grade_key пустой для всех студентов
+                        isOwner ? encGradeKeyByPublic : "",
                         encryptedGroupKeyForStudent,
                         iv,
                         isOwner ? 1 : 0,
@@ -128,6 +173,7 @@ export class GroupService {
                 `SELECT * FROM \`groups\` WHERE id = ?`,
                 [group_id],
             );
+
             return (rows[0] as Group) || null;
         } catch (err) {
             await conn.rollback();
@@ -171,6 +217,64 @@ export class GroupService {
         } catch (err) {
             console.error(err);
             return false;
+        }
+    }
+
+    public async getGroupStudentsForModerator(
+        group_id: number,
+        moderator_student_id: number,
+    ): Promise<any[]> {
+        const conn = await this.db.getConnection();
+
+        try {
+            // 🔹 Получаем allowedStudents модератора
+            const [modRows] = await conn.execute<RowDataPacket[]>(
+                `
+            SELECT allowedStudents
+            FROM group_students
+            WHERE id = ?
+            `,
+                [moderator_student_id],
+            );
+
+            const allowedStudents: number[] = modRows[0]?.allowedStudents
+                ? JSON.parse(modRows[0].allowedStudents)
+                : [];
+
+            // 🔹 Получаем всех студентов группы
+            const [rows] = await conn.execute<RowDataPacket[]>(
+                `
+            SELECT 
+                gs.id,
+                gs.student_uid,
+                sg.subgroup_uid AS subgroup_index,
+                gs.moderator_grade_key,
+                gs.moderator_grade_iv
+            FROM group_students gs
+            LEFT JOIN subgroups sg ON sg.id = gs.subgroup_id
+            WHERE gs.group_id = ?
+            `,
+                [group_id],
+            );
+
+            return rows.map((row) => {
+                const isAllowed = allowedStudents.includes(row.id);
+
+                return {
+                    student_uid: row.student_uid,
+                    subgroup_index: row.subgroup_index ?? null,
+
+                    ...(isAllowed && {
+                        moderator_grade_key: row.moderator_grade_key,
+                        moderator_grade_iv: row.moderator_grade_iv,
+                    }),
+                };
+            });
+        } catch (err) {
+            console.error("Error getting group students:", err);
+            return [];
+        } finally {
+            conn.release();
         }
     }
 
@@ -477,28 +581,107 @@ export class GroupService {
      * Получает список всех групп аккаунта
      * Возвращает полную информацию о группах
      */
-    public async getGroupList(account_id: number): Promise<Group[]> {
+    public async getGroupList(account_id: number): Promise<any[]> {
         const connection = await this.db.getConnection();
 
         try {
             const [rows] = await connection.execute<RowDataPacket[]>(
                 `
-            SELECT g.*
+            SELECT 
+                g.*,
+                sg.name AS subgroup_name,
+                sg.subgroup_uid AS subgroup_index
             FROM \`groups\` g
             INNER JOIN group_accounts ga ON g.id = ga.group_id
+            LEFT JOIN subgroups sg ON sg.group_id = g.id
             WHERE ga.account_id = ?
             AND g.is_active = 1
-            ORDER BY ga.joined_at DESC
+            ORDER BY ga.joined_at DESC, sg.subgroup_uid ASC
             `,
                 [account_id],
             );
 
-            return rows as Group[];
+            // 🔥 Группируем в структуру
+            const groupsMap = new Map<number, any>();
+
+            for (const row of rows) {
+                if (!groupsMap.has(row.id)) {
+                    groupsMap.set(row.id, {
+                        ...row,
+                        subgroups: [],
+                    });
+                }
+
+                if (row.subgroup_name) {
+                    groupsMap.get(row.id).subgroups.push({
+                        name: row.subgroup_name,
+                        index: row.subgroup_index,
+                    });
+                }
+            }
+
+            return Array.from(groupsMap.values());
         } catch (err) {
             console.error("Error fetching group list:", err);
             return [];
         } finally {
             connection.release();
+        }
+    }
+
+    public async checkInGroup(account_id: number, group_id: number) {
+        const conn = await this.db.getConnection();
+
+        try {
+            const [rows] = await conn.execute<RowDataPacket[]>(
+                `
+            SELECT 
+                gs.student_uid,
+                sg.subgroup_uid AS subgroup_index,
+                gs.grade_key,
+                gs.moderator_grade_key,
+                gs.moderator_grade_iv,
+                gs.moderator_group_key,
+                gs.is_moderator
+            FROM group_students gs
+            LEFT JOIN subgroups sg ON sg.id = gs.subgroup_id
+            WHERE gs.group_id = ? AND gs.account_id = ?
+            LIMIT 1
+            `,
+                [group_id, account_id],
+            );
+
+            if (rows.length === 0) {
+                return {
+                    success: false,
+                    error: "Student record not found",
+                };
+            }
+
+            const student = rows[0];
+
+            return {
+                success: true,
+                data: {
+                    student_uid: student.student_uid,
+                    subgroup_index: student.subgroup_index ?? null,
+                    is_moderator: Boolean(student.is_moderator),
+
+                    // 🔐 ключи (зашифрованные)
+                    grade_key: student.grade_key,
+                    moderator_grade_key: student.moderator_grade_key,
+                    moderator_grade_iv: student.moderator_grade_iv,
+                    moderator_group_key: student.moderator_group_key,
+                },
+            };
+        } catch (err) {
+            console.error("Error in checkInGroup:", err);
+            return {
+                success: false,
+                error: "Internal server error",
+            };
+        } finally {
+            conn.release();
         }
     }
 }

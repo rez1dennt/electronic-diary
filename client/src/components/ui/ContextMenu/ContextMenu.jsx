@@ -1,259 +1,156 @@
 import "./ContextMenu.scss";
-import React, { useEffect, useRef, useState, useLayoutEffect, useCallback, useMemo } from "react";
+import React, { useEffect, useRef, useState, useLayoutEffect } from "react";
+import ReactDOM from "react-dom";
 import { Layout } from "../layout/layout.jsx";
 import { Text } from "../text/text.jsx";
 import { ChevronDownIcon } from "../icons/icons.jsx";
-import ReactDOM from 'react-dom';
+import { Divider } from "../Divider/Divider.jsx";
 
 export const ContextMenu = React.memo(({
-                                         items = [],
-                                         onClose,
-                                         isSubmenu = false,
-                                         className = "",
-                                         textOnly = false,
-                                         x = 0,
-                                         y = 0,
-                                         parentRef,
-                                         parentItemIndex
-                                       }) => {
+  items = [],
+  onClose,
+  isSubmenu = false,
+  x = 0,
+  y = 0,
+  parentRef,
+}) => {
   const ref = useRef(null);
+
+  const [position, setPosition] = useState(null); // ❗ null = ещё не вычислено
   const [submenu, setSubmenu] = useState(null);
-  const [hoveredIndex, setHoveredIndex] = useState(null);
-  const [position, setPosition] = useState({ x, y });
-  const [isPositioned, setIsPositioned] = useState(false);
-  
-  // ПОЗИЦИОНИРОВАНИЕ ДЛЯ ОСНОВНОГО МЕНЮ
+
+  // ===============================
+  // 📍 Вычисляем позицию ДО показа
+  // ===============================
   useLayoutEffect(() => {
-    if (isSubmenu || !ref.current) return;
-    
-    const calculatePosition = () => {
-      if (!ref.current) return;
-      
-      const menuRect = ref.current.getBoundingClientRect();
-      const viewportWidth = window.innerWidth;
-      const viewportHeight = window.innerHeight;
-      const safetyMargin = 8;
-      
-      let posX = x;
-      let posY = y;
-      
-      // Если меню не помещается справа
-      if (posX + menuRect.width > viewportWidth - safetyMargin) {
-        posX = Math.max(safetyMargin, x - menuRect.width);
-      }
-      
-      // Если меню не помещается снизу
-      if (posY + menuRect.height > viewportHeight - safetyMargin) {
-        posY = Math.max(safetyMargin, y - menuRect.height);
-      }
-      
-      setPosition({ x: Math.max(safetyMargin, posX), y: Math.max(safetyMargin, posY) });
-      setIsPositioned(true);
-    };
-    
-    const timer = setTimeout(calculatePosition, 10);
-    
-    window.addEventListener('resize', calculatePosition);
-    
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener('resize', calculatePosition);
-    };
-  }, [x, y, isSubmenu]);
-  
-  // ПОЗИЦИОНИРОВАНИЕ ДЛЯ SUBMENU
-  useLayoutEffect(() => {
-    if (!isSubmenu || !ref.current || !parentRef?.current) return;
-    
-    const calculateSubmenuPosition = () => {
-      if (!ref.current || !parentRef.current) return;
-      
-      const parentMenuRect = parentRef.current.getBoundingClientRect();
-      const submenuRect = ref.current.getBoundingClientRect();
-      const viewportWidth = window.innerWidth;
-      const safetyMargin = 8;
-      
-      // По умолчанию показываем справа
-      let posX = parentMenuRect.right;
-      let posY = parentMenuRect.top;
-      
-      // Если не помещается справа, показываем слева
-      if (posX + submenuRect.width > viewportWidth - safetyMargin) {
-        posX = parentMenuRect.left - submenuRect.width;
-      }
-      
-      // Гарантируем, что субменю не выходит за верхний/нижний край
-      if (posY + submenuRect.height > window.innerHeight - safetyMargin) {
-        posY = window.innerHeight - submenuRect.height - safetyMargin;
-      }
-      
-      if (posY < safetyMargin) {
-        posY = safetyMargin;
-      }
-      
-      setPosition({ x: posX, y: posY });
-      setIsPositioned(true);
-    };
-    
-    const timer = setTimeout(calculateSubmenuPosition, 10);
-    
-    return () => clearTimeout(timer);
-  }, [isSubmenu, parentRef]);
-  
-  // Закрытие при клике вне и Escape
+    if (!ref.current) return;
+
+    const rect = ref.current.getBoundingClientRect();
+    const margin = 8;
+
+    let posX = x;
+    let posY = y;
+
+    if (posX + rect.width > window.innerWidth - margin) {
+      posX = window.innerWidth - rect.width - margin;
+    }
+
+    if (posY + rect.height > window.innerHeight - margin) {
+      posY = window.innerHeight - rect.height - margin;
+    }
+
+    setPosition({
+      x: Math.max(margin, posX),
+      y: Math.max(margin, posY),
+    });
+  }, [x, y]);
+
+  // ===============================
+  // ❌ Закрытие
+  // ===============================
   useEffect(() => {
     if (isSubmenu) return;
-    
-    const handleClickOutside = (e) => {
+
+    const handleClick = (e) => {
       if (ref.current && !ref.current.contains(e.target)) {
         onClose?.();
       }
     };
-    
-    const handleEscape = (e) => {
-      if (e.key === 'Escape') {
-        onClose?.();
-      }
+
+    const handleEsc = (e) => {
+      if (e.key === "Escape") onClose?.();
     };
-    
-    const timer = setTimeout(() => {
-      document.addEventListener("click", handleClickOutside);
-    }, 50);
-    
-    document.addEventListener("keydown", handleEscape);
-    
+
+    document.addEventListener("click", handleClick);
+    document.addEventListener("keydown", handleEsc);
+
     return () => {
-      clearTimeout(timer);
-      document.removeEventListener("click", handleClickOutside);
-      document.removeEventListener("keydown", handleEscape);
+      document.removeEventListener("click", handleClick);
+      document.removeEventListener("keydown", handleEsc);
     };
   }, [onClose, isSubmenu]);
-  
-  // ✅ ОПТИМИЗАЦИЯ: Мемоизируем функцию очистки hover классов
-  const clearHoverClasses = useCallback(() => {
-    if (ref.current) {
-      ref.current.classList.remove(
-        "hover-color-red",
-        "hover-color-green",
-        "hover-color-blue",
-        "hover-color-yellow",
-        "hover-color-orange",
-        "hover-color-purple",
-        "hover-color-black"
-      );
+
+  // ===============================
+  // 🎯 Рендер элементов
+  // ===============================
+  const renderItem = (item, i) => {
+    if (item.type === "divider") {
+      return <Divider key={`divider-${i}`} />;
     }
-  }, []);
-  
-  // ✅ ОПТИМИЗАЦИЯ: Мемоизируем обработчики
-  const handleItemMouseEnter = useCallback((index, item) => {
-    setHoveredIndex(index);
-    
-    if (!textOnly) {
-      clearHoverClasses();
-      if (item.color) {
-        ref.current?.classList.add(`hover-color-${item.color}`);
-      }
-    }
-    
-    // ✅ ОПТИМИЗАЦИЯ: Ленивая загрузка submenu только при hover
-    if (item.children) {
-      setSubmenu({
-        items: item.children,
-        parentIndex: index
-      });
-    } else {
-      setSubmenu(null);
-    }
-  }, [textOnly, clearHoverClasses]);
-  
-  const handleItemMouseLeave = useCallback((item) => {
-    if (!item.children) {
-      setHoveredIndex(null);
-    }
-  }, []);
-  
-  const handleItemClick = useCallback((e, item) => {
-    e.stopPropagation();
-    if (item.disabled) return;
-    if (item.onClick) item.onClick();
-    if (!item.children) onClose?.();
-  }, [onClose]);
-  
-  const handleClose = useCallback(() => {
-    setSubmenu(null);
-    if (!isSubmenu && onClose) {
-      onClose();
-    }
-  }, [isSubmenu, onClose]);
-  
-  // ✅ ОПТИМИЗАЦИЯ: Мемоизируем рендеринг items
-  const renderedItems = useMemo(() => {
-    return items.map((item, i) => (
+
+    return (
       <Layout
         key={i}
-        className={`contextMenu__item ${item.color ? `color-${item.color}` : ""} ${
-          item.disabled ? "disabled" : ""
-        } ${hoveredIndex !== null && hoveredIndex !== i ? "faded" : ""}`}
-        space_between={true}
-        onMouseEnter={() => handleItemMouseEnter(i, item)}
-        onMouseLeave={() => handleItemMouseLeave(item)}
-        onClick={(e) => handleItemClick(e, item)}
+        className={`contextMenu__item ${item.color ? `color-${item.color}` : ""}`}
+        space_between
+        onMouseEnter={() => item.children && setSubmenu({ items: item.children })}
+        onMouseLeave={() => !item.children && setSubmenu(null)}
+        onClick={(e) => {
+          e.stopPropagation();
+          if (item.disabled) return;
+          item.onClick?.();
+          if (!item.children) onClose?.();
+        }}
       >
-        <Layout className="contextMenu__item_label" gap="15px">
+        <Layout className="contextMenu__item_label" gap="12px">
           {item.icon && <span className="contextMenu__item_icon">{item.icon}</span>}
-          <Text variant="subtitle">{item.label}</Text>
+          <Text size="nano">{item.label}</Text>
         </Layout>
-        
-        {item.children && (
-          <ChevronDownIcon size="small" className="contextMenu__arrow" />
-        )}
+
+        {item.children && <ChevronDownIcon size="small" />}
       </Layout>
-    ));
-  }, [items, hoveredIndex, handleItemMouseEnter, handleItemMouseLeave, handleItemClick]);
-  
-  // Создаем содержимое меню
-  const menuContent = (
+    );
+  };
+
+  // ❗ Рендерим невидимый измеритель пока позиция не готова
+  const measuringMenu = (
     <Layout
       ref={ref}
-      className={`contextMenu ${isSubmenu ? "contextMenu__submenu" : ""} ${textOnly ? "text-only" : ""} ${className}`}
       orientation="vertical"
+      className="contextMenu"
       style={{
         position: "fixed",
-        left: `${position.x}px`,
-        top: `${position.y}px`,
-        zIndex: 999999,
-        opacity: isPositioned ? 1 : 0,
-        visibility: isPositioned ? 'visible' : 'hidden',
-        transition: 'opacity 0.1s ease',
-        pointerEvents: isPositioned ? 'auto' : 'none'
+        left: x,
+        top: y,
+        visibility: "hidden",
+        pointerEvents: "none",
       }}
-      onMouseLeave={() => !isSubmenu && setHoveredIndex(null)}
     >
-      {renderedItems}
-      
-      {/* SUBMENU РЕНДЕРИТСЯ ВНУТРИ, А НЕ ОТДЕЛЬНО */}
-      {submenu && (
-        <ContextMenu
-          items={submenu.items}
-          onClose={handleClose}
-          isSubmenu={true}
-          parentRef={ref}
-          parentItemIndex={submenu.parentIndex}
-          textOnly={textOnly}
-        />
-      )}
+      {items.map(renderItem)}
     </Layout>
   );
-  
-  // ТОЛЬКО КОРНЕВОЕ МЕНЮ ЧЕРЕЗ ПОРТАЛ
-  if (!isSubmenu) {
-    return ReactDOM.createPortal(menuContent, document.body);
-  }
-  
-  // SUBMENU РЕНДЕРИМ КАК ОБЫЧНЫЙ REACT ЭЛЕМЕНТ
-  return menuContent;
+
+  const finalMenu =
+    position && (
+      <Layout
+        ref={ref}
+        orientation="vertical"
+        className={`contextMenu ${isSubmenu ? "contextMenu__submenu" : ""}`}
+        style={{
+          position: "fixed",
+          left: position.x,
+          top: position.y,
+          zIndex: 999999,
+        }}
+      >
+        {items.map(renderItem)}
+
+        {submenu && (
+          <ContextMenu
+            items={submenu.items}
+            isSubmenu
+            parentRef={ref}
+            x={position.x + ref.current?.offsetWidth}
+            y={position.y}
+          />
+        )}
+      </Layout>
+    );
+
+  const menu = position ? finalMenu : measuringMenu;
+
+  return isSubmenu ? menu : ReactDOM.createPortal(menu, document.body);
 });
 
-ContextMenu.displayName = 'ContextMenu';
-
+ContextMenu.displayName = "ContextMenu";
 export default ContextMenu;

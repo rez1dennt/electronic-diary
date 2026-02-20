@@ -65,6 +65,7 @@
   min-height: 0;
   flex: 1;
   overscroll-behavior: contain;
+  align-items: flex-end;
   -webkit-overflow-scrolling: touch;
 
   > .actionBar {

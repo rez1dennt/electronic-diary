@@ -1,10 +1,17 @@
 // router/index.jsx
 import { lazy, Suspense, memo } from 'react';
-import { Routes, Route } from 'react-router-dom';
-import GroupPage from "../../pages/GroupPage.jsx";
-
+import { Routes, Route, Outlet } from 'react-router-dom';
 import ProtectedRoute from './protectRouter.jsx';
+import { GroupProvider } from '../../context/GroupContext.jsx';
 
+// 🔹 Layout для всех /group/:groupId/*
+const GroupLayout = () => {
+    return (
+        <GroupProvider>
+            <Outlet />
+        </GroupProvider>
+    );
+};
 
 // Ленивая загрузка
 const Home = lazy(() => import('../../pages/Home.jsx'));
@@ -13,110 +20,68 @@ const AccountPage = lazy(() => import('../../pages/AccountPage.jsx'));
 const SettingsPage = lazy(() => import('../../pages/SettingsPage.jsx'));
 const TimeTable = lazy(() => import('../../pages/TimeTable.jsx'));
 const NewGradesPage = lazy(() => import('../../pages/NewGradesPage.jsx'));
+const GroupPage = lazy(() => import('../../pages/GroupPage.jsx'));
 const AdminPage = lazy(() => import('../../pages/AdminPage.jsx'));
 const ActivitiesPage = lazy(() => import('../../pages/ActivitiesPage.jsx'));
 const DocumentsPage = lazy(() => import('../../pages/DocumentsPage.jsx'));
 const ServicesPage = lazy(() => import('../../pages/ServicesPage.jsx'));
-
-// import InvitePage from '../../pages/InvitePage.jsx';
-
 
 const Router = memo(() => {
     return (
         <Suspense fallback={<span className="loader"></span>}>
             <Routes>
                 {/* Public */}
-                <Route path="/" element={<div>
-                    main
-                </div>} />
-                <Route path="/login" element={
-                    <LoginPage>
+                <Route path="/" element={<div>main</div>} />
+                <Route path="/login" element={<LoginPage />} />
 
-                    </LoginPage>
-                } />
-
-                {/* <Route path="/invite/:inviteId/" element={
-                    <InvitePage />
-                } /> */}
-
-                {/* Account (protected) */}
-                <Route path="/account" element={
-                    <ProtectedRoute requireUnlock>
-
-                        <AccountPage />
-                    </ProtectedRoute>
-                } />
-
-                <Route path="/settings" element={
-                    <ProtectedRoute requireUnlock>
-
-                        <SettingsPage />
-                    </ProtectedRoute>
-                } />
-
-                {/* Group public (protected) */}
-                <Route path="/group/:groupId/" element={
-                    <ProtectedRoute requireUnlock>
-                        {/* <GroupProvider> */}
-                        <Home />
-                        {/* </GroupProvider> */}
-                    </ProtectedRoute>
-                } />
-
-                <Route path="/group/:groupId/timetable" element={
-                    <ProtectedRoute requireUnlock>
-
-                        <TimeTable />
-                    </ProtectedRoute>
-                } />
-
-                <Route path="/group/:groupId/group/grades" element={
-                    <ProtectedRoute requireUnlock={true}>
-
-                        <NewGradesPage />
-                    </ProtectedRoute>
-                } />
-
-                <Route path="/group/:groupId/group/" element={
-                    <ProtectedRoute requireUnlock={true}>
-                        <GroupPage />
-                    </ProtectedRoute>
-                } />
+                {/* Account */}
                 <Route
-                    path="/group/:groupId/group/moderators"
+                    path="/account"
                     element={
-                        <ProtectedRoute requireUnlock={true}>
-                            <AdminPage />
+                        <ProtectedRoute requireUnlock>
+                            <AccountPage />
                         </ProtectedRoute>
                     }
                 />
+
                 <Route
-                    path="/group/:groupId/group/activities"
+                    path="/settings"
                     element={
-                        <ProtectedRoute requireUnlock={true}>
-                            <ActivitiesPage />
+                        <ProtectedRoute requireUnlock>
+                            <SettingsPage />
                         </ProtectedRoute>
                     }
                 />
+
+                {/* 🔥 GROUP ROUTES (вложенные) */}
                 <Route
-                    path="/group/:groupId/group/documents"
+                    path="/group/:groupId"
                     element={
-                        <ProtectedRoute requireUnlock={true}>
-                            <DocumentsPage />
+                        <ProtectedRoute requireUnlock>
+                            <GroupLayout />
                         </ProtectedRoute>
                     }
-                />
-                <Route
-                    path="/group/:groupId/group/services"
-                    element={
-                        <ProtectedRoute requireUnlock={true}>
-                            <ServicesPage />
-                        </ProtectedRoute>
-                    }
-                />
+                >
+                    {/* /group/:groupId */}
+                    <Route index element={<Home />} />
+
+                    {/* /group/:groupId/timetable */}
+                    <Route path="timetable" element={<TimeTable />} />
+
+                    {/* /group/:groupId/group */}
+                    <Route path="group" element={<GroupPage />} />
+
+                    {/* /group/:groupId/group/grades */}
+                    <Route path="group/grades" element={<NewGradesPage />} />
+
+                    <Route path="group/moderators" element={<AdminPage />} />
+                    <Route path="group/activities" element={<ActivitiesPage />} />
+                    <Route path="group/documents" element={<DocumentsPage />} />
+                    <Route path="group/services" element={<ServicesPage />} />
+                </Route>
 
                 {/* 404 */}
-                <Route path="*" element={<div> 404 </div>} />
+                <Route path="*" element={<div>404</div>} />
             </Routes>
         </Suspense>
     );

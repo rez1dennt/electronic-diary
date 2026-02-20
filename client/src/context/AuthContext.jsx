@@ -11,12 +11,20 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { DatabaseManager } from "../components/Plugins/Storage/DatabaseManager";
 import { SessionServiceInstance } from "../api/services/sessionService";
 import { decryptPrivateKeyWithPassword } from "../api/services/cryptoService";
+import { GroupServiceInstance } from "../api/services/groupService";
 
 export const AuthContext = createContext(null);
 
-// ========================================
-// 🔐 Расшифровка ключей
-// ========================================
+const SESSION_STATUS = {
+    OK: "OK",
+    NO_TOKEN: "NO_TOKEN",
+    INVALID: "INVALID",
+    NOT_COMPLETED: "NOT_COMPLETED",
+    NEED_PASSWORD: "NEED_PASSWORD",
+    ERROR: "ERROR",
+};
+
+// 🔐 расшифровка ключей
 const decryptKeys = async ({ privateKeyEncrypted, iv, salt, password }) => {
     try {
         if (!privateKeyEncrypted || !iv || !salt || !password) return null;
@@ -33,32 +41,19 @@ const decryptKeys = async ({ privateKeyEncrypted, iv, salt, password }) => {
     }
 };
 
-// ========================================
-// 🔹 Статусы сессии
-// ========================================
-const SESSION_STATUS = {
-    OK: "OK",
-    NO_TOKEN: "NO_TOKEN",
-    INVALID: "INVALID",
-    NOT_COMPLETED: "NOT_COMPLETED",
-    NEED_PASSWORD: "NEED_PASSWORD",
-    ERROR: "ERROR",
-};
-
-// ========================================
-// 🔹 PROVIDER
-// ========================================
 export const AuthProvider = ({ children }) => {
     const navigate = useNavigate();
     const location = useLocation();
 
-    const initRef = useRef(false); // 🔥 предотвращает повторный initialize
+    const initRef = useRef(false);
+    const sessionKeysRef = useRef(null);
 
     const [authState, setAuthState] = useState({
         initialized: false,
         isAuthenticated: false,
         isUnlocked: false,
         token: null,
+        username: null,
 
         publicKey: null,
         privateKey: null,
@@ -66,8 +61,29 @@ export const AuthProvider = ({ children }) => {
         iv: null,
         salt: null,
 
-        username: null,
+        // 🔥 группы пользователя
+        groups: [],
+        groupsLoaded: false,
     });
+
+    // ========================================
+    // 🔹 Загрузка групп пользователя
+    // ========================================
+    const loadUserGroups = useCallback(async () => {
+        try {
+            const response = await GroupServiceInstance.getGroupList();
+
+            if (!response.success) return;
+
+            setAuthState(prev => ({
+                ...prev,
+                groups: response.groups,
+                groupsLoaded: true,
+            }));
+        } catch (e) {
+            console.error("Ошибка загрузки групп:", e);
+        }
+    }, []);
 
     // ========================================
     // 🔹 Получить redirect из URL
@@ -78,13 +94,9 @@ export const AuthProvider = ({ children }) => {
 
         if (!redirect) return "/account";
 
-        // Убираем лишние слеши в начале
         redirect = redirect.replace(/^\/+/, '');
-
-        // Если redirect пустой после очистки, используем account
         if (!redirect) return "/account";
 
-        // Всегда добавляем слеш в начале
         return `/${redirect}`;
     }, [location.search]);
 
@@ -106,10 +118,6 @@ export const AuthProvider = ({ children }) => {
                 return { status: SESSION_STATUS.NO_TOKEN };
             }
 
-            if (!sessionCheck?.data) {
-                return { status: SESSION_STATUS.INVALID };
-            }
-
             const {
                 publicKey,
                 privateKey: privateKeyEncrypted,
@@ -123,8 +131,7 @@ export const AuthProvider = ({ children }) => {
                 return { status: SESSION_STATUS.NOT_COMPLETED };
             }
 
-            const device_id = await DatabaseManager.get("keys", "device_id");
-            const device_key = await DatabaseManager.get("keys", "device_key");
+            sessionKeysRef.current = { privateKeyEncrypted, iv, salt };
 
             setAuthState(prev => ({
                 ...prev,
@@ -138,7 +145,9 @@ export const AuthProvider = ({ children }) => {
                 username,
             }));
 
-            // 🔥 restore не должен знать про unlock state
+            const device_id = await DatabaseManager.get("keys", "device_id");
+            const device_key = await DatabaseManager.get("keys", "device_key");
+
             if (!device_id || !device_key) {
                 return { status: SESSION_STATUS.NEED_PASSWORD };
             }
@@ -151,43 +160,40 @@ export const AuthProvider = ({ children }) => {
     }, []);
 
     // ========================================
-    // 🔓 Разблокировка ключа + SPA редирект
+    // 🔓 Разблокировка
     // ========================================
-    const unlockPassword = useCallback(
-        async (password) => {
-            try {
-                const privateKey = await decryptKeys({
-                    privateKeyEncrypted: authState.privateKeyEncrypted,
-                    iv: authState.iv,
-                    salt: authState.salt,
-                    password,
-                });
+    const unlockPassword = useCallback(async (password) => {
+        try {
+            const keys = sessionKeysRef.current;
+            if (!keys) return false;
 
-                if (!privateKey) return false;
+            const privateKey = await decryptKeys({
+                privateKeyEncrypted: keys.privateKeyEncrypted,
+                iv: keys.iv,
+                salt: keys.salt,
+                password,
+            });
 
-                setAuthState(prev => ({
-                    ...prev,
-                    privateKey,
-                    isUnlocked: true,
-                }));
+            if (!privateKey) return false;
 
-                // 🔥 redirect после unlock
-                const target = getRedirectTarget();
+            setAuthState(prev => ({
+                ...prev,
+                privateKey,
+                isUnlocked: true,
+            }));
 
-                // Убеждаемся, что путь начинается с /
-                const redirectPath = target.startsWith('/') ? target : `/${target}`;
+            // 🔥 загружаем группы после unlock
+            await loadUserGroups();
 
-                // Используем navigate с правильным путем
-                navigate(redirectPath, { replace: true });
+            const target = getRedirectTarget();
+            navigate(target, { replace: true });
 
-                return true;
-            } catch (e) {
-                console.error("Ошибка unlockPassword:", e);
-                return false;
-            }
-        },
-        [authState.privateKeyEncrypted, authState.iv, authState.salt, navigate, getRedirectTarget]
-    );
+            return true;
+        } catch (e) {
+            console.error("unlock error:", e);
+            return false;
+        }
+    }, [navigate, getRedirectTarget, loadUserGroups]);
 
     // ========================================
     // 🔄 Initialize
@@ -195,67 +201,45 @@ export const AuthProvider = ({ children }) => {
     const initialize = useCallback(async () => {
         const result = await restoreSession();
 
-        const params = new URLSearchParams(location.search);
-        const currentMode = params.get("mode");
-
-        const goTo = (url) => {
-            // Убеждаемся, что URL начинается с /
-            const path = url.startsWith('/') ? url : `/${url}`;
-            navigate(path, { replace: true });
-        };
+        const goTo = (url) => navigate(url, { replace: true });
 
         switch (result.status) {
             case SESSION_STATUS.NO_TOKEN:
             case SESSION_STATUS.INVALID:
             case SESSION_STATUS.ERROR:
-                if (location.pathname !== "/login") {
-                    goTo("/login");
-                }
+                if (location.pathname !== "/login") goTo("/login");
                 break;
 
             case SESSION_STATUS.NOT_COMPLETED:
-                if (location.pathname !== "/login" || currentMode !== "create") {
-                    goTo("/login?mode=create");
-                }
+                goTo("/login?mode=create");
                 break;
 
             case SESSION_STATUS.NEED_PASSWORD:
-                if (location.pathname !== "/login" || currentMode !== "password") {
-                    goTo("/login?mode=password");
-                }
+                goTo("/login?mode=password");
                 break;
 
             case SESSION_STATUS.OK:
             default:
                 break;
         }
-    }, [restoreSession, navigate, location.pathname, location.search]);
+    }, [restoreSession, navigate, location.pathname]);
 
-    // ========================================
-    // 🔹 INIT ON START (один раз)
-    // ========================================
     useEffect(() => {
         if (initRef.current) return;
         initRef.current = true;
         initialize();
     }, [initialize]);
 
-    // ========================================
-    // 🔄 Refresh (ручной)
-    // ========================================
     const refresh = useCallback(async () => {
         await initialize();
     }, [initialize]);
 
-    // ========================================
-    const value = useMemo(
-        () => ({
-            ...authState,
-            refresh,
-            unlockPassword,
-        }),
-        [authState, refresh, unlockPassword]
-    );
+    const value = useMemo(() => ({
+        ...authState,
+        refresh,
+        unlockPassword,
+        loadUserGroups,
+    }), [authState, refresh, unlockPassword, loadUserGroups]);
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

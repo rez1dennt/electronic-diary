@@ -21,10 +21,6 @@ router.use('/attempt', loginRoutes);
 router.use('/group', authMiddleware, groupRoutes);
 
 router.use('/invites', authMiddleware, invitrRoutes);
-
-router.use('/dev/groups', groupRoutes);
-router.use('/dev/account', accountRoutes);
-router.use('/dev/invites', invitrRoutes);
 // router.use('/grades', gradeRoutes);
 
 // Маршрут для проверки здоровья сервера

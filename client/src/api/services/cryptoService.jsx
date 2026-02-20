@@ -175,3 +175,86 @@ export const decryptPrivateKeyWithPassword = async (
 
     return new TextDecoder().decode(decrypted);
 };
+
+export const decryptWithPrivateKey = async (encryptedBase64, privateKeyPem) => {
+    try {
+        // 🔹 1. Очистка PEM
+        const pem = privateKeyPem
+            .replace(/-----BEGIN PRIVATE KEY-----/, "")
+            .replace(/-----END PRIVATE KEY-----/, "")
+            .replace(/\s+/g, "");
+
+        // 🔹 2. PEM → ArrayBuffer
+        const keyBuffer = base64ToArrayBuffer(pem);
+
+        // 🔹 3. Импорт приватного ключа
+        const privateKey = await crypto.subtle.importKey(
+            "pkcs8",
+            keyBuffer,
+            {
+                name: "RSA-OAEP",
+                hash: "SHA-256",
+            },
+            false,
+            ["decrypt"]
+        );
+
+        // 🔹 4. Расшифровка
+        const decrypted = await crypto.subtle.decrypt(
+            { name: "RSA-OAEP" },
+            privateKey,
+            base64ToArrayBuffer(encryptedBase64)
+        );
+
+        return new Uint8Array(decrypted); // бинарный ключ
+    } catch (err) {
+        console.error("RSA decrypt error:", err);
+        return null;
+    }
+};
+
+export const decryptToString = async (encryptedBase64, privateKeyPem) => {
+    const data = await decryptWithPrivateKey(encryptedBase64, privateKeyPem);
+    if (!data) return null;
+    return new TextDecoder().decode(data);
+};
+
+
+
+// ---------- AES-GCM DECRYPT WITH GROUP KEY ----------
+
+export const decryptWithGroupKey = async (
+    encryptedBase64,
+    ivBase64,
+    groupKeyBytes // Uint8Array
+) => {
+    try {
+        const encryptedBuffer = base64ToArrayBuffer(encryptedBase64);
+        const ivBuffer = base64ToArrayBuffer(ivBase64);
+
+        // 🔹 импорт ключа
+        const key = await crypto.subtle.importKey(
+            "raw",
+            groupKeyBytes,
+            { name: "AES-GCM" },
+            false,
+            ["decrypt"]
+        );
+
+        // 🔹 WebCrypto ожидает encrypted + tag вместе (как у тебя)
+        const decrypted = await crypto.subtle.decrypt(
+            {
+                name: "AES-GCM",
+                iv: ivBuffer,
+                tagLength: 128, // 16 байт
+            },
+            key,
+            encryptedBuffer
+        );
+
+        return new Uint8Array(decrypted);
+    } catch (err) {
+        console.error("AES decrypt error:", err);
+        return null;
+    }
+};

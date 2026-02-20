@@ -3,6 +3,7 @@ import { HomeTimeTable } from "../components/home/HomeTimeTable/HomeTimeTable.js
 import HomeWork from "../components/home/HomeWork/HomeWork.jsx";
 import Notifications from "../components/home/notifications/notifications.jsx";
 import { ContentView } from "../components/ui/ContentView/ContentView.jsx";
+import { Layout } from "../components/ui/layout/layout.jsx";
 
 import { useState, useCallback, useEffect } from "react";
 import { useNavbar } from "../context/NavigationContext.jsx";
@@ -40,7 +41,7 @@ const Home = () => {
 	return (
 		<>
 			<ContentView orientation="vertical" gap="60px" hasBlur={false} isPage={true}>
-
+				<Layout orientation="vertical" className="no-content-view" gap="60px">
 				<Grades
 					onFocusOpen={isMobile ? handleGrade : () => {}}
 					onFocusClose={closeGradesFocus}
@@ -50,6 +51,7 @@ const Home = () => {
 				<HomeTimeTable className={`${isGradesFocus ? "hidden" : ""}`} />
 				<HomeWork className={`${isGradesFocus ? "hidden" : ""}`} />
 				<Notifications className={`${isGradesFocus ? "hidden" : ""}`} />
+			</Layout>
 			</ContentView>
 
 		</>

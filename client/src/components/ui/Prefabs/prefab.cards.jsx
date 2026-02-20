@@ -62,7 +62,7 @@ export const CardStandartCapsulePrefab = React.memo(({
 }) => {
 
     return (
-        <Card className={`prefab__card_standart prefab__card_capsule ${className}`} {...props}>
+        <Card className={`prefab__card_standart prefab__card_standart_capsule ${className}`} {...props}>
             <Layout orientation="horizontal" space_between={true}>
                 <Text weight="medium" size="header-card" className="card__accent">{title}</Text>
 

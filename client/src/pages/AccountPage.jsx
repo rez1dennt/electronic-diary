@@ -9,9 +9,9 @@ import {Divider} from "../components/ui/Divider/Divider.jsx"
 import { CardView } from "../components/ui/CardViewer/cardView.jsx";
 import { CardStandartPrefab, CardStandartIconPrefab, CardStandartCapsulePrefab } from "../components/ui/Prefabs/prefab.cards.jsx";
 
-import {SectionDefaultPrefab} from "../components/ui/Prefabs/prefab.section.jsx";
-import { useGroup } from "../context/GroupContext.jsx";
+import { useAuth } from "../hook/useAuth.jsx";
 import NewGroup from "../components/Modals/NewGroup/NewGroup.jsx";
+import { SectionDefaultPrefab } from "../components/ui/Prefabs/prefab.section.jsx";
 
 const AccountPage = () => {
 	const {openModal} = useModalActions();
@@ -21,6 +21,8 @@ const AccountPage = () => {
 			role: null,
 			subgroups: null,
 			students: null,
+			ownerStudentId: "",
+			groupName: "",
 			
 			}, {
 			title: "Добавить группу",
@@ -30,7 +32,7 @@ const AccountPage = () => {
 			});
 	}
 
-	const { groups } = useGroup();
+	const { groups } = useAuth();
 
 	const navigate = useNavigate();
 
@@ -42,19 +44,20 @@ const AccountPage = () => {
 						<Layout as="section" orientation="vertical" className="section__default no-content-view">
 							<SectionDefaultPrefab header="Мои группы" description="Выберите нужную или создайте новую"></SectionDefaultPrefab>
 							<CardView scroll={true}>
-								{groups.map(group => (
+								{groups?.map(group => (
 									<CardStandartPrefab
 										title={group.group_name}
+										tip={group.group_type === "study" ? "Учебная группа" : "Неизвестная группа"}
 										// additionalText={new Date(group.created_at).toLocaleDateString()}
 										onClick={() => navigate(`/group/${group.group_uid}`)}
 									/>
 								))}
-
+{/* 
 								<CardStandartPrefab
 									title="Тест группы"
 									tip="только при выключенном groupprovider"
 									onClick={() => navigate(`/group/:groupId/`)}
-								/>
+								/> */}
 
 								<CardStandartIconPrefab
 									title="Добавить"

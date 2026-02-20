@@ -17,7 +17,7 @@ import Router from "./components/utils/router.jsx";
 
 import { NavbarProvider } from "./context/NavigationContext.jsx";
 import { Navbar } from "./components/ui/NavigationMobile/NavigationMobile.jsx";
-import { GroupProvider } from "./context/GroupContext.jsx";
+
 
 // import { NavigationRouterPlugin } from "./components/utils/navigation/navigationRouterPlugin.jsx";
 // import "./components/utils/navigation/nrp.config.jsx";
@@ -57,11 +57,10 @@ const AppContent = () => {
 };
 
 const App = () => (
-	<GroupProvider>	
+	
 			<ScrollProvider>
 				<AppContent />
 			</ScrollProvider>
-	</GroupProvider>
 );
 
 export default App;

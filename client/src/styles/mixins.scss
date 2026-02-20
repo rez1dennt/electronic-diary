@@ -934,6 +934,11 @@
 	font-size: clamp(14px, calc(14px - 1vw), 14px) !important;
 }
 
+
+@mixin text-size-nano {
+	font-size: clamp(13px, calc(12px - 1vw), 12px) !important;
+}
+
 @mixin text-weight-regular {
 	font-weight: 400 !important;
 }
