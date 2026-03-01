@@ -89,4 +89,11 @@
 .suggestionContainer {
   padding: 0 !important;
   z-index: 99 !important;
+  width: calc(100vw - var(--width-navigationDesktop)) !important;
+}
+
+@media (max-width: 475px) {
+  .suggestionContainer {
+    width: 100vw !important;
+  }
 }

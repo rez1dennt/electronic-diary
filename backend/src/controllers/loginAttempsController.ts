@@ -139,15 +139,13 @@ export class LoginAttemptController {
             // 6. Формируем ответ
             const responseData = {
                 token: session.token,
-                refresh_token: session.refresh_token,
                 account: {
                     uid: account.account_uid,
                     id: account.id,
                     is_new: isNewAccount
                 },
                 session: {
-                    expires_at: session.expires_at,
-                    token_type: session.token_type
+                    expires_at: session.expires_at
                 },
                 platform: {
                     name: platform,

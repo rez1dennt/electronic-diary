@@ -9,11 +9,14 @@ import { MetaText } from "../components/ui/TextMeta/TextMeta.jsx";
 import { Divider } from "../components/ui/Divider/Divider.jsx";
 import { ForwardCountLinkHeader } from "../components/ui/Prefabs/prefab.elements.jsx";
 import CreateReport from "../components/Modals/GroupPage/Report/Report.General.jsx";
+import { useGroup } from "../context/GroupContext.jsx";
 
 const GroupPage = () => {
   const { openModal } = useModalActions();
   const navigate = useNavigate();
   const { groupId } = useParams();
+  const { ModeratorStudentsData } = useGroup();
+  const { disciplines } = useGroup();
   
   const handleSubjectsPageClick = () => {
     navigate(`/group/${groupId}/group/grades`);
@@ -109,9 +112,9 @@ const GroupPage = () => {
       
       {/* forward links */}
       <Layout as="section" orientation="vertical" className="section__default" gap="30px">
-        <ForwardCountLinkHeader name="Студенты" count="30" />
+          <ForwardCountLinkHeader name="Студенты" count={ModeratorStudentsData.length} onClick={() => navigate(`/group/${groupId}/group/students`)} />
         <ForwardCountLinkHeader name="Сервисы" count="5" onClick={() =>  navigate(`/group/${groupId}/group/services`)}/>
-        <ForwardCountLinkHeader name="Дисциплины" count="15" />
+          <ForwardCountLinkHeader name="Дисциплины" count={disciplines.length} onClick={() => navigate(`/group/${groupId}/group/disciplines`)} />
       </Layout>
       </Layout>
     </ContentView>

@@ -41,8 +41,7 @@ const requestLogger = (req: Request, res: Response, next: NextFunction) => {
     console.log(
       `📦 Тело ответа:`,
       typeof body === "string"
-        ? body.substring(0, 200) + (body.length > 200 ? "..." : "")
-        : JSON.stringify(body).substring(0, 200),
+        ? body : "",
     );
 
     // Добавляем предупреждение если запрос выполняется долго

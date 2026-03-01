@@ -1,60 +1,63 @@
+import { useState, useCallback, useEffect } from "react";
+
 import Grades from "../components/home/grades/grades.jsx";
 import { HomeTimeTable } from "../components/home/HomeTimeTable/HomeTimeTable.jsx";
 import HomeWork from "../components/home/HomeWork/HomeWork.jsx";
 import Notifications from "../components/home/notifications/notifications.jsx";
+
 import { ContentView } from "../components/ui/ContentView/ContentView.jsx";
 import { Layout } from "../components/ui/layout/layout.jsx";
 
-import { useState, useCallback, useEffect } from "react";
 import { useNavbar } from "../context/NavigationContext.jsx";
 import { useMedia } from "../hook/useMedia.jsx";
 
 const Home = () => {
-
-	const isMobile = useMedia('(max-width: 768px)');
+	const isMobile = useMedia("(max-width: 768px)");
 	const [isGradesFocus, setIsGradesFocus] = useState(false);
 
-	const openGradesFocus = useCallback(() => setIsGradesFocus(true), []);
-	const closeGradesFocus = useCallback(() => setIsGradesFocus(false), []);
+	const openGradesFocus = useCallback(() => {
+		setIsGradesFocus(true);
+	}, []);
 
-	const { registerAction, unregisterAction, runAction, mode, setMode } = useNavbar();
+	const closeGradesFocus = useCallback(() => {
+		setIsGradesFocus(false);
+	}, []);
 
-	// Регистрируем действия при монтировании
+	const { registerAction, unregisterAction, setMode } = useNavbar();
+
+	// =========================
+	// 🔹 Navbar actions
+	// =========================
 	useEffect(() => {
-		// Регистрируем действие "home.save"
 		registerAction("home.closeGradeView", () => {
 			closeGradesFocus();
 			setMode("default");
 		});
 
-		// Очистка при размонтировании
 		return () => {
 			unregisterAction("home.closeGradeView");
 		};
-	}, [registerAction, unregisterAction]);
+	}, [registerAction, unregisterAction, closeGradesFocus, setMode]);
 
-	const handleGrade = () => {
+	const handleGrade = useCallback(() => {
 		setMode("gradeView");
 		openGradesFocus();
-	};
+	}, [setMode, openGradesFocus]);
 
 	return (
-		<>
-			<ContentView orientation="vertical" gap="60px" hasBlur={false} isPage={true}>
-				<Layout orientation="vertical" className="no-content-view" gap="60px">
+		<ContentView orientation="vertical" gap="60px" hasBlur={false} isPage>
+			<Layout orientation="vertical" className="no-content-view" gap="60px">
 				<Grades
-					onFocusOpen={isMobile ? handleGrade : () => {}}
+					onFocusOpen={isMobile ? handleGrade : () => { }}
 					onFocusClose={closeGradesFocus}
 					isFocus={isGradesFocus}
 				/>
 
-				<HomeTimeTable className={`${isGradesFocus ? "hidden" : ""}`} />
-				<HomeWork className={`${isGradesFocus ? "hidden" : ""}`} />
-				<Notifications className={`${isGradesFocus ? "hidden" : ""}`} />
+				<HomeTimeTable className={isGradesFocus ? "hidden" : ""} />
+				<HomeWork className={isGradesFocus ? "hidden" : ""} />
+				<Notifications className={isGradesFocus ? "hidden" : ""} />
 			</Layout>
-			</ContentView>
-
-		</>
+		</ContentView>
 	);
 };
 

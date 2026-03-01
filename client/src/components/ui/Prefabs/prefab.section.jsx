@@ -62,6 +62,9 @@ export const SectionInputCountPrefab = React.memo(({
     placeholder,
     count,
     onClick,
+    onChange,
+    onBlur,
+    onKeyDown,
     ...props
 }) => {
 
@@ -73,7 +76,16 @@ export const SectionInputCountPrefab = React.memo(({
 
     return (
         <Layout as="section" orientation="horizontal" className={`prefab__section_count ${className}`}>
-            <SuggestionInputHeaderPrefab widthAuto={true} placeholder={placeholder} onClick={handleClick} {...props}/>
+            <SuggestionInputHeaderPrefab
+                widthAuto={true}
+                placeholder={placeholder}
+                onClick={handleClick}
+                onChange={onChange}   // прокидываем в AutoInput/BaseInput
+                onBlur={onBlur}  
+                onKeyDown={onKeyDown}     // прокидываем в AutoInput/BaseInput
+                {...props}
+            />
+
 
             {count > 0 && <MetaText>{count}</MetaText>}
             

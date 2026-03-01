@@ -41,17 +41,4 @@ export class SessionController {
             })
         }
     }
-
-    async getAll(req: Request, res: Response) {
-        try {
-            const accounts = await AuthSessionServiceInstance.getAll();
-            return res.json({ success: true, data: accounts });
-        } catch (error) {
-            console.error('Error getting accounts:', error);
-            return res.status(500).json({ 
-                success: false, 
-                message: 'Internal server error' 
-            });
-        }
-    }
 }

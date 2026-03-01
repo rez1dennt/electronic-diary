@@ -12,7 +12,6 @@ export const useConfirmationCheck = (token, onConfirmed) => {
 
             if (res?.success) {
                 await DatabaseManager.set("keys", "session_token", res?.token);
-                console.log(res)
                 clearInterval(interval);
                 onConfirmed?.();
             }

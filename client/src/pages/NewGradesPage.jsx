@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { ContentView } from "../components/ui/ContentView/ContentView.jsx";
 import { Layout } from "../components/ui/layout/layout.jsx";
 import { useMedia } from "../hook/useMedia.jsx";
@@ -15,9 +15,13 @@ import { useGroup } from "../context/GroupContext.jsx";
 import { DatabaseManager } from "../components/Plugins/Storage/DatabaseManager.jsx";
 import { useContextMenu } from "../hook/useContextMenu";
 import { GRADE_MAP } from "../config/gradeMap.jsx";
+import { ButtonMicroPrefab } from "../components/ui/Prefabs/prefab.buttons.jsx";
+
+import { GradesServiceInstance } from "../api/services/gradesService";
+import { DisciplineServiceInstance } from "../api/services/disciplineService";
+import { useInputValue } from "../hook/useInputStore.Hooks";
 
 import "./PagesStyles.scss";
-
 
 // =====================================================
 // 🎯 StudentCard
@@ -29,8 +33,7 @@ const StudentCard = ({ student, grade, setStudentGrade, isDesktop }) => {
         e.preventDefault();
 
         openContextMenu(e.clientX, e.clientY, [
-            { label: "Очистить", onClick: () => setStudentGrade(student.student_uid, "null") },
-            { label: "Копировать", onClick: () => setStudentGrade(student.student_uid, "null") },
+            { label: "Очистить", onClick: () => setStudentGrade(student.student_uid, null) },
 
             { type: "divider" },
 
@@ -38,17 +41,6 @@ const StudentCard = ({ student, grade, setStudentGrade, isDesktop }) => {
             { label: "Хорошо", onClick: () => setStudentGrade(student.student_uid, "4") },
             { label: "Тройка", onClick: () => setStudentGrade(student.student_uid, "3") },
             { label: "Плохо", onClick: () => setStudentGrade(student.student_uid, "2") },
-
-            { type: "divider" },
-
-            { label: "Зачёт", onClick: () => setStudentGrade(student.student_uid, "з") },
-            { label: "Незачёт", onClick: () => setStudentGrade(student.student_uid, "нз") },
-
-            // { type: "divider" },
-
-            // { label: "Отсутствует", onClick: () => setStudentGrade(student.student_uid, "у") },
-            // { label: "Болеет", onClick: () => setStudentGrade(student.student_uid, "б") },
-            // { label: "Не был", onClick: () => setStudentGrade(student.student_uid, "н") },
         ]);
     };
 
@@ -56,7 +48,7 @@ const StudentCard = ({ student, grade, setStudentGrade, isDesktop }) => {
 
     return (
         <CardStandartPrefab
-            key={grade} // 👈 важно для обновления
+            key={student.student_uid}
             onContextMenu={handleContextMenu}
             title={student.name || student.student_uid}
             tip={gradeData.title}
@@ -65,7 +57,6 @@ const StudentCard = ({ student, grade, setStudentGrade, isDesktop }) => {
         />
     );
 };
-
 
 // =====================================================
 // 🎯 StudentGroupsView
@@ -86,7 +77,7 @@ const StudentGroupsView = ({ students, subgroups, isDesktop, grades, setStudentG
         <>
             {grouped.map(group => (
                 <div key={group.index}>
-                    <MetaText className="sticky__scroll">{group.name}</MetaText>
+                    {group.name && <MetaText className="sticky__scroll">{group.name}</MetaText>}
 
                     <Layout orientation={isDesktop ? "vertical" : "horizontal"} gap="8px">
                         {group.students.map(student => (
@@ -105,7 +96,6 @@ const StudentGroupsView = ({ students, subgroups, isDesktop, grades, setStudentG
     );
 };
 
-
 // =====================================================
 // 🎯 PAGE
 // =====================================================
@@ -113,21 +103,22 @@ const NewGradesPage = () => {
     const isMobile = useMedia("(max-width: 768px)");
     const isDesktop = !isMobile;
 
-    const [valueDiscipline, setValueDiscipline] = useState("");
-    const [valueDate, setValueDate] = useState("");
-    const [valueLesson, setValueLesson] = useState("");
-    const [valueStudent, setValueStudent] = useState("");
+    const pagedView = usePagedView(2);
+    const navigate = useNavigate();
+    const { ModeratorStudentsData, currentGroup, disciplines } = useGroup();
+
+    const goBack = () => navigate(-1);
+    useStickyGroups(".layout__sticky", isMobile);
+
+    const valueDiscipline = useInputValue("discipline");
+    const valueDate = useInputValue("date");
+    const valueLesson = useInputValue("lesson");
 
     const [subgroups, setSubgroups] = useState([]);
     const [grades, setGrades] = useState({});
+    const gradesRef = useRef({}); // 🔹 useRef вместо state для актуальных оценок
 
-    const pagedView = usePagedView(2);
-    const navigate = useNavigate();
-    const { ModeratorStudentsData, currentGroup } = useGroup();
-
-    const goBack = () => navigate(-1);
-
-    useStickyGroups(".layout__sticky", isMobile);
+    const disciplineSuggestions = (disciplines || []).map(d => d.name);
 
     // 🔹 загрузка подгрупп
     useEffect(() => {
@@ -146,43 +137,100 @@ const NewGradesPage = () => {
     }, [currentGroup]);
 
     // 🔹 установка / удаление оценки
-    const setStudentGrade = (studentUid, gradeKey) => {
+    const setStudentGrade = (student_uid, gradeKey) => {
+        const gradeNum = gradeKey ? parseInt(gradeKey, 10) : null;
+
+        // обновляем визуальный state для рендера
         setGrades(prev => {
             const next = { ...prev };
-
-            if (!gradeKey) {
-                delete next[studentUid];
-            } else {
-                next[studentUid] = gradeKey;
-            }
-
+            if (!gradeNum) delete next[student_uid];
+            else next[student_uid] = gradeNum;
             return next;
         });
+
+        // обновляем реф (актуальный объект оценок)
+        if (!gradeNum) {
+            delete gradesRef.current[student_uid];
+        } else {
+            gradesRef.current[student_uid] = {
+                student_uid,
+                grade_type: gradeNum,
+                grade_value: gradeNum  // теперь grade_value точно число
+            };
+        }
+    };
+
+    // 🔹 сохранить оценки
+    const handleSaveGrades = async () => {
+        if (!currentGroup?.group_uid) return;
+
+        const discipline = DisciplineServiceInstance.findInGroup(
+            valueDiscipline,
+            disciplines || []
+        );
+
+        if (!discipline) {
+            alert("Дисциплина не найдена");
+            return;
+        }
+
+        // предположим, что valueDate = "11.10.2026"
+        const [day, month, year] = valueDate.split(".");
+        const formattedDate = `${year}-${month}-${day}`; // "2026-10-11"
+
+        const discipline_uid = discipline.discipline_uid || discipline.uid || discipline.id;
+        const gradesArray = Object.values(gradesRef.current);
+        console.log(currentGroup.group_uid,
+            discipline_uid,
+            formattedDate,
+            gradesArray)
+
+        await GradesServiceInstance.newGrades(
+            currentGroup.group_uid,
+            discipline_uid,
+            formattedDate,
+            gradesArray
+        );
+
+        // очистка после отправки
+        gradesRef.current = {};
+        setGrades({});
     };
 
     return (
-        <ContentView orientation="vertical" isPage handleBack={goBack} title="Отметки">
+        <ContentView
+            orientation="vertical"
+            isPage
+            handleBack={goBack}
+            title="Отметки"
+            toolsBar={
+                Object.keys(gradesRef.current).length > 0 && (
+                    <ButtonMicroPrefab onClick={handleSaveGrades}>
+                        Сохранить
+                    </ButtonMicroPrefab>
+                )
+            }
+        >
 
-            {/* ================= MOBILE ================= */}
             {isMobile && (
                 <>
                     <Pages pagedView={pagedView}>
-
-                        {/* PAGE 1 */}
                         <Layout orientation="vertical" space_between>
                             <CardView scroll as="section">
                                 <CardTallPrefab title="Математика" state="10:00 — 11:20" tip="1 корпус, 301" />
-                                <CardTallPrefab title="Физика" state="11:30 — 12:50" tip="2 корпус, 210" />
                             </CardView>
 
                             <Layout orientation="vertical" className="no-content-view floatBottom" gap="20px">
-                                <SectionInputCountPrefab id="discipline" placeholder="Дисциплина" value={valueDiscipline} onChange={(e) => setValueDiscipline(e.target.value)} />
-                                <SectionInputCountPrefab id="date" placeholder="день.месяц.год" value={valueDate} onChange={(e) => setValueDate(e.target.value)} />
-                                <SectionInputCountPrefab id="lesson" placeholder="Лекция" value={valueLesson} onChange={(e) => setValueLesson(e.target.value)} />
+                                <SectionInputCountPrefab
+                                    id="discipline"
+                                    placeholder="Дисциплина"
+                                    suggestions={disciplineSuggestions}
+                                />
+                                <SectionInputCountPrefab id="date" placeholder="день.месяц.год" />
+                                <SectionInputCountPrefab id="lesson" placeholder="Лекция" />
                             </Layout>
                         </Layout>
 
-                        {/* PAGE 2 */}
                         <Layout orientation="vertical" space_between>
                             <CardView scroll as="section" className="layout__sticky">
                                 <StudentGroupsView
@@ -195,7 +243,6 @@ const NewGradesPage = () => {
                             </CardView>
 
                             <Layout orientation="vertical" className="no-content-view floatBottom" gap="20px">
-                                <SectionInputCountPrefab id="student" placeholder="поиск студента" value={valueStudent} onChange={(e) => setValueStudent(e.target.value)} />
                                 <GradesKeyboard />
                             </Layout>
                         </Layout>
@@ -205,17 +252,19 @@ const NewGradesPage = () => {
                 </>
             )}
 
-            {/* ================= DESKTOP ================= */}
             {isDesktop && (
                 <Layout orientation="vertical" className="no-content-view" gap="60px">
                     <Layout orientation="vertical" className="no-content-view" gap="20px">
-                        <SectionInputCountPrefab id="discipline" placeholder="Дисциплина" value={valueDiscipline} onChange={(e) => setValueDiscipline(e.target.value)} />
-                        <SectionInputCountPrefab id="date" placeholder="день.месяц.год" value={valueDate} onChange={(e) => setValueDate(e.target.value)} />
-                        <SectionInputCountPrefab id="lesson" placeholder="Лекция" value={valueLesson} onChange={(e) => setValueLesson(e.target.value)} />
+                        <SectionInputCountPrefab
+                            id="discipline"
+                            placeholder="Дисциплина"
+                            suggestions={disciplineSuggestions}
+                        />
+                        <SectionInputCountPrefab id="date" placeholder="день.месяц.год" />
+                        <SectionInputCountPrefab id="lesson" placeholder="Лекция" />
 
                         <CardView>
                             <CardTallPrefab title="Математика" state="10:00 — 11:20" tip="1 корпус, 301" />
-                            <CardTallPrefab title="Физика" state="11:30 — 12:50" tip="2 корпус, 210" />
                         </CardView>
                     </Layout>
 

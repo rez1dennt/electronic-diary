@@ -8,7 +8,7 @@ import { useInputStore } from "../../../hook/useInputStore.Hooks.jsx";
 
 const AuthPasswordModal = () => {
     const { unlockPassword } = useAuth();
-    const { closeModal } = useModalActions();
+    const { closeAll } = useModalActions();
     const { getValue } = useInputStore();
 
     const [error, setError] = useState(false);
@@ -28,7 +28,7 @@ const AuthPasswordModal = () => {
             return;
         }
 
-        closeModal();
+        closeAll();
     };
 
     return (

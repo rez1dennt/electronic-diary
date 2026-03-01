@@ -328,9 +328,8 @@ export class GroupController {
             }
 
             // 🔒 Проверка: модератор ли
-            const isModerator = await GroupServiceInstance.isOwner(
-                req.group.id,
-                student.student_uid,
+            const isModerator = await GroupServiceInstance.isModerator(
+                student.id,
             );
 
             if (!isModerator) {

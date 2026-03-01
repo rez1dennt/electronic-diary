@@ -1,19 +1,17 @@
 -- ============================================
 -- УЛУЧШЕННАЯ СХЕМА БАЗЫ ДАННЫХ ДЛЯ СИСТЕМЫ АУТЕНТИФИКАЦИИ И ЖУРНАЛА
--- MySQL ВЕРСИЯ
+-- MySQL ВЕРСИЯ (все ключи исправлены)
 -- ============================================
 
--- 1. АККАУНТЫ (основная таблица пользователей)
+-- 1. АККАУНТЫ
 CREATE TABLE IF NOT EXISTS accounts (
     id INT PRIMARY KEY AUTO_INCREMENT,
     account_uid VARCHAR(255) UNIQUE NOT NULL,
-
     hash TEXT NOT NULL,
     public_key TEXT NOT NULL,
     private_key TEXT NOT NULL,
     iv VARCHAR(255) NOT NULL,
     salt VARCHAR(255) NOT NULL,
-
     is_active BOOLEAN DEFAULT TRUE,
     is_completed BOOLEAN DEFAULT FALSE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -72,29 +70,15 @@ CREATE TABLE IF NOT EXISTS account_providers (
     FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
 );
 
--- 5. СЕССИИ С ИСТОРИЕЙ ВХОДОВ
+-- 5. СЕССИИ
 CREATE TABLE IF NOT EXISTS sessions (
     id INT PRIMARY KEY AUTO_INCREMENT,
     session_uid VARCHAR(255) UNIQUE NOT NULL,
     account_id INT NOT NULL,
     token VARCHAR(255) UNIQUE NOT NULL,
-    refresh_token VARCHAR(255) UNIQUE,
-    token_type VARCHAR(50) DEFAULT 'bearer',
     expires_at TIMESTAMP NOT NULL,
-    refresh_expires_at TIMESTAMP NULL DEFAULT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    last_activity TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    user_agent TEXT,
-    ip_address VARCHAR(45),
-    device_type VARCHAR(50),
-    device_os VARCHAR(100),
-    device_browser VARCHAR(100),
-    device_info TEXT,
-    location_country VARCHAR(100),
-    location_city VARCHAR(100),
     is_active BOOLEAN DEFAULT TRUE,
-    logout_reason VARCHAR(255),
-    logout_at TIMESTAMP NULL DEFAULT NULL,
     FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
 );
 
@@ -105,38 +89,13 @@ CREATE TABLE IF NOT EXISTS login_attempts (
     token VARCHAR(255) UNIQUE NOT NULL,
     verification_code VARCHAR(100),
     status VARCHAR(50) NOT NULL DEFAULT 'pending',
-    provider_name VARCHAR(100),
     provider_id INT,
+    provider_name VARCHAR(100),
     session_id INT,
-    ip_address VARCHAR(45),
-    user_agent TEXT,
     expires_at TIMESTAMP NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE,
     FOREIGN KEY (provider_id) REFERENCES account_providers(id) ON DELETE SET NULL,
-    FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE SET NULL
-);
-
--- 7. ЛОГИ ВХОДОВ
-CREATE TABLE IF NOT EXISTS login_logs (
-    id INT PRIMARY KEY AUTO_INCREMENT,
-    account_id INT NOT NULL,
-    login_method VARCHAR(50) NOT NULL,
-    provider_name VARCHAR(100),
-    attempt_id INT,
-    session_id INT,
-    success BOOLEAN NOT NULL,
-    ip_address VARCHAR(45),
-    user_agent TEXT,
-    device_info TEXT,
-    location_country VARCHAR(100),
-    location_city VARCHAR(100),
-    error_code VARCHAR(100),
-    error_message TEXT,
-    security_level VARCHAR(50),
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE,
-    FOREIGN KEY (attempt_id) REFERENCES login_attempts(id) ON DELETE SET NULL,
     FOREIGN KEY (session_id) REFERENCES sessions(id) ON DELETE SET NULL
 );
 
@@ -154,20 +113,17 @@ CREATE TABLE IF NOT EXISTS colleges (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
--- 9. ГРУППЫ/КЛАССЫ (groups - ключевое слово, но MySQL позволяет использовать с обратными кавычками)
+-- 9. ГРУППЫ/КЛАССЫ
 CREATE TABLE IF NOT EXISTS `groups` (
     id INT PRIMARY KEY AUTO_INCREMENT,
     group_uid VARCHAR(255) UNIQUE NOT NULL,
     group_name VARCHAR(255),
     group_type VARCHAR(50),
     college_id INT,
-
-    group_key_server TEXT NOT NULL,                  -- by SERVER_KEY
-    group_key_iv VARCHAR(255) NOT NULL,                 
-    
+    group_key_server TEXT NOT NULL,
+    group_key_iv VARCHAR(255) NOT NULL,
     schedule_read_token VARCHAR(255) UNIQUE,
     schedule_write_token VARCHAR(255) UNIQUE,
-
     description TEXT,
     academic_year INT,
     semester INT,
@@ -181,7 +137,7 @@ CREATE TABLE IF NOT EXISTS `groups` (
     FOREIGN KEY (college_id) REFERENCES colleges(id) ON DELETE SET NULL
 );
 
--- ИНВАЙТЫ В ГРУППЫ
+-- 10. ИНВАЙТЫ В ГРУППЫ
 CREATE TABLE IF NOT EXISTS invites (
     id INT PRIMARY KEY AUTO_INCREMENT,
     group_id INT NOT NULL,
@@ -196,7 +152,7 @@ CREATE TABLE IF NOT EXISTS invites (
     FOREIGN KEY (group_id) REFERENCES `groups`(id) ON DELETE CASCADE
 );
 
--- 10. СВЯЗЬ ГРУППА-АККАУНТ
+-- 11. СВЯЗЬ ГРУППА-АККАУНТ
 CREATE TABLE IF NOT EXISTS group_accounts (
     id INT PRIMARY KEY AUTO_INCREMENT,
     account_id INT NOT NULL,
@@ -209,31 +165,23 @@ CREATE TABLE IF NOT EXISTS group_accounts (
     FOREIGN KEY (group_id) REFERENCES `groups`(id) ON DELETE CASCADE
 );
 
--- 11. СТУДЕНТЫ В ГРУППАХ
+-- 12. СТУДЕНТЫ В ГРУППАХ
 CREATE TABLE IF NOT EXISTS group_students (
     id INT PRIMARY KEY AUTO_INCREMENT,
     group_id INT NOT NULL,
     account_id INT,
     student_uid VARCHAR(255) NOT NULL,
-
-    moderator_group_key TEXT NOT NULL,                  -- by public_key
-    grade_key TEXT NOT NULL,                  -- by public_key
-
-    moderator_grade_key TEXT NOT NULL,                  -- by group_key
+    moderator_group_key TEXT NOT NULL,
+    grade_key TEXT NOT NULL,
+    moderator_grade_key TEXT NOT NULL,
     moderator_grade_iv VARCHAR(255) NOT NULL,
-
     schedule_read_key TEXT,
     schedule_write_key TEXT,
-
-    allowedStudents TEXT,
-
-    joinHash TEXT,
-
+    allowed_students TEXT,
+    join_hash TEXT,
     subgroup_id INT,
-    
     is_moderator BOOLEAN DEFAULT FALSE,
     is_active BOOLEAN DEFAULT TRUE,
-    
     permissions JSON,
     metadata JSON,
     status VARCHAR(50) DEFAULT 'EMPTY',
@@ -245,83 +193,65 @@ CREATE TABLE IF NOT EXISTS group_students (
     FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
 );
 
--- 12. ПОДГРУППЫ
+-- 13. ПОДГРУППЫ
 CREATE TABLE IF NOT EXISTS subgroups (
     id INT PRIMARY KEY AUTO_INCREMENT,
     group_id INT NOT NULL,
     subgroup_uid VARCHAR(255) NOT NULL,
     name VARCHAR(255) NOT NULL,
     description TEXT,
-    max_students INT,
-    settings JSON,
-    is_active BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     UNIQUE(group_id, subgroup_uid),
     UNIQUE(group_id, name),
     FOREIGN KEY (group_id) REFERENCES `groups`(id) ON DELETE CASCADE
 );
 
--- 13. ДИСЦИПЛИНЫ
-CREATE TABLE IF NOT EXISTS disciplines (
+-- 14. ПУБЛИЧНЫЕ ДИСЦИПЛИНЫ
+CREATE TABLE IF NOT EXISTS public_disciplines (
     id INT PRIMARY KEY AUTO_INCREMENT,
-    discipline_uid VARCHAR(255) UNIQUE NOT NULL,
     name VARCHAR(255) NOT NULL,
-    code VARCHAR(100),
     description TEXT,
     category VARCHAR(100),
-    is_public BOOLEAN DEFAULT TRUE,
     created_by INT,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (created_by) REFERENCES accounts(id) ON DELETE SET NULL
 );
 
+-- 15. ДИСЦИПЛИНЫ ГРУПП
 CREATE TABLE IF NOT EXISTS group_disciplines (
     id INT PRIMARY KEY AUTO_INCREMENT,
     group_id INT NOT NULL,
-    discipline_id INT,
+    discipline_ref INT,
+    discipline_uid VARCHAR(255) NOT NULL,
     name VARCHAR(255) NOT NULL,
-    code VARCHAR(100),
-    teacher_account_id INT,
     description TEXT,
     hours_total INT,
     hours_lecture INT,
     hours_practice INT,
-    credits DECIMAL(5,2),
     is_active BOOLEAN DEFAULT TRUE,
-    settings JSON,
-    UNIQUE(group_id, name),
     FOREIGN KEY (group_id) REFERENCES `groups`(id) ON DELETE CASCADE,
-    FOREIGN KEY (discipline_id) REFERENCES disciplines(id) ON DELETE SET NULL,
-    FOREIGN KEY (teacher_account_id) REFERENCES accounts(id) ON DELETE SET NULL
+    FOREIGN KEY (discipline_ref) REFERENCES public_disciplines(id) ON DELETE SET NULL,
+    UNIQUE(group_id, discipline_uid)
 );
 
--- 14. ОЦЕНКИ
+-- 16. ОЦЕНКИ
 CREATE TABLE IF NOT EXISTS grades (
     id INT PRIMARY KEY AUTO_INCREMENT,
     grade_uid VARCHAR(255) UNIQUE NOT NULL,
+    student_id INT NOT NULL,
     group_id INT NOT NULL,
-    student_uid VARCHAR(255) NOT NULL,
-    discipline_ref VARCHAR(255) NOT NULL,
-    grade_value VARCHAR(50) NOT NULL,
-    grade_numeric DECIMAL(5,2),
-    grade_type VARCHAR(50) DEFAULT 'regular',
-    grade_date DATE NOT NULL,
-    lesson_date DATE,
-    lesson_number INT,
-    max_score DECIMAL(5,2),
-    weight DECIMAL(3,2) DEFAULT 1.0,
-    encrypted_comment TEXT,
-    encrypted_details TEXT,
-    created_by VARCHAR(255) NOT NULL,
+    discipline_id INT NOT NULL,
+    grade_value INT NOT NULL,
+    grade_type INT NOT NULL,
+    date DATE,
+    created_by INT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    is_finalized BOOLEAN DEFAULT FALSE,
-    finalized_at TIMESTAMP NULL DEFAULT NULL,
-    FOREIGN KEY (group_id) REFERENCES `groups`(id) ON DELETE CASCADE
+    FOREIGN KEY (student_id) REFERENCES group_students(id) ON DELETE CASCADE,
+    FOREIGN KEY (group_id) REFERENCES `groups`(id) ON DELETE CASCADE,
+    FOREIGN KEY (discipline_id) REFERENCES group_disciplines(id) ON DELETE CASCADE,
+    FOREIGN KEY (created_by) REFERENCES group_students(id) ON DELETE SET NULL
 );
 
--- 15. РАСПИСАНИЕ
+-- 17. РАСПИСАНИЕ
 CREATE TABLE IF NOT EXISTS schedules (
     id INT PRIMARY KEY AUTO_INCREMENT,
     schedule_uid VARCHAR(255) UNIQUE NOT NULL,
@@ -340,7 +270,7 @@ CREATE TABLE IF NOT EXISTS schedules (
     FOREIGN KEY (group_id) REFERENCES `groups`(id) ON DELETE CASCADE
 );
 
--- 16. ДОКУМЕНТЫ
+-- 18. ДОКУМЕНТЫ
 CREATE TABLE IF NOT EXISTS group_documents (
     id INT PRIMARY KEY AUTO_INCREMENT,
     document_uid VARCHAR(255) UNIQUE NOT NULL,
@@ -367,7 +297,7 @@ CREATE TABLE IF NOT EXISTS group_documents (
     FOREIGN KEY (approved_by) REFERENCES accounts(id) ON DELETE SET NULL
 );
 
--- 17. СОБЫТИЯ АУДИТА
+-- 19. СОБЫТИЯ АУДИТА
 CREATE TABLE IF NOT EXISTS audit_logs (
     id INT PRIMARY KEY AUTO_INCREMENT,
     account_id INT,
@@ -381,7 +311,7 @@ CREATE TABLE IF NOT EXISTS audit_logs (
     FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE SET NULL
 );
 
--- 18. БЭКАП-КОДЫ
+-- 20. БЭКАП-КОДЫ
 CREATE TABLE IF NOT EXISTS backup_codes (
     id INT PRIMARY KEY AUTO_INCREMENT,
     account_id INT NOT NULL,
@@ -393,64 +323,81 @@ CREATE TABLE IF NOT EXISTS backup_codes (
     FOREIGN KEY (account_id) REFERENCES accounts(id) ON DELETE CASCADE
 );
 
--- ============================================
--- ИНДЕКСЫ
--- ============================================
 
--- Аккаунты
-CREATE INDEX idx_accounts_uid ON accounts(account_uid);
-CREATE INDEX idx_accounts_active ON accounts(is_active);
+-- Индексы для ускорения выборки по внешним ключам и уникальным полям
 
--- Настройки
-CREATE INDEX idx_settings_account ON account_settings(account_id);
+-- accounts
+CREATE INDEX idx_accounts_account_uid ON accounts(account_uid);
 
--- Уведомления
-CREATE INDEX idx_notifications_account ON account_notifications(account_id);
-CREATE INDEX idx_notifications_read ON account_notifications(is_read);
+-- account_settings
+CREATE INDEX idx_account_settings_account_id ON account_settings(account_id);
 
--- OAuth провайдеры
-CREATE INDEX idx_providers_account ON account_providers(account_id);
-CREATE INDEX idx_providers_platform_user ON account_providers(platform_name, platform_user_id);
+-- account_notifications
+CREATE INDEX idx_account_notifications_account_id ON account_notifications(account_id);
+CREATE INDEX idx_account_notifications_type ON account_notifications(type);
 
--- Сессии
-CREATE INDEX idx_sessions_account ON sessions(account_id);
-CREATE INDEX idx_sessions_token ON sessions(token);
-CREATE INDEX idx_sessions_active ON sessions(is_active);
+-- account_providers
+CREATE INDEX idx_account_providers_account_id ON account_providers(account_id);
+CREATE INDEX idx_account_providers_platform_name ON account_providers(platform_name);
+CREATE INDEX idx_account_providers_platform_user_id ON account_providers(platform_user_id);
 
--- Попытки входа
-CREATE INDEX idx_login_attempts_account ON login_attempts(account_id);
+-- sessions
+CREATE INDEX idx_sessions_account_id ON sessions(account_id);
+CREATE INDEX idx_sessions_session_uid ON sessions(session_uid);
+
+-- login_attempts
+CREATE INDEX idx_login_attempts_account_id ON login_attempts(account_id);
+CREATE INDEX idx_login_attempts_provider_id ON login_attempts(provider_id);
+CREATE INDEX idx_login_attempts_session_id ON login_attempts(session_id);
 CREATE INDEX idx_login_attempts_token ON login_attempts(token);
 
--- Логи входа
-CREATE INDEX idx_login_logs_account ON login_logs(account_id);
+-- colleges
+CREATE INDEX idx_colleges_college_uid ON colleges(college_uid);
 
--- Группы (используем обратные кавычки для ключевого слова)
-CREATE INDEX idx_groups_uid ON `groups`(group_uid);
-CREATE INDEX idx_groups_college ON `groups`(college_id);
+-- groups
+CREATE INDEX idx_groups_college_id ON `groups`(college_id);
+CREATE INDEX idx_groups_group_uid ON `groups`(group_uid);
 
--- Инвайты
-CREATE INDEX idx_invites_group ON invites(group_id);
+-- invites
+CREATE INDEX idx_invites_group_id ON invites(group_id);
 CREATE INDEX idx_invites_token ON invites(token);
 
--- Студенты групп
-CREATE INDEX idx_group_students_group ON group_students(group_id);
-CREATE INDEX idx_group_students_account ON group_students(account_id);
-CREATE INDEX idx_group_students_uid ON group_students(student_uid);
+-- group_accounts
+CREATE INDEX idx_group_accounts_account_id ON group_accounts(account_id);
+CREATE INDEX idx_group_accounts_group_id ON group_accounts(group_id);
 
--- Оценки
-CREATE INDEX idx_grades_group ON grades(group_id);
-CREATE INDEX idx_grades_student ON grades(student_uid);
-CREATE INDEX idx_grades_date ON grades(grade_date);
-CREATE INDEX idx_grades_discipline ON grades(discipline_ref);
+-- group_students
+CREATE INDEX idx_group_students_group_id ON group_students(group_id);
+CREATE INDEX idx_group_students_account_id ON group_students(account_id);
+CREATE INDEX idx_group_students_student_uid ON group_students(student_uid);
 
--- Расписание
-CREATE INDEX idx_schedules_group ON schedules(group_id);
-CREATE INDEX idx_schedules_active ON schedules(is_active);
+-- subgroups
+CREATE INDEX idx_subgroups_group_id ON subgroups(group_id);
 
--- Документы
-CREATE INDEX idx_documents_group ON group_documents(group_id);
-CREATE INDEX idx_documents_status ON group_documents(status);
+-- public_disciplines
+CREATE INDEX idx_public_disciplines_created_by ON public_disciplines(created_by);
 
--- Аудит логи
-CREATE INDEX idx_audit_account ON audit_logs(account_id);
-CREATE INDEX idx_audit_created ON audit_logs(created_at);
+-- group_disciplines
+CREATE INDEX idx_group_disciplines_group_id ON group_disciplines(group_id);
+CREATE INDEX idx_group_disciplines_discipline_ref ON group_disciplines(discipline_ref);
+
+-- grades
+CREATE INDEX idx_grades_student_id ON grades(student_id);
+CREATE INDEX idx_grades_group_id ON grades(group_id);
+CREATE INDEX idx_grades_discipline_id ON grades(discipline_id);
+CREATE INDEX idx_grades_created_by ON grades(created_by);
+
+-- schedules
+CREATE INDEX idx_schedules_group_id ON schedules(group_id);
+
+-- group_documents
+CREATE INDEX idx_group_documents_group_id ON group_documents(group_id);
+CREATE INDEX idx_group_documents_created_by ON group_documents(created_by);
+CREATE INDEX idx_group_documents_approved_by ON group_documents(approved_by);
+
+-- audit_logs
+CREATE INDEX idx_audit_logs_account_id ON audit_logs(account_id);
+CREATE INDEX idx_audit_logs_action_type ON audit_logs(action_type);
+
+-- backup_codes
+CREATE INDEX idx_backup_codes_account_id ON backup_codes(account_id);

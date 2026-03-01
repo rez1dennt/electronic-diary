@@ -33,7 +33,7 @@ export const SuggestionsContainer = memo(({
     if (!filtered.length) return null;
 
     return (
-        <Layout className="suggestionContainer">
+        <Layout className="suggestionContainer" scroll={true}>
             <MenuContainer>
                 {filtered.slice(0, maxItems).map((s) => (
                     <MenuItem

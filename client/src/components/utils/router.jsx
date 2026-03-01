@@ -25,6 +25,8 @@ const AdminPage = lazy(() => import('../../pages/AdminPage.jsx'));
 const ActivitiesPage = lazy(() => import('../../pages/ActivitiesPage.jsx'));
 const DocumentsPage = lazy(() => import('../../pages/DocumentsPage.jsx'));
 const ServicesPage = lazy(() => import('../../pages/ServicesPage.jsx'));
+const StudentsPage = lazy(() => import('../../pages/StudentsPage.jsx'));
+const DisciplinePage = lazy(() => import('../../pages/DisciplinePage.jsx'));
 
 const Router = memo(() => {
     return (
@@ -78,6 +80,8 @@ const Router = memo(() => {
                     <Route path="group/activities" element={<ActivitiesPage />} />
                     <Route path="group/documents" element={<DocumentsPage />} />
                     <Route path="group/services" element={<ServicesPage />} />
+                    <Route path="group/students" element={<StudentsPage />} />
+                    <Route path="group/disciplines" element={<DisciplinePage />} />
                 </Route>
 
                 {/* 404 */}
