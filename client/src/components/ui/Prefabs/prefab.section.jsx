@@ -5,7 +5,7 @@ import { MetaText } from "../TextMeta/TextMeta";
 import "./prefabs.scss"
 import { SuggestionInputHeaderPrefab } from "./prefab.input";
 import { useCallback } from "react";
-import { ConnectableInput } from "../InputConnected/InputConnected";
+import {BaseInput} from "../InputView/Base"
 
 export const SectionDefaultPrefab = React.memo(({
     children,
@@ -73,7 +73,7 @@ export const SectionInputCountPrefab = React.memo(({
 
     return (
         <Layout as="section" orientation="horizontal" className={`prefab__section_count ${className}`}>
-            <SuggestionInputHeaderPrefab placeholder={placeholder} onClick={handleClick} {...props}/>
+            <SuggestionInputHeaderPrefab widthAuto={true} placeholder={placeholder} onClick={handleClick} {...props}/>
 
             {count > 0 && <MetaText>{count}</MetaText>}
             
@@ -125,6 +125,7 @@ export const SectionModalDefault_Prefab = React.memo(({
         >{children}</SectionModalPrefab>
     )
 })
+
 export const SectionModalDefault_Input_Prefab = React.memo(
     forwardRef(({
         tip,
@@ -133,30 +134,36 @@ export const SectionModalDefault_Input_Prefab = React.memo(
         placeholder,
         description,
         children,
-        onChange,
-        value,
         id,
         ...props
     }, inputRef) => {
+
         return (
             <SectionModalPrefab
-                tip={tip && <Text color={colorTip} size="default" dimmed={dimmedTip}>{tip}</Text>}
+                tip={tip && (
+                    <Text color={colorTip} size="default" dimmed={dimmedTip}>
+                        {tip}
+                    </Text>
+                )}
                 header={
                     placeholder && (
-                        <ConnectableInput
-                            ref={inputRef}          // ✅ ПРОКИНУЛИ REF
+                        <BaseInput
+                            ref={inputRef}
                             id={id}
-                            value={value}
-                            onChange={onChange}
                             size="header-section"
                             weight="semibold"
                             placeholder={placeholder}
+                            {...props}
                         />
                     )
                 }
-                description={description && (
-                    <Text weight="medium" size="default" dimmed={true}>{description}</Text>
-                )}
+                description={
+                    description && (
+                        <Text weight="medium" size="default" dimmed>
+                            {description}
+                        </Text>
+                    )
+                }
                 {...props}
             >
                 {children}

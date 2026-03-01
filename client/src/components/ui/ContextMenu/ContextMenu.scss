@@ -50,16 +50,22 @@
 }
 
 .contextMenu {
-	animation: contextMenuSlideInSubtle 0.1s ease-out;
+	// animation: contextMenuSlideInSubtle 0.1s ease-out;
 	
 	position: fixed;
 	border-radius: 20px;
 	background: var(--color-background-contextMenu);
 	width: fit-content !important;
-	padding: 0.4em;
+	padding: 10px;
 	z-index: 100;
 	box-shadow: 0 15px 40px 0 rgba(0, 0, 0, 0.05);
 	transition: all 0.15s ease;
+
+	.divider {
+		margin: 0;
+		margin-top: 10px;
+		margin-bottom: 10px;
+	}
 	
 	// === РЕЖИМ ТОЛЬКО ТЕКСТА ===
 	&.text-only {
@@ -114,7 +120,7 @@
 		// Логика opacity: при hover на одном элементе, остальные становятся прозрачными на 20%
 		&:has(> .contextMenu__item:hover) {
 			>.contextMenu__item:not(:hover) {
-				opacity: 0.4; // Все неактивные элементы становятся прозрачными на 20%
+				opacity: 0.5; // Все неактивные элементы становятся прозрачными на 20%
 			}
 			
 			>.contextMenu__item:hover {
@@ -130,8 +136,7 @@
 		transition: opacity 0.1s ease-in-out;
 		position: relative;
 		align-items: center;
-		border-radius: 4px;
-		padding: 0.5em 0.8em;
+		padding: 10px 14px;
 		
 		// Before-элемент для фона при hover (только в стандартном режиме)
 		&::before {
@@ -142,7 +147,7 @@
 			left: 50%;
 			transform: translate(-50%, 0) scale(0.95);
 			z-index: -1;
-			border-radius: 15px;
+			border-radius: 10px;
 			opacity: 0;
 			transition: all 0.1s ease-in-out;
 			pointer-events: none;
@@ -276,11 +281,11 @@
 		top: 0;
 		margin-left: 5px;
 		left: 100%;
-		animation: submenuSlideIn 0.1s ease-out;
+		// animation: submenuSlideIn 0.1s ease-out;
 		
-		[data-submenu-position="left"] & {
-			animation: submenuSlideInLeft 0.1s ease-out;
-		}
+		// [data-submenu-position="left"] & {
+		// 	animation: submenuSlideInLeft 0.1s ease-out;
+		// }
 	}
 	
 	// === Сбрасываем opacity когда нет hover ===

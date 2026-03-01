@@ -1,7 +1,6 @@
 import React from "react";
 import {useModalActions} from "../../../context/modalContext.jsx";
 import { useModalData } from "../../../hook/useModalData";
-import { InputSuggestionsProvider } from "../../../context/InputSuggestionsContext.jsx";
 
 import { Layout } from "../../ui/layout/layout.jsx";
 import { CardView } from "../../ui/cardView/cardView.jsx";
@@ -177,9 +176,7 @@ const ModalDocument = ({step}) => {
   };
   
   return (
-    <InputSuggestionsProvider>
-      {render()}
-    </InputSuggestionsProvider>
+      render()
   );
 };
 

@@ -77,6 +77,10 @@
         &__caption {
             @include text-size-caption();
         }
+
+        &__nano {
+            @include text-size-nano();
+        }
     }
 
     &__weight {

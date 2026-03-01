@@ -6,7 +6,6 @@ import { CardStandartPrefab } from '../../../ui/Prefabs/prefab.cards.jsx';
 import { CardView } from '../../../ui/cardView/cardView.jsx';
 import { ButtonStandartPrefab } from '../../../ui/Prefabs/prefab.buttons.jsx';
 import { SuggestionInputHeaderPrefab } from '../../../ui/Prefabs/prefab.input.jsx';
-import { InputSuggestionsProvider } from '../../../../context/InputSuggestionsContext.jsx';
 
 
 const CreateReport = ({ step, }) => {
@@ -62,9 +61,7 @@ const CreateReport = ({ step, }) => {
     }
 
     return (
-        <InputSuggestionsProvider>
-            {render()}
-        </InputSuggestionsProvider>
+            render()
     )
 };
 

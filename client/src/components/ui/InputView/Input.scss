@@ -1,0 +1,92 @@
+@use "../../../styles/variables.scss" as *;
+@use "../../../styles/mixins.scss" as *;
+
+.input {
+  width: 100%;
+  line-height: 1;
+
+  &__field-wrapper {
+    position: relative;
+  }
+
+  &__field {
+    @include text-underline-dotted;
+    width: 100% !important;
+
+    min-width: none;
+    border: none;
+    outline: none;
+    background: transparent;
+
+    font: inherit;
+    line-height: inherit; // 🔥 важно
+    letter-spacing: inherit; // 🔥 важно
+    color: inherit;
+
+    position: relative;
+    z-index: 2;
+
+    transition: width 0.1s ease;
+
+    &.width_auto {
+      width: calc(var(--chars, 1) * 1ch) !important;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+    }
+
+    &::placeholder {
+      opacity: 0.1;
+      color: inherit;
+      mix-blend-mode: multiply;
+
+      [data-theme="dark"] & {
+        mix-blend-mode: screen;
+      }
+    }
+  }
+
+  &__autocomplete {
+    text-transform: lowercase;
+    position: absolute;
+    inset: 0; // 🔥 заменяет top/left/right/bottom
+    pointer-events: none;
+    z-index: 1;
+    width: 100%;
+
+    // 🔥 КЛЮЧ: копируем текстовые метрики
+    font: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+    padding: inherit;
+
+    // 🔥 выравнивание текста как у input
+    // display: flex;
+    // align-items: center;
+
+    opacity: 0.1 !important;
+    mix-blend-mode: multiply;
+
+    [data-theme="dark"] & {
+      mix-blend-mode: screen;
+    }
+  }
+
+  &__toggle-visibility {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    z-index: 3;
+    color: #666;
+  }
+}
+
+.suggestionContainer {
+  padding: 0 !important;
+  z-index: 99 !important;
+}

@@ -1,27 +1,20 @@
 import { useEffect } from "react";
-import { AuthServiceInstance } from "../api/services/authService";
-import { AccountServiceInstance } from "../api/services/accountService";
+import { AttemptServiceInstance } from "../api/services/attemptService";
+import { DatabaseManager } from "../components/Plugins/Storage/DatabaseManager";
 
-export const useConfirmationCheck = (token, onConfirmedCreate, onConfirmed) => {
+export const useConfirmationCheck = (token, onConfirmed) => {
     useEffect(() => {
         if (!token) return;
         
-
         const interval = setInterval(async () => {
-            const res = await AuthServiceInstance.checkConfirm(token);
-            if (res?.confirmed) {
+            const res = await AttemptServiceInstance.checkAttempt(token);
+            
+
+            if (res?.success) {
+                await DatabaseManager.set("keys", "session_token", res?.token);
+                console.log(res)
                 clearInterval(interval);
-                const res_acc = await AccountServiceInstance.getDataBySession();
-                if (res_acc?.success) {
-                    if (res_acc?.is_completed) {
-                        onConfirmed?.();
-                    }
-                    else {
-                        onConfirmedCreate?.()
-                    }
-                }
-            } else {
-                
+                onConfirmed?.();
             }
         }, 2000); // проверка каждые 3 сек
 

@@ -13,11 +13,11 @@ import { useMedia } from './hook/useMedia.jsx';
 
 import { FabContextProvider } from "./context/fabContext.jsx";
 
-import { AuthProvider } from "./context/AuthContext.jsx";
 import Router from "./components/utils/router.jsx";
 
 import { NavbarProvider } from "./context/NavigationContext.jsx";
 import { Navbar } from "./components/ui/NavigationMobile/NavigationMobile.jsx";
+
 
 // import { NavigationRouterPlugin } from "./components/utils/navigation/navigationRouterPlugin.jsx";
 // import "./components/utils/navigation/nrp.config.jsx";
@@ -57,13 +57,10 @@ const AppContent = () => {
 };
 
 const App = () => (
-	<BrowserRouter>
-		<AuthProvider>
+	
 			<ScrollProvider>
 				<AppContent />
 			</ScrollProvider>
-		</AuthProvider>
-	</BrowserRouter>
 );
 
 export default App;

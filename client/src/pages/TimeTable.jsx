@@ -1,13 +1,13 @@
-import ModalTimeTable from "../components/Modals/ModalTimeTable/ModalTimeTable.jsx";
+// import ModalTimeTable from "../components/Modals/ModalTimeTable/ModalTimeTable.jsx";
 import {Button} from "../components/ui/button/button.jsx";
 import {ContentView} from "../components/ui/ContentView/ContentView.jsx";
 import {Layout} from "../components/ui/layout/layout.jsx";
-import {TimeTableBlock} from "../components/TimeTablePage/TimeTableBlock/TimeTableBlock.jsx"
+// import {TimeTableBlock} from "../components/TimeTablePage/TimeTableBlock/TimeTableBlock.jsx"
 
 import { useState } from "react";
 import { CardView } from "../components/ui/CardViewer/cardView.jsx";
-import { CardLesson } from "../components/ui/card/cardLesson.jsx";
-import { Text } from "../components/ui/text/text.jsx";
+// import { CardLesson } from "../components/ui/card/cardLesson.jsx";
+// import { Text } from "../components/ui/text/text.jsx";
 import { CheckIcon, PlusIcon, ArrowLeftIcon, ArrowRightIcon } from "../components/ui/icons/icons.jsx";
 import {useNavigate} from "react-router-dom";
 
@@ -68,7 +68,7 @@ const TimetablePage = () => {
 					</CardView>
 				</Layout>
 			</Layout>
-
+{/* 
 
 			<ModalTimeTable
 				open={isPreviewOpen}
@@ -77,7 +77,7 @@ const TimetablePage = () => {
 				
 			>
 				<TimeTableBlock />
-			</ModalTimeTable>
+			</ModalTimeTable> */}
 		</ContentView>
 	
 

@@ -30,8 +30,7 @@ const AppearanceSection = ({ theme, onThemeChange }) => {
 
 				<Layout space_between={true}>
 					<Text variant="subtitle2">Язык</Text>
-					<DropdownMenu items={languages}>
-						<Text variant="subtitle2" dimmed={true}>Русский</Text>
+					<DropdownMenu items={languages}> Русский
 					</DropdownMenu>
 				</Layout>
 

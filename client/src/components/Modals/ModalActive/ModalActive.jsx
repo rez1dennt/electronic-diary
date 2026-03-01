@@ -8,7 +8,6 @@ import { Layout } from "../../ui/layout/layout.jsx";
 import { CardStandartPrefab } from "../../ui/Prefabs/prefab.cards.jsx";
 import { ButtonStandartPrefab } from "../../ui/Prefabs/prefab.buttons.jsx";
 import { SuggestionInputHeaderPrefab } from "../../ui/Prefabs/prefab.input.jsx";
-import { InputSuggestionsProvider } from "../../../context/InputSuggestionsContext.jsx";
 import { Text } from "../../ui/text/text.jsx";
 
 import "./ModalActive.scss";
@@ -261,9 +260,7 @@ const ActivityCreate = ({ step }) => {
   };
   
   return (
-    <InputSuggestionsProvider>
-      {render()}
-    </InputSuggestionsProvider>
+      render()
   );
 };
 

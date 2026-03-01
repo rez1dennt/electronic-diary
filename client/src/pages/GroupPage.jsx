@@ -46,7 +46,8 @@ const GroupPage = () => {
   };
   
   return (
-    <ContentView orientation="vertical" isPage={true} gap="60px" hasBlur={false}>
+    <ContentView orientation="vertical" isPage={true} hasBlur={false}>
+      <Layout orientation="vertical" className="no-content-view" gap="60px">
       <Layout orientation="vertical" gap="60px" className="no-content-view">
         <CardView className="cardView_grid_2x2">
           <CardStandartPrefab title="Создать" tip="Активность документ" />
@@ -111,6 +112,7 @@ const GroupPage = () => {
         <ForwardCountLinkHeader name="Студенты" count="30" />
         <ForwardCountLinkHeader name="Сервисы" count="5" onClick={() =>  navigate(`/group/${groupId}/group/services`)}/>
         <ForwardCountLinkHeader name="Дисциплины" count="15" />
+      </Layout>
       </Layout>
     </ContentView>
   );

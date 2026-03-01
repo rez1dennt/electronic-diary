@@ -1,1 +1,1 @@
-export const API_URL = 'https://метка.site/api';
+export const API_URL = 'https://delpha-nonirrigable-estella.ngrok-free.dev/api';

@@ -21,12 +21,12 @@ export const ContentView = React.memo(({
 
   ...props
 }) => {
-  const resolvedGap = isPage ? { mobile: "20px", md: "30px" } : gap;
+  // const resolvedGap = isPage ? { mobile: "50px", md: "60px" } : gap;
 
   return (
     <Layout
       className={`contentView ${isPage ? "contentView__page" : ""} ${hasBlur ? "contentView__blur" : ""} ${className}`}
-      gap={resolvedGap}
+      // gap={resolvedGap}
       {...props}
     >
       {isPage && (<ActionBar hasBlur={hasBlur} title={title} handleBack={handleBack} editBar={editBar} toolsBar={toolsBar} fabButton={fabButton} />)}
