@@ -36,6 +36,14 @@ export const ModalProvider = ({ children }) => {
         });
     }, []);
 
+    const closeAll = useCallback(() => {
+        setStack(prev => {
+            // вызываем resolve для всех открытых модалей
+            prev.forEach(m => m.data?.resolve?.(null));
+            return []; // очищаем стек
+        });
+    }, []);
+
     const replaceModal = useCallback(
         (Component, data = {}, tabBarConfig = {}) => {
             const maxSteps = Component.maxSteps || 1;
@@ -99,9 +107,9 @@ export const ModalProvider = ({ children }) => {
 
     const stateValue = useMemo(() => ({ stack }), [stack]);
     const actionsValue = useMemo(() => ({
-        openModal, closeModal, replaceModal,
+        openModal, closeModal, closeAll, replaceModal,
         nextStep, backStep, updateModalData, setStep, updateTabBarConfig
-    }), [openModal, closeModal, replaceModal, nextStep, backStep, updateModalData, setStep, updateTabBarConfig]);
+    }), [openModal, closeModal, closeAll, replaceModal, nextStep, backStep, updateModalData, setStep, updateTabBarConfig]);
 
     return (
         <ModalStateContext.Provider value={stateValue}>

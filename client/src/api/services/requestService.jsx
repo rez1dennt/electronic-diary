@@ -72,8 +72,8 @@ export class RequestService {
         
         // Очищаем локальные данные - ОБЯЗАТЕЛЬНО с await!
         try {
-            // await DatabaseManager.clear("keys");
-            // await DatabaseManager.clear("data");
+            await DatabaseManager.clear("keys");
+            await DatabaseManager.clear("data");
             console.log('Local database cleared successfully');
         } catch (dbError) {
             console.error('Failed to clear database:', dbError);
@@ -84,7 +84,7 @@ export class RequestService {
         
         // Редирект на страницу логина с сообщением об ошибке
         const message = encodeURIComponent(errorData?.error || 'Session expired');
-        // window.location.href = `/login?error=${message}`;
+        window.location.href = `/login`;
         
         // Кидаем ошибку, чтобы прервать выполнение кода
         throw new Error('Authentication required');

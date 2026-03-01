@@ -43,7 +43,9 @@ export class InviteController {
             }
 
             // Проверить что account_id владелец
-            const isOwner = await GroupServiceInstance.isOwner(group.id, ownerStudent.student_uid);
+            const isOwner = await GroupServiceInstance.isModerator(
+                ownerStudent.id,
+            );
             if (!isOwner) {
                 return res.status(403).json({
                     success: false,

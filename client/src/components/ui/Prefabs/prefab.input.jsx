@@ -12,6 +12,9 @@ export const SuggestionInputPrefab = memo(({
     textWeight = "regular",
     textSize = "default",
     widthAuto=false,
+    onChange,
+    onBlur,
+    onKeyDown,
     ...props
 }) => {
     return (
@@ -27,6 +30,9 @@ export const SuggestionInputPrefab = memo(({
                 weight={textWeight}
                 size={textSize}
                 widthAuto={widthAuto}
+                onChange={onChange}
+                onBlur={onBlur}
+                onKeyDown={onKeyDown}
             />
 
             {!!suggestions?.length && (

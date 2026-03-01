@@ -200,18 +200,82 @@ export class GroupService {
         }
     }
 
-    /** Проверка, является ли студент владельцем группы */
-    public async isOwner(
-        group_id: number,
+    /** Получение студента по student_uid */
+    public async getStudentByUID(
         student_uid: string,
-    ): Promise<boolean> {
+    ): Promise<GroupStudent | null> {
         try {
             const [rows] = await this.db.execute<RowDataPacket[]>(
                 `
-                SELECT is_moderator FROM group_students
-                WHERE group_id = ? AND student_uid = ?
+            SELECT * FROM group_students 
+            WHERE student_uid = ?
+            LIMIT 1
             `,
-                [group_id, student_uid],
+                [student_uid],
+            );
+
+            if (rows.length === 0) return null;
+
+            return rows[0] as GroupStudent;
+        } catch (err) {
+            console.error("Error fetching student by UID:", err);
+            return null;
+        }
+    }
+
+    public async getStudentByID(
+        student_id: number,
+    ): Promise<GroupStudent | null> {
+        try {
+            const [rows] = await this.db.execute<RowDataPacket[]>(
+                `
+            SELECT * FROM group_students 
+            WHERE id = ?
+            LIMIT 1
+            `,
+                [student_id],
+            );
+
+            if (rows.length === 0) return null;
+
+            return rows[0] as GroupStudent;
+        } catch (err) {
+            console.error("Error fetching student by UID:", err);
+            return null;
+        }
+    }
+
+    public async getStudentByAccountID(
+        account_id: number,
+    ): Promise<GroupStudent | null> {
+        try {
+            const [rows] = await this.db.execute<RowDataPacket[]>(
+                `
+            SELECT * FROM group_students 
+            WHERE account_id = ?
+            LIMIT 1
+            `,
+                [account_id],
+            );
+
+            if (rows.length === 0) return null;
+
+            return rows[0] as GroupStudent;
+        } catch (err) {
+            console.error("Error fetching student by UID:", err);
+            return null;
+        }
+    }
+
+    /** Проверка, является ли студент владельцем группы */
+    public async isModerator(student_id: number): Promise<boolean> {
+        try {
+            const [rows] = await this.db.execute<RowDataPacket[]>(
+                `
+                    SELECT is_moderator FROM group_students
+                    WHERE id = ?
+                `,
+                [student_id],
             );
             return rows.length > 0 ? Boolean(rows[0].is_moderator) : false;
         } catch (err) {
@@ -230,7 +294,7 @@ export class GroupService {
             // 🔹 Получаем allowedStudents модератора
             const [modRows] = await conn.execute<RowDataPacket[]>(
                 `
-            SELECT allowedStudents
+            SELECT allowed_students
             FROM group_students
             WHERE id = ?
             `,

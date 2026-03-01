@@ -3,13 +3,27 @@ import { createContext, useContext, useEffect, useState, useCallback } from "rea
 import { useParams } from "react-router-dom";
 import { useAuth } from "../hook/useAuth";
 import { GroupServiceInstance } from "../api/services/groupService";
+import { DisciplineServiceInstance } from "../api/services/disciplineService";
+import { GradesServiceInstance } from "../api/services/gradesService";
 import { decryptWithPrivateKey, decryptWithGroupKey } from "../api/services/cryptoService";
 import { DatabaseManager } from "../components/Plugins/Storage/DatabaseManager";
 
 export const GroupContext = createContext(null);
 
+// =========================
+// 🧠 Утилита: без дублей
+// =========================
+const mergeGrades = (oldGrades, newGrades) => {
+    const map = new Map();
+    [...oldGrades, ...newGrades].forEach(g => {
+        const key = `${g.student_uid}_${g.date}_${g.discipline_uid}`;
+        map.set(key, g);
+    });
+    return Array.from(map.values());
+};
+
 export const GroupProvider = ({ children }) => {
-    const { groupId } = useParams(); // group UID
+    const { groupId } = useParams();
     const auth = useAuth();
 
     const [state, setState] = useState({
@@ -23,6 +37,8 @@ export const GroupProvider = ({ children }) => {
         gradeKey: null,
 
         grades: [],
+
+        disciplines: [],
         ModeratorStudentsData: [],
 
         loading: false,
@@ -38,30 +54,23 @@ export const GroupProvider = ({ children }) => {
     }, [auth.groups, auth.groupsLoaded, groupId]);
 
     // ========================================
-    // 🔹 Загрузка студентов (только для модератора)
+    // 🔹 Загрузка студентов (для модератора)
     // ========================================
     const loadModeratorStudents = useCallback(async (group_key) => {
         try {
             const response = await GroupServiceInstance.getAllStudents(groupId);
-
             if (!response.success) return [];
 
             const students = await Promise.all(
                 response.data.map(async (student) => {
-                    // если студент разрешён → расшифровать gradeKey
                     if (student.moderator_grade_key && student.moderator_grade_iv && group_key) {
                         const decryptedKey = await decryptWithGroupKey(
                             student.moderator_grade_key,
                             student.moderator_grade_iv,
                             group_key
                         );
-
-                        return {
-                            ...student,
-                            gradeKey: decryptedKey,
-                        };
+                        return { ...student, gradeKey: decryptedKey };
                     }
-
                     return student;
                 })
             );
@@ -71,8 +80,67 @@ export const GroupProvider = ({ children }) => {
             console.error("Moderator students load error:", err);
             return [];
         }
-    }, [groupId, state.groupKey]);
+    }, [groupId]);
 
+    // ========================================
+    // 📥 ЗАГРУЗКА ОЦЕНОК (все в grades)
+    // ========================================
+    const loadGrades = useCallback(async ({
+        date = null,
+        discipline_uid = null,
+        page = 0,
+        per_page = 20
+    }) => {
+        if (!state.currentGroup) return;
+
+        // 🔹 Проверка: есть ли уже такие оценки в state
+        const alreadyLoaded = state.grades.some(g =>
+            (!date || g.date === date) &&
+            (!discipline_uid || g.discipline_uid === discipline_uid)
+        );
+
+        if (alreadyLoaded && page === 0) {
+            // Если данные уже есть и мы запрашиваем первую страницу — не грузим
+            return;
+        }
+
+        const group_uid = state.currentGroup.group_uid;
+
+        try {
+            setState(prev => ({ ...prev, loading: true }));
+
+            const res = await GradesServiceInstance.getGrades(
+                group_uid,
+                "student",
+                date,
+                null,
+                null,
+                discipline_uid,
+                page,
+                per_page
+            );
+
+            if (!res?.success) {
+                setState(prev => ({ ...prev, loading: false }));
+                return;
+            }
+
+            const newGrades = res.data;
+
+            setState(prev => ({
+                ...prev,
+                grades: page === 0
+                    ? mergeGrades([], newGrades)
+                    : mergeGrades(prev.grades, newGrades),
+                loading: false
+            }));
+
+        } catch (err) {
+            console.error("loadGrades error:", err);
+            setState(prev => ({ ...prev, loading: false }));
+        }
+
+    }, [state.currentGroup, state.grades]);
 
     // ========================================
     // 🔹 Загрузка group session
@@ -82,14 +150,10 @@ export const GroupProvider = ({ children }) => {
             setState(prev => ({ ...prev, loading: true, error: null }));
 
             const response = await GroupServiceInstance.checkInGroup(uid);
-
-            if (!response.success) {
-                throw new Error(response.error || "Нет доступа к группе");
-            }
+            if (!response.success) throw new Error(response.error || "Нет доступа");
 
             const data = response.data;
 
-            // 🔐 Расшифровка ключей
             const decryptedGroupKey = data.moderator_group_key
                 ? await decryptWithPrivateKey(data.moderator_group_key, auth.privateKey)
                 : null;
@@ -100,16 +164,11 @@ export const GroupProvider = ({ children }) => {
 
             let moderatorStudents = [];
 
-            // 🔥 если модератор → грузим студентов
             if (data.is_moderator) {
                 moderatorStudents = await loadModeratorStudents(decryptedGroupKey);
 
-                // ========================================
-                // 🔹 Подмешиваем локальные имена студентов
-                // ========================================
                 try {
                     const localGroupData = await DatabaseManager.get("data", uid);
-
                     if (localGroupData?.students?.length) {
                         const nameMap = new Map(
                             localGroupData.students.map(s => [s.uid, s.name])
@@ -123,10 +182,18 @@ export const GroupProvider = ({ children }) => {
                 } catch (err) {
                     console.warn("Local student names load failed:", err);
                 }
-
-                console.log(moderatorStudents);
             }
 
+            let groupDisciplines = [];
+            try {
+                const publicDisciplines = await DatabaseManager.get("data", "public_disciplines");
+                if (!publicDisciplines || publicDisciplines.length === 0) {
+                    await DisciplineServiceInstance.loadPublicDisciplines();
+                }
+                groupDisciplines = await DisciplineServiceInstance.getGroupDisciplines(uid);
+            } catch (err) {
+                console.warn("Discipline load error:", err);
+            }
 
             setState({
                 currentGroup: resolveCurrentGroup(),
@@ -139,6 +206,8 @@ export const GroupProvider = ({ children }) => {
                 gradeKey: decryptedGradeKey,
 
                 grades: [],
+
+                disciplines: groupDisciplines,
                 ModeratorStudentsData: moderatorStudents,
 
                 loading: false,
@@ -168,7 +237,11 @@ export const GroupProvider = ({ children }) => {
     }, [groupId, auth.isUnlocked, auth.privateKey, loadGroupSession, state.currentGroup]);
 
     return (
-        <GroupContext.Provider value={state}>
+        <GroupContext.Provider value={{
+            ...state,
+            loadGroupSession,
+            loadGrades
+        }}>
             {children}
         </GroupContext.Provider>
     );

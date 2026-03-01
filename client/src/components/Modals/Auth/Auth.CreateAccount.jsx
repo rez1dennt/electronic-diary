@@ -12,7 +12,7 @@ import { useInputValue, useInputStore } from "../../../hook/useInputStore.Hooks.
 import { AccountServiceInstance } from "../../../api/services/accountService.jsx";
 
 const AuthCreateModal = ({ step }) => {
-    const { nextStep, setStep, closeModal } = useModalActions();
+    const { nextStep, setStep, closeAll } = useModalActions();
     const { getField, setField } = useModalData();
     const { getValue } = useInputStore();
 
@@ -62,7 +62,7 @@ const AuthCreateModal = ({ step }) => {
             );
 
             if (result.success) {
-                closeModal();
+                closeAll();
             } else {
                 console.error("Ошибка регистрации:", result.error);
             }
