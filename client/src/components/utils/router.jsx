@@ -27,6 +27,7 @@ const DocumentsPage = lazy(() => import('../../pages/DocumentsPage.jsx'));
 const ServicesPage = lazy(() => import('../../pages/ServicesPage.jsx'));
 const StudentsPage = lazy(() => import('../../pages/StudentsPage.jsx'));
 const DisciplinePage = lazy(() => import('../../pages/DisciplinePage.jsx'));
+const InvitePage = lazy(() => import('../../pages/InvitePage.jsx'));
 
 const Router = memo(() => {
     return (
@@ -42,6 +43,15 @@ const Router = memo(() => {
                     element={
                         <ProtectedRoute requireUnlock>
                             <AccountPage />
+                        </ProtectedRoute>
+                    }
+                />
+
+                <Route
+                    path="/invite"
+                    element={
+                        <ProtectedRoute requireUnlock>
+                            <InvitePage />
                         </ProtectedRoute>
                     }
                 />

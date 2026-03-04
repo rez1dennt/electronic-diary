@@ -15,10 +15,12 @@ import {
   CardTallPrefab,
 } from "../components/ui/Prefabs/prefab.cards.jsx";
 import {useModalActions} from "../context/modalContext.jsx";
+import { useGroup } from "../context/GroupContext.jsx";
 
 const ActivitiesPage = () => {
   const { openModal } = useModalActions();
   const navigate = useNavigate();
+  const {currentGroup} = useGroup();
   
   const goBack = () => navigate(-1);
   
@@ -28,7 +30,8 @@ const ActivitiesPage = () => {
   const openNewActivity = async () => {
     
     await openModal(ModalActive, {
-      tab: "invite"
+      tab: "invite",
+      group_uid: currentGroup.group_uid
     }, {
       title: "Новая активность",
       showBack: true,
