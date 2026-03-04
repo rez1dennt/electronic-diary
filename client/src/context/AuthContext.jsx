@@ -215,7 +215,8 @@ export const AuthProvider = ({ children }) => {
                 break;
 
             case SESSION_STATUS.NEED_PASSWORD:
-                goTo("/login?mode=password");
+                const next = encodeURIComponent(location.pathname + location.search);
+                goTo(`/login?mode=password&redirect=${next}`);
                 break;
 
             case SESSION_STATUS.OK:

@@ -6,19 +6,20 @@ class InviteService {
     constructor() {
     }
 
-    async createInvite({ group_uid, code }) {
+    async createInvite( group_uid, code ) {
         try {
-            const students = await DatabaseManager.get("data", "students")
+            const groupData = await DatabaseManager.get("data", group_uid)
 
-            if (!students) return {success: false}
+            if (!groupData.students) return {success: false}
 
             const studentsRecords = [];
             const salt = generateSalt();
-            const codeHash = await generateHash(code, salt);
+            const codeHash = await generateHash(String(code), salt);
             
-            for (const student of students) {
+            for (const student of groupData.students) {
                 
-                const join_hash = await generateHash(code + (student.index + 1),  salt)
+                const join_hash = await generateHash(String(code) + String(student.index + 1),  salt)
+                console.log(student.uid, String(code) + String(student.index + 1))
 
                 studentsRecords.push({
                     student_uid: student.uid,
@@ -57,7 +58,7 @@ class InviteService {
         }
     }
 
-    async checkInvite({ token, join_hash, codeHash }) {
+    async checkInvite( token, join_hash, codeHash ) {
 
         try {
 

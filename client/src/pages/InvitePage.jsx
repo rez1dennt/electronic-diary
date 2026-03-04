@@ -1,34 +1,54 @@
-import { ContentView } from "../components/ui/ContentView/ContentView"
-import { useEffect } from 'react';
-import { useModalActions } from '../context/modalContext';
-// import InviteProcess from "../components/Modals/Invite/Invite.ForStudent";
+import { ContentView } from "../components/ui/ContentView/ContentView";
+import { useEffect } from "react";
+import { useModalActions } from "../context/modalContext";
+import { useLocation, useNavigate } from "react-router-dom";
 
-// const InvitePage = () => {
-//     const { openModal } = useModalActions();
+import InviteCheck from "../components/Modals/Invite/Invite.Check";
 
-//     useEffect(() => {
-//         // Автоматически открываем модальное окно при загрузке страницы
-//         const openLoginModal = async () => {
-//             try {
-//                 await openModal(InviteProcess, {}, {
-//                     title: 'Вход по ссылке',
-//                     showBack: true,
-//                     showNext: false,
-//                 });
-//             } catch (error) {
-//                 console.error('Failed to open login modal:', error);
-//             }
-//         };
+const InvitePage = () => {
+    const { openModal } = useModalActions();
+    const location = useLocation();
+    const navigate = useNavigate();
 
-//         openLoginModal();
-//     }, [openModal]);
+    useEffect(() => {
+        const params = new URLSearchParams(location.search);
+        const token = params.get("token");
+        const salt = params.get("salt");
 
-//     return (
-//         <ContentView>
-//             {/* Можно добавить какой-то контент на фоне или индикатор загрузки */}
-            
-//         </ContentView>
-//     );
-// }
+        // Если токена или соли нет — переходим на /account
+        if (!token || !salt) {
+            navigate("/account");
+            return;
+        }
 
-// export default InvitePage;
+        // Открываем InviteCheck и передаем token и salt в modalData
+        const openInviteModal = async () => {
+            try {
+                await openModal(
+                    InviteCheck,
+                    {
+                        token: token,
+                        salt: salt,
+                    },
+                    {
+                        title: "Вход по ссылке",
+                        showBack: true,
+                        showNext: false,
+                    }
+                );
+            } catch (error) {
+                console.error("Failed to open invite modal:", error);
+            }
+        };
+
+        openInviteModal();
+    }, [openModal, location.search, navigate]);
+
+    return (
+        <ContentView>
+            {/* Можно добавить фон или индикатор загрузки */}
+        </ContentView>
+    );
+};
+
+export default InvitePage;

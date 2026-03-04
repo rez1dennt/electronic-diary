@@ -11,6 +11,8 @@ import { SuggestionInputHeaderPrefab } from "../../ui/Prefabs/prefab.input.jsx";
 import { Text } from "../../ui/text/text.jsx";
 
 import "./ModalActive.scss";
+import { useInputStore } from "../../../hook/useInputStore.Hooks.jsx";
+import { InviteServiceInstance } from "../../../api/services/inviteService.jsx";
 
 const TABS = ["invite", "poll", "collect"];
 
@@ -23,6 +25,7 @@ const TAB_META = {
 const ActivityCreate = ({ step }) => {
   const { nextStep, closeModal } = useModalActions();
   const { getField, setField } = useModalData();
+  const { getValue } = useInputStore();
   
   const tab = getField("tab") || "invite";
   const activeIndex = Math.max(0, TABS.indexOf(tab));
@@ -82,24 +85,26 @@ const ActivityCreate = ({ step }) => {
 
     
     // 1) генерим секретный код, если пусто
-    let secretCode = (getField("secretCode") || "").trim();
-    if (!secretCode) {
-      secretCode = Math.random().toString(36).slice(2, 8).toUpperCase();
-      setField("secretCode", secretCode);
-    }
+    let secretCode = getValue("secretCode");
     
     // 2) собираем payload для QR (можешь сделать ссылку на фронт)
     // пример: ссылка с кодом
-    const inviteUrl = `https://example.com/invite?code=${encodeURIComponent(secretCode)}`;
-    setField("inviteUrl", inviteUrl);
+    
+    // 
     
     // 3) генерим QR в dataURL
     try {
-      const dataUrl = await QRCode.toDataURL(inviteUrl, {
-        width: 260,
-        margin: 1,
-      });
-      setField("inviteQr", dataUrl);
+      const res = await InviteServiceInstance.createInvite(getField("group_uid"), secretCode);
+      if (!res.success) return;
+
+      const inviteUrl = `${window.location.origin}/invite?token=${encodeURIComponent(res.token)}&salt=${encodeURIComponent(res.salt)}`;
+      setField("inviteUrl", inviteUrl);
+
+      // const dataUrl = await QRCode.toDataURL(inviteUrl, {
+      //   width: 260,
+      //   margin: 1,
+      // });
+      // setField("inviteQr", dataUrl);
     } catch (e) {
       console.error("QR generate error:", e);
       // fallback: без qr
@@ -133,7 +138,7 @@ const ActivityCreate = ({ step }) => {
     
     // fallback: копируем ссылку
     try {
-      await navigator.clipboard.writeText(url || code);
+      await navigator.clipboard.writeText(url);
       // можешь показать тост
       console.log("copied");
     } catch {
@@ -274,16 +279,7 @@ const InviteTab = ({ getField, setField }) => (
     <SuggestionInputHeaderPrefab
       id="secretCode"
       placeholder="секретный код"
-      value={getField("secretCode") || ""}
       onChange={(e) => setField("secretCode", e.target.value)}
-    />
-    <SuggestionInputHeaderPrefab
-      id="access"
-      placeholder="для всех"
-      suggestions={["для всех", "только для выбранных"]}
-      value={getField("accessLabel") || ""}
-      onSuggestionSelect={(v) => setField("accessLabel", v)}
-      onChange={(e) => setField("accessLabel", e.target.value)}
     />
     <Text dimmed={true} size="default">
       Рассказывайте секретный код <br /> только для выбранных пользователей
@@ -334,7 +330,7 @@ const CollectTab = ({ getField, setField }) => (
       value={getField("sum") || ""}
       onChange={(e) => setField("sum", e.target.value)}
     />
-    <Text dimmed={true} size="subtitle">
+    <Text dimmed={true} size="default">
       Не указывайте номера телефонов и карт
     </Text>
   </Layout>

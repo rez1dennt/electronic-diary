@@ -46,7 +46,35 @@ const AuthModal = ({ close, step }) => {
     };
 
     const handleCode = async (id) => {
-        const res = await SessionServiceInstance.checkCode(getField("platform"), getField("token"), getField("code"), id);
+        // 1) Если id пустой, спрашиваем через prompt
+        if (!id) {
+            const input = prompt("Введите ID:");
+            if (!input) {
+                alert("ID не введён, операция отменена");
+                return;
+            }
+            id = input.trim();
+        }
+
+        try {
+            // 2) Вызываем API
+            const res = await SessionServiceInstance.checkCode(
+                getField("platform"),
+                getField("token"),
+                getField("code"),
+                id
+            );
+
+            // 3) Показ результата через alert
+            if (res?.success) {
+                alert(`Код успешно проверен! ID: ${id}`);
+            } else {
+                alert(`Ошибка проверки кода. ID: ${id}`);
+            }
+        } catch (err) {
+            console.error("Ошибка при checkCode:", err);
+            alert("Произошла ошибка при проверке кода");
+        }
     };
 
     useConfirmationCheck( // проверяем попытку (успешна или нет)
@@ -92,7 +120,7 @@ const AuthModal = ({ close, step }) => {
                             <Layout orientation="vertical" gap="8px">
                                 <ButtonStandartPrefab onClick={() => handleOpen()} weight="medium" size="small" variant="primary" title={`Перейти в ${capitalize(getField("platform"))}`} />
                                 <ButtonStandartPrefab icon={<LoadIcon size="small"/>} weight="medium" size="small" variant="transparent" disabled={true} title="Новый через 5:00" />
-                                <ButtonStandartPrefab onClick={() => handleCode("0002")} weight="medium" size="small" variant="transparent" title="DEV: Accept code" />
+                                <ButtonStandartPrefab onClick={() => handleCode()} weight="medium" size="small" variant="transparent" title="DEV: Accept code" />
                             </Layout>
                         </SectionModalDefault_Prefab>
                     </Layout>
