@@ -461,7 +461,7 @@ export class GroupService {
             await conn.execute(
                 `
                 UPDATE group_students 
-                SET account_id = ?, status = 'active', joinHash = NULL
+                SET account_id = ?, status = 'active', join_hash = NULL
                 WHERE id = ?
             `,
                 [account_id, student.id],
@@ -502,7 +502,7 @@ export class GroupService {
         try {
             const [res] = await this.db.execute<ResultSetHeader>(
                 `
-                UPDATE group_students SET joinHash = ? WHERE student_uid = ?
+                UPDATE group_students SET join_hash = ? WHERE student_uid = ?
             `,
                 [joinHash, student_uid],
             );
@@ -614,7 +614,7 @@ export class GroupService {
             const [rows] = await this.db.execute<RowDataPacket[]>(
                 `
                 SELECT * FROM group_students 
-                WHERE group_id = ? AND joinHash = ?
+                WHERE group_id = ? AND join_hash = ?
             `,
                 [group_id, join_hash],
             );
