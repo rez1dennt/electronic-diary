@@ -1,4 +1,3 @@
-import "./HomeTimeTable.scss"
 
 import {CardView} from "../../ui/CardViewer/cardView.jsx"
 import {Layout} from "../../ui/layout/layout.jsx";

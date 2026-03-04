@@ -274,27 +274,32 @@ CREATE TABLE IF NOT EXISTS schedules (
 CREATE TABLE IF NOT EXISTS group_documents (
     id INT PRIMARY KEY AUTO_INCREMENT,
     document_uid VARCHAR(255) UNIQUE NOT NULL,
-    group_id INT NOT NULL,
+    student_id INT NOT NULL,
     document_type VARCHAR(50) NOT NULL,
-    title VARCHAR(255) NOT NULL,
     description TEXT,
-    document_data JSON NOT NULL,
-    file_url TEXT,
-    file_size INT,
-    file_type VARCHAR(100),
     status VARCHAR(50) DEFAULT 'draft',
     start_date DATE,
     end_date DATE,
     created_by INT NOT NULL,
     approved_by INT,
     approved_at TIMESTAMP NULL DEFAULT NULL,
-    rejection_reason TEXT,
-    metadata JSON,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (group_id) REFERENCES `groups`(id) ON DELETE CASCADE,
     FOREIGN KEY (created_by) REFERENCES accounts(id) ON DELETE CASCADE,
+    FOREIGN KEY (student_id) REFERENCES group_students(id) ON DELETE CASCADE,
     FOREIGN KEY (approved_by) REFERENCES accounts(id) ON DELETE SET NULL
+);
+
+CREATE TABLE IF NOT EXISTS group_requests (
+    id INT PRIMARY KEY AUTO_INCREMENT,
+    request_uid VARCHAR(255) UNIQUE NOT NULL,
+    document_id INT,
+    payload TEXT,
+    request_type VARCHAR(50) NOT NULL,
+    created_by INT NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (created_by) REFERENCES accounts(id) ON DELETE CASCADE,
+    FOREIGN KEY (document_id) REFERENCES group_documents(id) ON DELETE CASCADE
 );
 
 -- 19. СОБЫТИЯ АУДИТА
@@ -391,7 +396,6 @@ CREATE INDEX idx_grades_created_by ON grades(created_by);
 CREATE INDEX idx_schedules_group_id ON schedules(group_id);
 
 -- group_documents
-CREATE INDEX idx_group_documents_group_id ON group_documents(group_id);
 CREATE INDEX idx_group_documents_created_by ON group_documents(created_by);
 CREATE INDEX idx_group_documents_approved_by ON group_documents(approved_by);
 

@@ -13,6 +13,7 @@ import { ArrowLeftIcon } from "../components/ui/icons/icons.jsx";
 import { CardStandartPrefab } from "../components/ui/Prefabs/prefab.cards.jsx";
 import { SectionCountPrefab } from "../components/ui/Prefabs/prefab.section.jsx";
 import {useModalActions} from "../context/modalContext.jsx";
+import CheckDocuments from "../components/Modals/CheckDocuments/CheckDocuments.jsx";
 
 const DocumentsPage = () => {
   const { openModal } = useModalActions();
@@ -32,6 +33,22 @@ const DocumentsPage = () => {
       fullscreen: true
     });
    
+  };
+
+  const openCheckDocument = async () => {
+    await openModal(CheckDocuments, {
+      mode: "student",
+      type: "sink",
+      date: "с 10 октября",
+      status: "view",
+      student: "Айсин Рамиль"
+
+    }, {
+      title: "Просмотр",
+      showNext: false,
+      showBack: false
+    });
+
   };
   
   
@@ -64,7 +81,7 @@ const DocumentsPage = () => {
           </Layout>
           
           <CardView orientation="vertical">
-            <CardStandartPrefab title="Айсин Рамиль" tip="С 21 декабря" />
+            <CardStandartPrefab onClick={openCheckDocument} title="Айсин Рамиль" tip="С 21 декабря" />
             <CardStandartPrefab title="Архипова Полина" tip="С 29 декабря" />
           </CardView>
           
