@@ -32,7 +32,8 @@ const MyDocuments = ({ className }) => {
 		if (!canOpenModal) return; // блокируем пока группа не загрузилась
 		await openModal(ModalDocument, {
 			group_uid: group.currentGroup.group_uid,
-			student_uid: group.student_uid
+			student_uid: group.student_uid,
+			docTab: "sink",
 		}, {
 			title: "Новый документ",
 			showNext: false,
