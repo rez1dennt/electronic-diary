@@ -16,7 +16,7 @@ export const GroupContext = createContext(null);
 // =========================
 const mergeGrades = (oldGrades, newGrades) => {
     const map = new Map();
-    [...oldGrades, ...newGrades].forEach(g => {
+    [...oldGrades, ...newGrades].filter(Boolean).forEach(g => {
         const key = `${g.student_uid}_${g.date}_${g.discipline_uid}`;
         map.set(key, g);
     });
@@ -46,6 +46,69 @@ export const GroupProvider = ({ children }) => {
         loading: false,
         error: null,
     });
+
+    const upsertDocument = useCallback((document) => {
+        if (!document) return;
+
+        setState(prev => {
+            const exists = prev.documents.some(
+                item => item.type === document.type && item.uid === document.uid
+            );
+
+            return {
+                ...prev,
+                documents: exists
+                    ? prev.documents.map(item =>
+                        item.type === document.type && item.uid === document.uid
+                            ? document
+                            : item
+                    )
+                    : [...prev.documents, document],
+            };
+        });
+    }, []);
+
+    const upsertDisciplines = useCallback((disciplinesToAdd) => {
+        if (!Array.isArray(disciplinesToAdd) || disciplinesToAdd.length === 0) return;
+
+        setState(prev => {
+            const nextDisciplines = [...prev.disciplines];
+
+            disciplinesToAdd.forEach((discipline) => {
+                if (!discipline) return;
+
+                const disciplineKey =
+                    discipline.discipline_uid || discipline.uid || discipline.id || discipline.name;
+
+                const existingIndex = nextDisciplines.findIndex((item) => {
+                    const itemKey =
+                        item?.discipline_uid || item?.uid || item?.id || item?.name;
+                    return itemKey === disciplineKey;
+                });
+
+                if (existingIndex >= 0) {
+                    nextDisciplines[existingIndex] = discipline;
+                } else {
+                    nextDisciplines.push(discipline);
+                }
+            });
+
+            return {
+                ...prev,
+                disciplines: nextDisciplines,
+            };
+        });
+    }, []);
+
+    const upsertGrades = useCallback((gradesToAdd) => {
+        const nextGrades = Array.isArray(gradesToAdd) ? gradesToAdd : [gradesToAdd];
+        if (nextGrades.filter(Boolean).length === 0) return;
+
+        setState(prev => ({
+            ...prev,
+            grades: mergeGrades(prev.grades, nextGrades),
+        }));
+    }, []);
 
     // ========================================
     // 🔹 Найти группу из AuthContext
@@ -92,12 +155,12 @@ export const GroupProvider = ({ children }) => {
         discipline_uid = null,
         page = 0,
         per_page = 20
-    }) => {
+    } = {}) => {
         if (!state.currentGroup) return;
 
         // 🔹 Проверка: есть ли уже такие оценки в state
-        const alreadyLoaded = state.grades.some(g =>
-            (!date || g.date === date) &&
+        const alreadyLoaded = state.grades.filter(Boolean).some(g =>
+            (!date || g.date === date || g.date?.split("T")[0] === date) &&
             (!discipline_uid || g.discipline_uid === discipline_uid)
         );
 
@@ -113,7 +176,7 @@ export const GroupProvider = ({ children }) => {
 
             const res = await GradesServiceInstance.getGrades(
                 group_uid,
-                "student",
+                state.isModerator ? "moderator" : "student",
                 date,
                 null,
                 null,
@@ -127,7 +190,9 @@ export const GroupProvider = ({ children }) => {
                 return;
             }
 
-            const newGrades = res.data;
+            const newGrades = Array.isArray(res.data)
+                ? res.data.filter(Boolean)
+                : [];
 
             setState(prev => ({
                 ...prev,
@@ -142,7 +207,7 @@ export const GroupProvider = ({ children }) => {
             setState(prev => ({ ...prev, loading: false }));
         }
 
-    }, [state.currentGroup, state.grades]);
+    }, [state.currentGroup, state.grades, state.isModerator]);
 
     // ========================================
     // 🔹 Загрузка group session
@@ -255,7 +320,10 @@ export const GroupProvider = ({ children }) => {
         <GroupContext.Provider value={{
             ...state,
             loadGroupSession,
-            loadGrades
+            loadGrades,
+            upsertGrades,
+            upsertDocument,
+            upsertDisciplines,
         }}>
             {children}
         </GroupContext.Provider>

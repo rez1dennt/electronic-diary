@@ -1,4 +1,4 @@
-import { Route, BrowserRouter, Routes, } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import "./App.scss";
 
 import { NotificationsRenderer } from "./components/ui/NotificationView/NotificationRender.jsx";
@@ -30,6 +30,7 @@ const HIDE_NAV_PATHS = [
 const AppContent = () => {
 	// Если скролл внутри контейнера с overflow, передай селектор, например '#page-container'
 	useScrollRestoration(); // или useScrollRestorationFull("#page-container");
+	const location = useLocation();
 
 	const isMobile = useMedia('(max-width: 1023px)');
 

@@ -1,0 +1,10 @@
+"use strict";
+Object.defineProperty(exports, "__esModule", { value: true });
+const loginAttempsController_1 = require("../controllers/loginAttempsController");
+const express_1 = require("express");
+const router = (0, express_1.Router)();
+const loginAttemptController = new loginAttempsController_1.LoginAttemptController();
+router.post('/checkAttempt', loginAttemptController.checkConfirmedToken.bind(loginAttemptController));
+router.post('/new', loginAttemptController.createAttempt.bind(loginAttemptController));
+router.post('/checkCode', loginAttemptController.checkCodeWithBind.bind(loginAttemptController));
+exports.default = router;

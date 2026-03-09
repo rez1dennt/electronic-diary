@@ -23,6 +23,7 @@ export const BaseInput = React.memo(forwardRef(({
 }, ref) => {
     const store = useInputStore();
     const innerRef = useRef(null);
+    const isInternalChangeRef = useRef(false);
 
     const setRefs = useCallback((node) => {
         innerRef.current = node;
@@ -62,9 +63,28 @@ export const BaseInput = React.memo(forwardRef(({
         }
     }, [id, store, updateChars]);
 
+    useEffect(() => store.subscribe(id, (value) => {
+        if (!innerRef.current) return;
+        if (innerRef.current.value !== value) {
+            innerRef.current.value = value;
+        }
+        updateChars(value);
+
+        if (!isInternalChangeRef.current) {
+            props.onChange?.({
+                target: innerRef.current,
+                currentTarget: innerRef.current,
+                type: "change",
+                source: "store",
+            });
+        }
+    }), [id, store, updateChars]);
+
     const handleChange = useCallback((e) => {
         const value = e.target.value;
+        isInternalChangeRef.current = true;
         store.setValue(id, value);
+        isInternalChangeRef.current = false;
         updateChars(value);
         props.onChange?.(e);
     }, [id, store, props, updateChars]);

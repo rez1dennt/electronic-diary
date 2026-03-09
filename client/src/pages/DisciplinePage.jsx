@@ -13,14 +13,14 @@ const DisciplinePage = () => {
   const navigate = useNavigate();
   const goBack = () => navigate(-1);
 
-  const { disciplines, currentGroup } = useGroup();
+  const { disciplines, currentGroup, upsertDisciplines } = useGroup();
   const { openModal } = useModalActions();
 
   const openAddDiscipline = async () => {
     await openModal(NewDisciplineModal, {
-      group_uid: currentGroup.group_uid
+      group_uid: currentGroup.group_uid,
+      onCreatedDisciplines: upsertDisciplines,
     });
-    // тут можно потом перезагрузить дисциплины если хочешь
   };
 
   return (

@@ -76,7 +76,14 @@ class AccountService {
 
                 console.log("Аккаунт успешно создан");
                 return {
-                    success: true
+                    success: true,
+                    account: {
+                        username,
+                        publicKey: publicKeyPem,
+                        privateKeyEncrypted: encryptedPrivateKey.encryptedKey,
+                        iv: encryptedPrivateKey.iv,
+                        salt,
+                    }
                 };
             } else {
                 throw new Error(response.message || "Ошибка создания аккаунта");

@@ -1,22 +1,32 @@
 import { useEffect } from "react";
 import { AttemptServiceInstance } from "../api/services/attemptService";
-import { DatabaseManager } from "../components/Plugins/Storage/DatabaseManager";
 
 export const useConfirmationCheck = (token, onConfirmed) => {
     useEffect(() => {
         if (!token) return;
-        
-        const interval = setInterval(async () => {
-            const res = await AttemptServiceInstance.checkAttempt(token);
-            
 
-            if (res?.success) {
-                await DatabaseManager.set("keys", "session_token", res?.token);
-                clearInterval(interval);
-                onConfirmed?.();
+        let isActive = true;
+        let isChecking = false;
+
+        const interval = setInterval(async () => {
+            if (isChecking || !isActive) return;
+            isChecking = true;
+
+            try {
+                const res = await AttemptServiceInstance.checkAttempt(token);
+
+                if (res?.success && isActive) {
+                    clearInterval(interval);
+                    await onConfirmed?.(res);
+                }
+            } finally {
+                isChecking = false;
             }
         }, 2000); // проверка каждые 3 сек
 
-        return () => clearInterval(interval);
+        return () => {
+            isActive = false;
+            clearInterval(interval);
+        };
     }, [token, onConfirmed]);
 };

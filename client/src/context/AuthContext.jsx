@@ -52,6 +52,7 @@ export const AuthProvider = ({ children }) => {
         initialized: false,
         isAuthenticated: false,
         isUnlocked: false,
+        isCompleted: false,
         token: null,
         username: null,
 
@@ -85,20 +86,28 @@ export const AuthProvider = ({ children }) => {
         }
     }, []);
 
+    const normalizeRedirectTarget = useCallback((redirect) => {
+        if (!redirect) return "/account";
+
+        const normalized = `/${redirect.replace(/^\/+/, "")}`;
+
+        if (
+            normalized === "/login" ||
+            normalized.startsWith("/login?")
+        ) {
+            return "/account";
+        }
+
+        return normalized;
+    }, []);
+
     // ========================================
     // 🔹 Получить redirect из URL
     // ========================================
     const getRedirectTarget = useCallback(() => {
         const params = new URLSearchParams(location.search);
-        let redirect = params.get("redirect");
-
-        if (!redirect) return "/account";
-
-        redirect = redirect.replace(/^\/+/, '');
-        if (!redirect) return "/account";
-
-        return `/${redirect}`;
-    }, [location.search]);
+        return normalizeRedirectTarget(params.get("redirect"));
+    }, [location.search, normalizeRedirectTarget]);
 
     // ========================================
     // 🔹 Восстановление сессии
@@ -127,23 +136,29 @@ export const AuthProvider = ({ children }) => {
                 username,
             } = sessionCheck.data;
 
-            if (!is_completed) {
-                return { status: SESSION_STATUS.NOT_COMPLETED };
-            }
-
-            sessionKeysRef.current = { privateKeyEncrypted, iv, salt };
-
             setAuthState(prev => ({
                 ...prev,
                 initialized: true,
                 isAuthenticated: true,
+                isUnlocked: false,
+                isCompleted: Boolean(is_completed),
                 token,
                 publicKey,
+                privateKey: null,
                 privateKeyEncrypted,
                 iv,
                 salt,
                 username,
+                groups: [],
+                groupsLoaded: false,
             }));
+
+            if (!is_completed) {
+                sessionKeysRef.current = null;
+                return { status: SESSION_STATUS.NOT_COMPLETED };
+            }
+
+            sessionKeysRef.current = { privateKeyEncrypted, iv, salt };
 
             const device_id = await DatabaseManager.get("keys", "device_id");
             const device_key = await DatabaseManager.get("keys", "device_key");
@@ -195,6 +210,33 @@ export const AuthProvider = ({ children }) => {
         }
     }, [navigate, getRedirectTarget, loadUserGroups]);
 
+    const completeAccountSetup = useCallback(async ({
+        username,
+        publicKey,
+        privateKeyEncrypted,
+        iv,
+        salt,
+        password,
+    }) => {
+        sessionKeysRef.current = { privateKeyEncrypted, iv, salt };
+
+        setAuthState(prev => ({
+            ...prev,
+            initialized: true,
+            isAuthenticated: true,
+            isUnlocked: false,
+            isCompleted: true,
+            username,
+            publicKey,
+            privateKey: null,
+            privateKeyEncrypted,
+            iv,
+            salt,
+        }));
+
+        return unlockPassword(password);
+    }, [unlockPassword]);
+
     // ========================================
     // 🔄 Initialize
     // ========================================
@@ -202,6 +244,21 @@ export const AuthProvider = ({ children }) => {
         const result = await restoreSession();
 
         const goTo = (url) => navigate(url, { replace: true });
+        const goToAccount = (target = "/account") => {
+            const safeTarget = normalizeRedirectTarget(target);
+
+            if (safeTarget === "/account") {
+                if (location.pathname !== "/account" || location.search) goTo("/account");
+                return;
+            }
+
+            const encodedTarget = encodeURIComponent(safeTarget);
+            const url = `/account?redirect=${encodedTarget}`;
+
+            if (location.pathname !== "/account" || location.search !== `?redirect=${encodedTarget}`) {
+                goTo(url);
+            }
+        };
 
         switch (result.status) {
             case SESSION_STATUS.NO_TOKEN:
@@ -211,19 +268,25 @@ export const AuthProvider = ({ children }) => {
                 break;
 
             case SESSION_STATUS.NOT_COMPLETED:
-                goTo("/login?mode=create");
+                goToAccount();
                 break;
 
-            case SESSION_STATUS.NEED_PASSWORD:
-                const next = encodeURIComponent(location.pathname + location.search);
-                goTo(`/login?mode=password&redirect=${next}`);
+            case SESSION_STATUS.NEED_PASSWORD: {
+                const nextTarget =
+                    location.pathname === "/account"
+                        ? getRedirectTarget()
+                        : location.pathname === "/login"
+                            ? "/account"
+                            : `${location.pathname}${location.search}`;
+                goToAccount(nextTarget);
                 break;
+            }
 
             case SESSION_STATUS.OK:
             default:
                 break;
         }
-    }, [restoreSession, navigate, location.pathname]);
+    }, [restoreSession, navigate, location.pathname, location.search, getRedirectTarget, normalizeRedirectTarget]);
 
     useEffect(() => {
         if (initRef.current) return;
@@ -239,8 +302,9 @@ export const AuthProvider = ({ children }) => {
         ...authState,
         refresh,
         unlockPassword,
+        completeAccountSetup,
         loadUserGroups,
-    }), [authState, refresh, unlockPassword, loadUserGroups]);
+    }), [authState, refresh, unlockPassword, completeAccountSetup, loadUserGroups]);
 
     return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };

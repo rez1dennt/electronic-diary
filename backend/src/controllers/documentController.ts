@@ -1,9 +1,95 @@
 import { DocumentServiceInstance, GroupServiceInstance } from "../services";
 import { Request, Response } from "express";
+import { GroupDocument, GroupRequest } from "../types";
 
 export class DocumentController {
 
     constructor() { }
+
+    private async serializeDocument(doc: GroupDocument) {
+        const student = await GroupServiceInstance.getStudentByID(doc.student_id);
+
+        if (!student) {
+            return null;
+        }
+
+        return {
+            type: "DOCUMENT",
+            uid: doc.document_uid,
+            student_uid: student.student_uid,
+            state: doc.document_type,
+            description: doc.description,
+            start_date: doc.start_date,
+            end_date: doc.end_date,
+            status: doc.status,
+        };
+    }
+
+    private async serializeRequest(reqItem: GroupRequest) {
+        let state = null;
+        let description = null;
+        let start_date = null;
+        let end_date = null;
+        let student_uid = null;
+        let document_uid = null;
+
+        if (reqItem.request_type === "CREATE_DOCUMENT") {
+            const payload = reqItem.payload
+                ? JSON.parse(reqItem.payload)
+                : null;
+
+            const student = await GroupServiceInstance.getStudentByID(reqItem.created_by);
+
+            if (!student) {
+                return null;
+            }
+
+            state = payload?.document_type || null;
+            description = payload?.description || null;
+            start_date = payload?.start_date || null;
+            end_date = payload?.end_date || null;
+            student_uid = student.student_uid;
+        } else if (reqItem.document_id) {
+            const doc =
+                await DocumentServiceInstance.getDocumentByID(reqItem.document_id);
+
+            if (!doc) {
+                return null;
+            }
+
+            const student = await GroupServiceInstance.getStudentByID(doc.student_id);
+
+            if (!student) {
+                return null;
+            }
+
+            state = doc.document_type;
+            description = doc.description;
+            start_date = doc.start_date;
+            end_date = doc.end_date;
+            student_uid = student.student_uid;
+            document_uid = doc.document_uid;
+
+            if (reqItem.request_type === "CHANGE_DATE_DOCUMENT" && reqItem.payload) {
+                const payload = JSON.parse(reqItem.payload);
+
+                start_date = payload.start_date;
+                end_date = payload.end_date;
+            }
+        }
+
+        return {
+            type: "REQUEST",
+            uid: reqItem.request_uid,
+            document_uid,
+            request_type: reqItem.request_type,
+            state,
+            description,
+            start_date,
+            end_date,
+            student_uid,
+        };
+    }
 
     // =========================
     // CREATE
@@ -71,9 +157,28 @@ export class DocumentController {
                         student_creator.id
                     );
 
+                const document =
+                    await DocumentServiceInstance.getDocumentByID(document_id);
+
+                if (!document) {
+                    return res.status(404).json({
+                        success: false,
+                        message: "Document not found",
+                    });
+                }
+
+                const serializedDocument = await this.serializeDocument(document);
+
+                if (!serializedDocument) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "Document Not Found",
+                    });
+                }
+
                 return res.json({
                     success: true,
-                    data: { document_id },
+                    document: serializedDocument,
                 });
             }
 
@@ -94,9 +199,28 @@ export class DocumentController {
                     student_creator.id
                 );
 
+            const request =
+                await DocumentServiceInstance.getRequestByID(request_id);
+
+            if (!request) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Request not found",
+                });
+            }
+
+            const serializedRequest = await this.serializeRequest(request);
+
+            if (!serializedRequest) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Document Not Found",
+                });
+            }
+
             return res.json({
                 success: true,
-                data: { request_id },
+                document: serializedRequest,
             });
 
         } catch (error) {
@@ -299,24 +423,16 @@ export class DocumentController {
             
 
             for (const doc of documents) {
-                const student = await GroupServiceInstance.getStudentByID(doc.student_id);
+                const serializedDocument = await this.serializeDocument(doc);
 
-                if (!student) {
+                if (!serializedDocument) {
                     return res.status(400).json({
                         success: false,
                         message: "Document Not Found",
                     });
                 }
-                result.push({
-                    type: "DOCUMENT",
-                    uid: doc.document_uid,
-                    student_uid: student.student_uid,
-                    state: doc.document_type,
-                    description: doc.description,
-                    start_date: doc.start_date,
-                    end_date: doc.end_date,
-                    status: doc.status
-                });
+
+                result.push(serializedDocument);
             }
 
             // =========================
@@ -324,87 +440,16 @@ export class DocumentController {
             // =========================
 
             for (const reqItem of requests) {
+                const serializedRequest = await this.serializeRequest(reqItem);
 
-                let state = null;
-                let description = null;
-                let start_date = null;
-                let end_date = null;
-                let student_uid = null;
-
-                // CREATE DOCUMENT REQUEST
-                if (reqItem.request_type === "CREATE_DOCUMENT") {
-
-                    const payload = reqItem.payload
-                        ? JSON.parse(reqItem.payload)
-                        : null;
-
-                    const student = await GroupServiceInstance.getStudentByID(reqItem.created_by);
-
-                    if (!student) {
-                        return res.status(400).json({
-                            success: false,
-                            message: "Document Not Found",
-                        });
-                    }
-
-
-                    state = payload?.document_type || null;
-                    description = payload?.description || null;
-                    start_date = payload?.start_date || null;
-                    end_date = payload?.end_date || null;
-
-                    student_uid = student.student_uid;
+                if (!serializedRequest) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "Document Not Found",
+                    });
                 }
 
-                // OTHER REQUESTS (REMOVE / CHANGE DATE)
-                else if (reqItem.document_id) {
-
-                    const doc =
-                        await DocumentServiceInstance.getDocumentByID(reqItem.document_id);
-                    
-                    if (!doc) {
-                        return res.status(400).json({
-                            success: false,
-                            message: "Document Not Found",
-                        });
-                    }
-
-                    const student = await GroupServiceInstance.getStudentByID(doc.student_id);
-
-                    if (!student) {
-                        return res.status(400).json({
-                            success: false,
-                            message: "Document Not Found",
-                        });
-                    }
-
-                    if (doc) {
-                        state = doc.document_type;
-                        description = doc.description;
-                        start_date = doc.start_date;
-                        end_date = doc.end_date;
-                        student_uid = student.student_uid;
-                    }
-
-                    if (reqItem.request_type === "CHANGE_DATE_DOCUMENT" && reqItem.payload) {
-                        const payload = JSON.parse(reqItem.payload);
-
-                        start_date = payload.start_date;
-                        end_date = payload.end_date;
-                    }
-                }
-
-                result.push({
-                    type: "REQUEST",
-                    uid: reqItem.request_uid,
-                    document_uid: reqItem.document_uid || null,
-                    request_type: reqItem.request_type,
-                    state,
-                    description,
-                    start_date,
-                    end_date,
-                    student_uid
-                });
+                result.push(serializedRequest);
             }
 
             return res.json({

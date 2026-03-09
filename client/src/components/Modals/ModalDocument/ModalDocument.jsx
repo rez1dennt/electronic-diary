@@ -128,7 +128,13 @@ const ModalDocument = ({ step }) => {
       );
 
       if (res.success) {
-        closeModal(true);
+        const onCreatedDocument = getField("onCreatedDocument");
+
+        if (res.document) {
+          onCreatedDocument?.(res.document);
+        }
+
+        closeModal(res.document || true);
       }
 
     } catch (e) {

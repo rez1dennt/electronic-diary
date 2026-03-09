@@ -10,7 +10,7 @@ import { MetaText } from "../components/ui/TextMeta/TextMeta.jsx";
 import { Dots, Pages, usePagedView } from "../components/ui/PageView/PageView.jsx";
 import { useStickyGroups } from "../hook/useStickyGroups.jsx";
 import { GradesKeyboard } from "../components/GradesPage/Keyboard/Keyboard.jsx";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useGroup } from "../context/GroupContext.jsx";
 import { DatabaseManager } from "../components/Plugins/Storage/DatabaseManager.jsx";
 import { useContextMenu } from "../hook/useContextMenu";
@@ -105,7 +105,8 @@ const NewGradesPage = () => {
 
     const pagedView = usePagedView(2);
     const navigate = useNavigate();
-    const { ModeratorStudentsData, currentGroup, disciplines } = useGroup();
+    const { groupId } = useParams();
+    const { ModeratorStudentsData, currentGroup, disciplines, upsertGrades } = useGroup();
 
     const goBack = () => navigate(-1);
     useStickyGroups(".layout__sticky", isMobile);
@@ -119,6 +120,14 @@ const NewGradesPage = () => {
     const gradesRef = useRef({}); // 🔹 useRef вместо state для актуальных оценок
 
     const disciplineSuggestions = (disciplines || []).map(d => d.name);
+
+    useEffect(() => {
+        if (!currentGroup) return;
+        if (disciplines?.length) return;
+
+        alert("Сначала добавьте хотя бы одну дисциплину");
+        navigate(`/group/${groupId}/group/disciplines`, { replace: true });
+    }, [currentGroup, disciplines, groupId, navigate]);
 
     // 🔹 загрузка подгрупп
     useEffect(() => {
@@ -185,11 +194,27 @@ const NewGradesPage = () => {
             formattedDate,
             gradesArray)
 
-        await GradesServiceInstance.newGrades(
+        const response = await GradesServiceInstance.newGrades(
             currentGroup.group_uid,
             discipline_uid,
             formattedDate,
             gradesArray
+        );
+
+        if (!response?.success) {
+            alert("Не удалось сохранить отметки");
+            return;
+        }
+
+        upsertGrades(
+            gradesArray.map((grade) => ({
+                student_uid: grade.student_uid,
+                group_uid: currentGroup.group_uid,
+                discipline_uid,
+                grade_value: grade.grade_value,
+                grade_type: grade.grade_type,
+                date: formattedDate,
+            }))
         );
 
         // очистка после отправки

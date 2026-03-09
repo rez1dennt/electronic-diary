@@ -1,1 +1,3 @@
-export const API_URL = 'https://delpha-nonirrigable-estella.ngrok-free.dev/api';
+const envApiUrl = import.meta.env.VITE_API_URL?.trim();
+
+export const API_URL = envApiUrl || '/api';

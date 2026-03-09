@@ -35,6 +35,7 @@ const DocumentsPage = () => {
         isModerator: true,
         group_uid: group.currentGroup.group_uid,
         student_uid: group.student_uid,
+        onCreatedDocument: group.upsertDocument,
       },
       {
         title: "Новый документ",

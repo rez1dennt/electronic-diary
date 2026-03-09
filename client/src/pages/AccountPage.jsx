@@ -1,9 +1,9 @@
-
+import { useEffect } from "react";
 import {ContentView} from "../components/ui/ContentView/ContentView.jsx";
 import {Layout} from "../components/ui/layout/layout.jsx";
 import { PlusIcon } from "../components/ui/icons/icons.jsx"; // не забудь импорт
 import { useNavigate } from "react-router-dom";
-import { useModalActions } from "../context/modalContext.jsx";
+import { useModalActions, useModalState } from "../context/modalContext.jsx";
 import {Divider} from "../components/ui/Divider/Divider.jsx"
 
 import { CardView } from "../components/ui/CardViewer/cardView.jsx";
@@ -12,9 +12,12 @@ import { CardStandartPrefab, CardStandartIconPrefab, CardStandartCapsulePrefab }
 import { useAuth } from "../hook/useAuth.jsx";
 import NewGroup from "../components/Modals/NewGroup/NewGroup.jsx";
 import { SectionDefaultPrefab } from "../components/ui/Prefabs/prefab.section.jsx";
+import AuthCreateModal from "../components/Modals/Auth/Auth.CreateAccount.jsx";
+import AuthPasswordModal from "../components/Modals/Auth/Auth.Password.jsx";
 
 const AccountPage = () => {
 	const {openModal} = useModalActions();
+	const { stack } = useModalState();
 
 	const handleOpenNew = async () => {
 		await openModal(NewGroup, {
@@ -32,9 +35,30 @@ const AccountPage = () => {
 			});
 	}
 
-	const { groups } = useAuth();
+	const { groups, isCompleted, isUnlocked } = useAuth();
 
 	const navigate = useNavigate();
+
+	useEffect(() => {
+		if (stack.length > 0) return;
+
+		if (!isCompleted) {
+			openModal(AuthCreateModal, { username: "", password: "" }, {
+				title: "Почти готово",
+				disableClose: true,
+				fullscreen: true,
+			});
+			return;
+		}
+
+		if (!isUnlocked) {
+			openModal(AuthPasswordModal, { password: "" }, {
+				title: "Пароль",
+				disableClose: true,
+				fullscreen: true,
+			});
+		}
+	}, [isCompleted, isUnlocked, openModal, stack.length]);
 
 	return (
 		<>

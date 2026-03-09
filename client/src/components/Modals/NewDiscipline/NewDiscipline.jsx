@@ -10,8 +10,8 @@ import {
 
 import { SuggestionInputPrefab } from "../../ui/Prefabs/prefab.input";
 import { DatabaseManager } from "../../Plugins/Storage/DatabaseManager.jsx";
-import { addDisciplines } from "../../../api/responces/discipline";
 import { useInputStore } from "../../../hook/useInputStore.Hooks";
+import { DisciplineServiceInstance } from "../../../api/services/disciplineService.jsx";
 
 // ===============================
 const normalize = (s) => String(s ?? "").trim().toLowerCase();
@@ -103,14 +103,22 @@ const NewDisciplineModal = ({ step }) => {
 
         try {
             setLoading(true);
-            const res = await addDisciplines(group_uid, addedDisciplines);
-            if (res?.success) closeModal(true);
+            const results = await DisciplineServiceInstance.addDisciplines(group_uid, addedDisciplines);
+            const createdDisciplines = results
+                .filter(result => result?.success && result.data)
+                .map(result => result.data);
+
+            if (createdDisciplines.length > 0) {
+                const onCreatedDisciplines = getField("onCreatedDisciplines");
+                onCreatedDisciplines?.(createdDisciplines);
+                closeModal(createdDisciplines);
+            }
         } catch (err) {
             console.error("Add disciplines error:", err);
         } finally {
             setLoading(false);
         }
-    }, [group_uid, addedDisciplines, closeModal]);
+    }, [group_uid, addedDisciplines, closeModal, getField]);
 
     // ===============================
     // render

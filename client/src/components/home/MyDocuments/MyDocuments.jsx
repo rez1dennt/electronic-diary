@@ -34,6 +34,7 @@ const MyDocuments = ({ className }) => {
 			group_uid: group.currentGroup.group_uid,
 			student_uid: group.student_uid,
 			docTab: "sink",
+			onCreatedDocument: group.upsertDocument,
 		}, {
 			title: "Новый документ",
 			showNext: false,

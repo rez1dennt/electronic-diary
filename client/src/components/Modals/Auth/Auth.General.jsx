@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { useModalActions } from '../../../context/modalContext';
 import { useModalData } from '../../../hook/useModalData';
 import { Layout } from '../../ui/layout/layout.jsx';
@@ -17,6 +18,11 @@ const AuthModal = ({ close, step }) => {
     const { nextStep } = useModalActions(); // вперед/назад
     const { getField, setData, getData } = useModalData(); // работа с данными контекста
     const { refresh } = useAuth();
+
+    const handleConfirmed = useCallback(async () => {
+        await refresh();
+        close?.();
+    }, [refresh, close]);
 
     const handlePlatformAttempt = async (platform) => { // создаем попытку
         try {
@@ -79,9 +85,7 @@ const AuthModal = ({ close, step }) => {
 
     useConfirmationCheck( // проверяем попытку (успешна или нет)
         step === 1 ? getField("token") : null, // Передаем токен только на шаге 1
-        async () => {
-            refresh();
-        }
+        handleConfirmed
     );
 
 

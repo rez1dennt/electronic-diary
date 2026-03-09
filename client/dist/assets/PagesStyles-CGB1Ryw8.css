@@ -1,0 +1,1 @@
+.scrollCardView .new-card{flex-shrink:0}.scrollCardView{box-shadow:none;border-radius:25px;height:600px;position:relative;overflow-y:auto}.newGrades__content{height:100%!important}.floatBottom{bottom:calc(var(--padding-content-side) + 110px);position:fixed}.modal-fullscreen-solid+.modal__overlay{background:var(--color-background-element)}

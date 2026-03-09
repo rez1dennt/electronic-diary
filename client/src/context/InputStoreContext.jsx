@@ -15,6 +15,7 @@ export const InputStoreProvider = ({ children }) => {
 
     const api = useMemo(() => {
         const setValue = (id, value) => {
+            if (valuesRef.current[id] === value) return;
             valuesRef.current[id] = value;
             listenersRef.current[id]?.forEach((fn) => fn(value));
         };

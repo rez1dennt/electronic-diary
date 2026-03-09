@@ -77,6 +77,8 @@ const parseFilterToDate = (input) => {
 // 🔹 Форматирование даты для отображения
 // =============================
 const formatDateDisplay = (dateString) => {
+    if (!dateString) return "";
+
     const date = new Date(dateString);
     const today = new Date();
     const yesterday = new Date(today);
@@ -128,6 +130,15 @@ const Grades = ({ onFocusOpen }) => {
         setAppliedFilter(currentFilter.trim());
     }, [currentFilter]);
 
+    const handleFilterChange = useCallback((e) => {
+        const nextValue = e.target.value;
+        setCurrentFilter(nextValue);
+
+        if (e.source === "store") {
+            setAppliedFilter(nextValue.trim());
+        }
+    }, []);
+
     // 🔹 Загрузка через loadGrades при применении фильтра (только один раз)
     useEffect(() => {
         if (!appliedFilter) return;
@@ -136,18 +147,18 @@ const Grades = ({ onFocusOpen }) => {
         const lowerFilter = appliedFilter.toLowerCase();
 
         if (dateFromFilter) {
-            const hasDate = grades.some(g => g.date.split("T")[0] === dateFromFilter);
+            const hasDate = grades.filter(Boolean).some(g => g?.date?.split("T")[0] === dateFromFilter);
             if (!hasDate && !requestedDates.has(dateFromFilter)) {
-                loadGrades({ mode: "date", date: dateFromFilter });
+                loadGrades({ date: dateFromFilter });
                 setRequestedDates(prev => new Set(prev).add(dateFromFilter));
             }
         } else {
             const discipline = disciplines.find(d => d.name.toLowerCase().includes(lowerFilter));
             if (discipline) {
-                const hasDiscipline = grades.some(g => g.discipline_uid === discipline.discipline_uid);
+                const hasDiscipline = grades.filter(Boolean).some(g => g?.discipline_uid === discipline.discipline_uid);
                 const alreadyRequested = requestedDates.has(discipline.discipline_uid);
                 if (!hasDiscipline && !alreadyRequested) {
-                    loadGrades({ mode: "discipline", discipline_uid: discipline.discipline_uid });
+                    loadGrades({ discipline_uid: discipline.discipline_uid });
                     setRequestedDates(prev => new Set(prev).add(discipline.discipline_uid));
                 }
             } else {
@@ -161,9 +172,9 @@ const Grades = ({ onFocusOpen }) => {
         const dateFromFilter = parseFilterToDate(appliedFilter);
         const lowerFilter = appliedFilter.toLowerCase();
 
-        const filtered = grades.filter(g => {
+        const filtered = grades.filter(Boolean).filter(g => {
             const disciplineName = disciplines.find(d => d.discipline_uid === g.discipline_uid)?.name || "";
-            const matchDate = dateFromFilter ? g.date.split("T")[0] === dateFromFilter : false;
+            const matchDate = dateFromFilter ? g?.date?.split("T")[0] === dateFromFilter : false;
             const matchDiscipline = disciplineName.toLowerCase().includes(lowerFilter);
             return matchDate || matchDiscipline;
         });
@@ -174,7 +185,12 @@ const Grades = ({ onFocusOpen }) => {
     // 🔹 Подсказки
     const suggestions = useMemo(() => {
         const disciplineNames = disciplines.map(d => d.name);
-        const dateVariants = [...new Set(grades.map(g => formatDateDisplay(g.date)))];
+        const dateVariants = [...new Set(
+            grades
+                .filter(g => g?.date)
+                .map(g => formatDateDisplay(g.date))
+                .filter(Boolean)
+        )];
         return [...dateVariants, ...disciplineNames].slice(0, 10);
     }, [grades, disciplines]);
 
@@ -189,7 +205,7 @@ const Grades = ({ onFocusOpen }) => {
                     className="prefab__suggestion_input_placeholder"
                     count={filteredGrades.length}
                     onClick={onFocusOpen}
-                    onChange={(e) => setCurrentFilter(e.target.value)}
+                    onChange={handleFilterChange}
                     onKeyDown={(e) => { if (e.key === "Enter") handleFilterApply(); }}
                 />
             </Layout>
@@ -199,7 +215,7 @@ const Grades = ({ onFocusOpen }) => {
                     const disciplineName = disciplines.find(d => d.discipline_uid === grade.discipline_uid)?.name || "";
                     return (
                         <CardFlipGradePrefab
-                            key={grade.id}
+                            key={`${grade.student_uid}_${grade.discipline_uid}_${grade.date}`}
                             grade={grade.grade_value?.toString() || ""}
                             date={formatDateDisplay(grade.date)}
                             subject={disciplineName}

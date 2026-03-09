@@ -14,13 +14,14 @@ export const MenuContainer = React.memo(({ children, className = "" }) => {
 
 MenuContainer.displayName = 'MenuContainer';
 
-export const MenuItem = React.memo(({ children, onClick }) => {
+export const MenuItem = React.memo(({ children, onClick, onMouseDown }) => {
   return (
     <div className="menuItem">
       <ButtonNanoPrefab
         className="menuItem__button"
         variant="inverted"
         onClick={onClick}
+        onMouseDown={onMouseDown}
       >
         {children}
       </ButtonNanoPrefab>

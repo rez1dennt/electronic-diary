@@ -6,7 +6,7 @@ const ProtectedRoute = ({
     redirectTo = "/login",
     requireUnlock = false,
 }) => {
-    const { initialized, isAuthenticated, isUnlocked } = useAuth();
+    const { initialized, isAuthenticated, isUnlocked, isCompleted } = useAuth();
     const location = useLocation();
 
     if (!initialized) return <span className="loader"></span>;
@@ -15,10 +15,15 @@ const ProtectedRoute = ({
         return <Navigate to={redirectTo} replace />;
     }
 
+    if (requireUnlock && !isCompleted) {
+        const next = encodeURIComponent(location.pathname + location.search);
+        return <Navigate to={`/account?redirect=${next}`} replace />;
+    }
+
     if (requireUnlock && !isUnlocked) {
         const next = encodeURIComponent(location.pathname + location.search);
         return (
-            <Navigate to={`/login?mode=password&redirect=${next}`} replace />
+            <Navigate to={`/account?redirect=${next}`} replace />
         );
     }
 

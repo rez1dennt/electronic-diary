@@ -41,7 +41,7 @@ const Router = memo(() => {
                 <Route
                     path="/account"
                     element={
-                        <ProtectedRoute requireUnlock>
+                        <ProtectedRoute>
                             <AccountPage />
                         </ProtectedRoute>
                     }

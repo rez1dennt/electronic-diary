@@ -41,6 +41,12 @@ const GroupPage = () => {
   };
 
   const handleSubjectsPageClick = () => {
+    if (!group.disciplines?.length) {
+      alert("Сначала добавьте хотя бы одну дисциплину");
+      navigate(`/group/${groupId}/group/disciplines`);
+      return;
+    }
+
     navigate(`/group/${groupId}/group/grades`);
   };
 

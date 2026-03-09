@@ -12,6 +12,7 @@ export const AutoInput = memo(({
     weight = "regular",
     className = "",
     widthAuto = false,
+    onKeyDown,
     ...props
 }) => {
     const store = useInputStore();
@@ -34,7 +35,9 @@ export const AutoInput = memo(({
             e.preventDefault();
             store.setValue(id, matched);
         }
-    }, [id, matched, store]);
+
+        onKeyDown?.(e);
+    }, [id, matched, onKeyDown, store]);
 
     return (
         <div className={className}>

@@ -10,11 +10,13 @@ import {
 import { useMemo } from "react";
 import { useInputValue, useInputStore } from "../../../hook/useInputStore.Hooks.jsx";
 import { AccountServiceInstance } from "../../../api/services/accountService.jsx";
+import { useAuth } from "../../../hook/useAuth.jsx";
 
 const AuthCreateModal = ({ step }) => {
     const { nextStep, setStep, closeAll } = useModalActions();
     const { getField, setField } = useModalData();
     const { getValue } = useInputStore();
+    const { completeAccountSetup } = useAuth();
 
     // 🔥 значения из InputStore
     const name = useInputValue("name");
@@ -62,6 +64,10 @@ const AuthCreateModal = ({ step }) => {
             );
 
             if (result.success) {
+                await completeAccountSetup({
+                    ...result.account,
+                    password: actualPassword,
+                });
                 closeAll();
             } else {
                 console.error("Ошибка регистрации:", result.error);

@@ -174,6 +174,27 @@ export class GradesController {
             }
 
             let grades: Grade[] = [];
+            let disciplineId: number | undefined;
+
+            if (discipline !== null && discipline !== undefined) {
+                if (typeof discipline === "string") {
+                    const disciplineEntity = await DisciplineServiceInstance.getByUID(
+                        req.group.id,
+                        discipline,
+                    );
+
+                    if (!disciplineEntity) {
+                        return res.status(404).json({
+                            success: false,
+                            message: "Discipline not found",
+                        });
+                    }
+
+                    disciplineId = disciplineEntity.id;
+                } else {
+                    disciplineId = Number(discipline);
+                }
+            }
 
             if (mode === "student") {
                 const student = await GroupServiceInstance.getStudentByAccountID(
@@ -189,7 +210,7 @@ export class GradesController {
 
                 grades = await GradesServiceInstance.getGrades({
                     student_id: student.id,
-                    discipline_id: discipline,
+                    discipline_id: disciplineId,
                     date: date_final,
                     start_date: start_date_final,
                     end_date: end_date_final,
@@ -199,7 +220,7 @@ export class GradesController {
             } else if (mode === "moderator") {
                 grades = await GradesServiceInstance.getGrades({
                     group_id: req.group.id,
-                    discipline_id: discipline,
+                    discipline_id: disciplineId,
                     date: date_final,
                     start_date: start_date_final,
                     end_date: end_date_final,
