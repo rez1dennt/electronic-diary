@@ -13,8 +13,9 @@ const DocumentsSection = ({
     documents = [],
     student_uid,
     openCheckDocument,
+    openCreateDocument,
     isPersonal = false,
-    turnCategories = false
+    turnCategories = false,
 }) => {
 
     const [studentsMap, setStudentsMap] = React.useState({});
@@ -140,7 +141,17 @@ const DocumentsSection = ({
     if (!turnCategories) {
         return (
             <CardView orientation="horizontal">
+                <CardTallPrefab
+                    key="newDoc"
+                    title="+ Новый документ"
+                    tip="Создайте новый"
+                    onClick={() =>
+                        openCreateDocument(
+                        )
+                    }
+                />
                 {filteredDocs.map(renderCard)}
+                
             </CardView>
         );
     }

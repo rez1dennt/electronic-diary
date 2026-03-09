@@ -58,6 +58,7 @@ const MyDocuments = ({ className }) => {
 					student_uid={group.student_uid}
 					openCheckDocument={openCheckDocument}
 					isPersonal={true}
+					openCreateDocument={openAddingDocument}
 				/>
 			)}
 		</Layout>
