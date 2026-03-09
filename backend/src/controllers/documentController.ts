@@ -1,0 +1,655 @@
+import { DocumentServiceInstance, GroupServiceInstance } from "../services";
+import { Request, Response } from "express";
+
+export class DocumentController {
+
+    constructor() { }
+
+    // =========================
+    // CREATE
+    // =========================
+
+    async create(req: Request, res: Response) {
+        try {
+            const user = req.user;
+
+            if (!user) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Account not found",
+                });
+            }
+
+            const student_creator =
+                await GroupServiceInstance.getStudentByAccountID(user.id);
+
+            if (!student_creator) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Student not found",
+                });
+            }
+
+            const {
+                student_uid,
+                document_type,
+                description,
+                start_date,
+                end_date,
+            } = req.body;
+
+            // =========================
+            // MODERATOR
+            // =========================
+
+            if (student_creator.is_moderator) {
+                let student_id = student_creator.id;
+
+                if (student_uid) {
+                    const student =
+                        await GroupServiceInstance.getStudentByUID(student_uid);
+
+                    if (!student) {
+                        return res.status(404).json({
+                            success: false,
+                            message: "Student not found",
+                        });
+                    }
+
+                    student_id = student.id;
+                }
+
+                const document_id =
+                    await DocumentServiceInstance.newDocument(
+                        student_id,
+                        document_type,
+                        description,
+                        "approved",
+                        start_date,
+                        end_date,
+                        student_creator.id,
+                        student_creator.id
+                    );
+
+                return res.json({
+                    success: true,
+                    data: { document_id },
+                });
+            }
+
+            // =========================
+            // STUDENT
+            // =========================
+
+            const request_id =
+                await DocumentServiceInstance.newRequest(
+                    null,
+                    JSON.stringify({
+                        document_type,
+                        description,
+                        start_date,
+                        end_date,
+                    }),
+                    "CREATE_DOCUMENT",
+                    student_creator.id
+                );
+
+            return res.json({
+                success: true,
+                data: { request_id },
+            });
+
+        } catch (error) {
+            console.error("Error in create:", error);
+
+            return res.status(500).json({
+                success: false,
+                message: "Internal server error",
+            });
+        }
+    }
+
+    // =========================
+    // DELETE
+    // =========================
+
+    async delete(req: Request, res: Response) {
+        try {
+            const user = req.user;
+
+            if (!user) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Account not found",
+                });
+            }
+
+            const student_creator =
+                await GroupServiceInstance.getStudentByAccountID(user.id);
+
+            if (!student_creator) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Student not found",
+                });
+            }
+
+            const { request_uid, document_uid } = req.body;
+
+            // =========================
+            // STUDENT
+            // =========================
+
+            if (!student_creator.is_moderator) {
+
+                if (request_uid) {
+                    const request =
+                        await DocumentServiceInstance.getRequestByUID(request_uid);
+
+                    if (!request || request.created_by !== student_creator.id) {
+                        return res.status(403).json({
+                            success: false,
+                            message: "Forbidden",
+                        });
+                    }
+
+                    await DocumentServiceInstance.removeRequest(request.id);
+
+                    return res.json({ success: true });
+                }
+
+                if (document_uid) {
+                    const document =
+                        await DocumentServiceInstance.getDocumentByUID(document_uid);
+
+                    if (!document || document.student_id !== student_creator.id) {
+                        return res.status(403).json({
+                            success: false,
+                            message: "Forbidden",
+                        });
+                    }
+
+                    await DocumentServiceInstance.newRequest(
+                        document.id,
+                        null,
+                        "REMOVE_DOCUMENT",
+                        student_creator.id
+                    );
+
+                    return res.json({ success: true });
+                }
+            }
+
+            // =========================
+            // MODERATOR
+            // =========================
+
+            if (student_creator.is_moderator) {
+
+                if (request_uid) {
+                    const request =
+                        await DocumentServiceInstance.getRequestByUID(request_uid);
+
+                    if (!request) {
+                        return res.status(404).json({
+                            success: false,
+                            message: "Request not found",
+                        });
+                    }
+
+                    await DocumentServiceInstance.removeRequest(request.id);
+
+                    return res.json({ success: true });
+                }
+
+                if (document_uid) {
+                    const document =
+                        await DocumentServiceInstance.getDocumentByUID(document_uid);
+
+                    if (!document) {
+                        return res.status(404).json({
+                            success: false,
+                            message: "Document not found",
+                        });
+                    }
+
+                    await DocumentServiceInstance.removeDocument(document.id);
+
+                    return res.json({ success: true });
+                }
+            }
+
+            return res.status(400).json({
+                success: false,
+                message: "Invalid request",
+            });
+
+        } catch (error) {
+            console.error("Error in delete:", error);
+
+            return res.status(500).json({
+                success: false,
+                message: "Internal server error",
+            });
+        }
+    }
+
+    // =========================
+    // GET
+    // =========================
+
+    // =========================
+    // GET
+    // =========================
+
+    async get(req: Request, res: Response) {
+        try {
+            const user = req.user;
+
+            if (!user) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Account not found",
+                });
+            }
+
+            const student_creator =
+                await GroupServiceInstance.getStudentByAccountID(user.id);
+
+            if (!student_creator) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Student not found",
+                });
+            }
+
+            let documents: any[] = [];
+            let requests: any[] = [];
+
+            if (student_creator.is_moderator) {
+                const group = req.group;
+
+                if (!group) {
+                    return res.status(404).json({
+                        success: false,
+                        message: "Group not found",
+                    });
+                }
+
+                documents =
+                    await DocumentServiceInstance.getDocumentGroup(group.id);
+
+                requests =
+                    await DocumentServiceInstance.getRequestGroup(group.id);
+
+            } else {
+
+                documents =
+                    await DocumentServiceInstance.getStudentDocument(student_creator.id);
+
+                requests =
+                    await DocumentServiceInstance.getStudentRequest(student_creator.id);
+            }
+
+            const result: any[] = [];
+
+            // =========================
+            // DOCUMENTS
+            // =========================
+            
+
+            for (const doc of documents) {
+                const student = await GroupServiceInstance.getStudentByID(doc.student_id);
+
+                if (!student) {
+                    return res.status(400).json({
+                        success: false,
+                        message: "Document Not Found",
+                    });
+                }
+                result.push({
+                    type: "DOCUMENT",
+                    uid: doc.document_uid,
+                    student_uid: student.student_uid,
+                    state: doc.document_type,
+                    description: doc.description,
+                    start_date: doc.start_date,
+                    end_date: doc.end_date,
+                    status: doc.status
+                });
+            }
+
+            // =========================
+            // REQUESTS
+            // =========================
+
+            for (const reqItem of requests) {
+
+                let state = null;
+                let description = null;
+                let start_date = null;
+                let end_date = null;
+                let student_uid = null;
+
+                // CREATE DOCUMENT REQUEST
+                if (reqItem.request_type === "CREATE_DOCUMENT") {
+
+                    const payload = reqItem.payload
+                        ? JSON.parse(reqItem.payload)
+                        : null;
+
+                    const student = await GroupServiceInstance.getStudentByID(reqItem.created_by);
+
+                    if (!student) {
+                        return res.status(400).json({
+                            success: false,
+                            message: "Document Not Found",
+                        });
+                    }
+
+
+                    state = payload?.document_type || null;
+                    description = payload?.description || null;
+                    start_date = payload?.start_date || null;
+                    end_date = payload?.end_date || null;
+
+                    student_uid = student.student_uid;
+                }
+
+                // OTHER REQUESTS (REMOVE / CHANGE DATE)
+                else if (reqItem.document_id) {
+
+                    const doc =
+                        await DocumentServiceInstance.getDocumentByID(reqItem.document_id);
+                    
+                    if (!doc) {
+                        return res.status(400).json({
+                            success: false,
+                            message: "Document Not Found",
+                        });
+                    }
+
+                    const student = await GroupServiceInstance.getStudentByID(doc.student_id);
+
+                    if (!student) {
+                        return res.status(400).json({
+                            success: false,
+                            message: "Document Not Found",
+                        });
+                    }
+
+                    if (doc) {
+                        state = doc.document_type;
+                        description = doc.description;
+                        start_date = doc.start_date;
+                        end_date = doc.end_date;
+                        student_uid = student.student_uid;
+                    }
+
+                    if (reqItem.request_type === "CHANGE_DATE_DOCUMENT" && reqItem.payload) {
+                        const payload = JSON.parse(reqItem.payload);
+
+                        start_date = payload.start_date;
+                        end_date = payload.end_date;
+                    }
+                }
+
+                result.push({
+                    type: "REQUEST",
+                    uid: reqItem.request_uid,
+                    document_uid: reqItem.document_uid || null,
+                    request_type: reqItem.request_type,
+                    state,
+                    description,
+                    start_date,
+                    end_date,
+                    student_uid
+                });
+            }
+
+            return res.json({
+                success: true,
+                data: result
+            });
+
+        } catch (error) {
+            console.error("Error in get:", error);
+
+            return res.status(500).json({
+                success: false,
+                message: "Internal server error",
+            });
+        }
+    }
+
+    // =========================
+    // APPROVE
+    // =========================
+
+    async approve(req: Request, res: Response) {
+        try {
+            const user = req.user;
+
+            if (!user) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Account not found",
+                });
+            }
+
+            const student_creator =
+                await GroupServiceInstance.getStudentByAccountID(user.id);
+
+            if (!student_creator) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Student not found",
+                });
+            }
+
+            if (!student_creator.is_moderator) {
+                return res.status(403).json({
+                    success: false,
+                    message: "Forbidden",
+                });
+            }
+
+            const { request_uid } = req.body;
+
+            const request =
+                await DocumentServiceInstance.getRequestByUID(request_uid);
+
+            if (!request) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Request not found",
+                });
+            }
+
+            // REMOVE DOCUMENT
+
+            if (request.request_type === "REMOVE_DOCUMENT") {
+
+                if (!request.document_id) {
+                    return res.status(404).json({
+                        success: false,
+                        message: "Document not found",
+                    });
+                }
+
+                await DocumentServiceInstance.removeDocument(request.document_id);
+
+                await DocumentServiceInstance.removeRequest(request.id);
+            }
+
+            // CREATE DOCUMENT
+
+            if (request.request_type === "CREATE_DOCUMENT") {
+
+                if (!request.payload) {
+                    return res.status(404).json({
+                        success: false,
+                        message: "payload not found",
+                    });
+                }
+
+                const payload = JSON.parse(request.payload);
+
+                const doc_id =
+                    await DocumentServiceInstance.newDocument(
+                        request.created_by,
+                        payload.document_type,
+                        payload.description,
+                        "approved",
+                        payload.start_date,
+                        payload.end_date,
+                        request.created_by,
+                        student_creator.id
+                    );
+
+                await DocumentServiceInstance.approveDocument(
+                    doc_id,
+                    student_creator.id
+                );
+
+                await DocumentServiceInstance.removeRequest(request.id);
+            }
+
+            // CHANGE DATE
+
+            if (request.request_type === "CHANGE_DATE_DOCUMENT") {
+
+                if (!request.document_id) {
+                    return res.status(404).json({
+                        success: false,
+                        message: "Document not found",
+                    });
+                }
+
+                if (!request.payload) {
+                    return res.status(404).json({
+                        success: false,
+                        message: "payload not found",
+                    });
+                }
+
+                const payload = JSON.parse(request.payload);
+
+                await DocumentServiceInstance.changeDatesDocument(
+                    request.document_id,
+                    payload.start_date,
+                    payload.end_date
+                );
+
+                await DocumentServiceInstance.approveDocument(
+                    request.document_id,
+                    student_creator.id
+                );
+
+                await DocumentServiceInstance.removeRequest(request.id);
+            }
+
+            return res.json({
+                success: true,
+            });
+
+        } catch (error) {
+            console.error("Error in approve:", error);
+
+            return res.status(500).json({
+                success: false,
+                message: "Internal server error",
+            });
+        }
+    }
+
+    async changeDates(req: Request, res: Response) {
+        try {
+            const user = req.user;
+
+            if (!user) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Account not found",
+                });
+            }
+
+            const student_creator =
+                await GroupServiceInstance.getStudentByAccountID(user.id);
+
+            if (!student_creator) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Student not found",
+                });
+            }
+
+            const { document_uid, start_date, end_date } = req.body;
+
+            const document =
+                await DocumentServiceInstance.getDocumentByUID(document_uid);
+
+            if (!document) {
+                return res.status(404).json({
+                    success: false,
+                    message: "Document not found",
+                });
+            }
+
+            // =========================
+            // MODERATOR
+            // =========================
+
+            if (student_creator.is_moderator) {
+
+                await DocumentServiceInstance.changeDatesDocument(
+                    document.id,
+                    start_date,
+                    end_date
+                );
+
+                await DocumentServiceInstance.approveDocument(
+                    document.id,
+                    student_creator.id
+                );
+
+                return res.json({
+                    success: true,
+                });
+            }
+
+            // =========================
+            // STUDENT
+            // =========================
+
+            if (document.student_id !== student_creator.id) {
+                return res.status(403).json({
+                    success: false,
+                    message: "Forbidden",
+                });
+            }
+
+            await DocumentServiceInstance.newRequest(
+                document.id,
+                JSON.stringify({
+                    start_date,
+                    end_date
+                }),
+                "CHANGE_DATE_DOCUMENT",
+                student_creator.id
+            );
+
+            return res.json({
+                success: true,
+            });
+
+        } catch (error) {
+            console.error("Error in changeDates:", error);
+
+            return res.status(500).json({
+                success: false,
+                message: "Internal server error",
+            });
+        }
+    }
+}

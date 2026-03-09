@@ -285,9 +285,9 @@ CREATE TABLE IF NOT EXISTS group_documents (
     approved_at TIMESTAMP NULL DEFAULT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    FOREIGN KEY (created_by) REFERENCES accounts(id) ON DELETE CASCADE,
+    FOREIGN KEY (created_by) REFERENCES group_students(id) ON DELETE CASCADE,
     FOREIGN KEY (student_id) REFERENCES group_students(id) ON DELETE CASCADE,
-    FOREIGN KEY (approved_by) REFERENCES accounts(id) ON DELETE SET NULL
+    FOREIGN KEY (approved_by) REFERENCES group_students(id) ON DELETE SET NULL
 );
 
 CREATE TABLE IF NOT EXISTS group_requests (
@@ -298,7 +298,7 @@ CREATE TABLE IF NOT EXISTS group_requests (
     request_type VARCHAR(50) NOT NULL,
     created_by INT NOT NULL,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (created_by) REFERENCES accounts(id) ON DELETE CASCADE,
+    FOREIGN KEY (created_by) REFERENCES group_students(id) ON DELETE CASCADE,
     FOREIGN KEY (document_id) REFERENCES group_documents(id) ON DELETE CASCADE
 );
 

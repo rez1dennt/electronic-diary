@@ -208,24 +208,27 @@ export interface Schedule {
 export interface GroupDocument {
   id: number;
   document_uid: string;
-  group_id: number;
+  student_id: number;
   document_type: string;
-  title: string;
   description?: string | null;
-  document_data: string;
-  file_url?: string | null;
-  file_size?: number | null;
-  file_type?: string | null;
   status: string;
   start_date?: Date | null;
   end_date?: Date | null;
   created_by: number;
   approved_by?: number | null;
   approved_at?: Date | null;
-  rejection_reason?: string | null;
-  metadata?: string | null;
   created_at: Date;
-  updated_at: Date;
+}
+
+export interface GroupRequest {
+  id: number;
+  request_uid: string;
+  document_id?: number | null;
+  request_type: string;
+  payload?: string | null;
+  status: string;
+  created_by: number;
+  created_at: Date;
 }
 
 export interface AuditLog {
