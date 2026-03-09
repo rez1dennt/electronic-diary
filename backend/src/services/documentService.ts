@@ -140,6 +140,22 @@ export class DocumentService {
         }
     }
 
+    async getLastRequestByDocumentAndType(
+        document_id: number,
+        request_type: string,
+        created_by: number,
+    ): Promise<GroupRequest | null> {
+        const [rows] = await this.db.query<RowDataPacket[]>(
+            `SELECT * FROM group_requests
+             WHERE document_id = ? AND request_type = ? AND created_by = ?
+             ORDER BY id DESC
+             LIMIT 1`,
+            [document_id, request_type, created_by],
+        );
+
+        return rows.length ? (rows[0] as GroupRequest) : null;
+    }
+
     // =========================
     // STUDENT DATA
     // =========================

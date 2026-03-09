@@ -12,6 +12,18 @@ export class AuthSessionService {
         this.sessionLifetimeHours = sessionLifetimeHours;
     }
 
+    private mapSessionRow(row: RowDataPacket): Session {
+        return {
+            id: row.id,
+            session_uid: row.session_uid,
+            account_id: row.account_id,
+            token: row.token,
+            expires_at: new Date(row.expires_at),
+            created_at: new Date(row.created_at),
+            is_active: row.is_active === 1,
+        };
+    }
+
     /**
      * Создает новую сессию для пользователя
      */
@@ -71,17 +83,7 @@ export class AuthSessionService {
                 return null;
             }
 
-            const row = rows[0];
-            
-            return {
-                id: row.id,
-                session_uid: row.session_uid,
-                account_id: row.account_id,
-                token: row.token,
-                expires_at: new Date(row.expires_at),
-                created_at: new Date(row.created_at),
-                is_active: row.is_active === 1
-            };
+            return this.mapSessionRow(rows[0]);
         } finally {
             connection.release();
         }
@@ -103,17 +105,7 @@ export class AuthSessionService {
                 return null;
             }
 
-            const row = rows[0];
-            
-            return {
-                id: row.id,
-                session_uid: row.session_uid,
-                account_id: row.account_id,
-                token: row.token,
-                expires_at: new Date(row.expires_at),
-                created_at: new Date(row.created_at),
-                is_active: row.is_active === 1
-            };
+            return this.mapSessionRow(rows[0]);
         } finally {
             connection.release();
         }
@@ -133,15 +125,29 @@ export class AuthSessionService {
                 ORDER BY created_at DESC
             `, [account_id]);
 
-            return rows.map(row => ({
-                id: row.id,
-                session_uid: row.session_uid,
-                account_id: row.account_id,
-                token: row.token,
-                expires_at: new Date(row.expires_at),
-                created_at: new Date(row.created_at),
-                is_active: row.is_active === 1
-            }));
+            return rows.map((row) => this.mapSessionRow(row));
+        } finally {
+            connection.release();
+        }
+    }
+
+    /**
+     * Отзывает активную сессию по токену
+     */
+    public async revokeSession(token: string): Promise<boolean> {
+        const connection = await this.pool.getConnection();
+
+        try {
+            const [result] = await connection.execute<ResultSetHeader>(`
+                UPDATE sessions
+                SET is_active = 0
+                WHERE token = ? AND is_active = 1
+            `, [token]);
+
+            return result.affectedRows > 0;
+        } catch (err) {
+            console.error('Error revoking session:', err);
+            return false;
         } finally {
             connection.release();
         }

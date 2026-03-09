@@ -6,6 +6,50 @@ class DisciplineService {
     constructor(db) {
         this.db = db;
     }
+    mapJoinedDisciplineRow(row) {
+        return {
+            id: row.id,
+            group_id: row.group_id,
+            discipline_uid: row.discipline_uid,
+            name: row.discipline_ref ? row.public_name : row.private_name,
+            description: row.discipline_ref
+                ? row.public_description
+                : row.private_description,
+            category: row.discipline_ref ? row.public_category : null,
+            hours_total: row.hours_total,
+            hours_lecture: row.hours_lecture,
+            hours_practice: row.hours_practice,
+            is_active: row.is_active,
+        };
+    }
+    async getDetailedDiscipline(whereClause, params) {
+        const [rows] = await this.db.query(`
+            SELECT 
+                gd.id,
+                gd.group_id,
+                gd.discipline_uid,
+                gd.discipline_ref,
+                gd.name AS private_name,
+                gd.description AS private_description,
+                gd.hours_total,
+                gd.hours_lecture,
+                gd.hours_practice,
+                gd.is_active,
+
+                pd.name AS public_name,
+                pd.description AS public_description,
+                pd.category AS public_category
+            FROM group_disciplines gd
+            LEFT JOIN public_disciplines pd 
+                ON gd.discipline_ref = pd.id
+            WHERE ${whereClause}
+            LIMIT 1
+            `, params);
+        if (rows.length === 0) {
+            return null;
+        }
+        return this.mapJoinedDisciplineRow(rows[0]);
+    }
     // =========================
     // PUBLIC DISCIPLINES
     // =========================
@@ -104,46 +148,7 @@ class DisciplineService {
     }
     async getByUID(group_id, discipline_uid) {
         try {
-            const [rows] = await this.db.query(`
-            SELECT 
-                gd.id,
-                gd.group_id,
-                gd.discipline_uid,
-                gd.discipline_ref,
-                gd.name AS private_name,
-                gd.description AS private_description,
-                gd.hours_total,
-                gd.hours_lecture,
-                gd.hours_practice,
-                gd.is_active,
-
-                pd.name AS public_name,
-                pd.description AS public_description,
-                pd.category AS public_category
-            FROM group_disciplines gd
-            LEFT JOIN public_disciplines pd 
-                ON gd.discipline_ref = pd.id
-            WHERE gd.group_id = ? AND gd.discipline_uid = ?
-            LIMIT 1
-            `, [group_id, discipline_uid]);
-            if (rows.length === 0) {
-                return null;
-            }
-            const row = rows[0];
-            return {
-                id: row.id,
-                group_id: row.group_id,
-                discipline_uid: row.discipline_uid,
-                name: row.discipline_ref ? row.public_name : row.private_name,
-                description: row.discipline_ref
-                    ? row.public_description
-                    : row.private_description,
-                category: row.discipline_ref ? row.public_category : null,
-                hours_total: row.hours_total,
-                hours_lecture: row.hours_lecture,
-                hours_practice: row.hours_practice,
-                is_active: row.is_active,
-            };
+            return await this.getDetailedDiscipline("gd.group_id = ? AND gd.discipline_uid = ?", [group_id, discipline_uid]);
         }
         catch (error) {
             console.error("DisciplineService.getByUID error:", error);
@@ -152,46 +157,7 @@ class DisciplineService {
     }
     async getByID(discipline_id) {
         try {
-            const [rows] = await this.db.query(`
-            SELECT 
-                gd.id,
-                gd.group_id,
-                gd.discipline_uid,
-                gd.discipline_ref,
-                gd.name AS private_name,
-                gd.description AS private_description,
-                gd.hours_total,
-                gd.hours_lecture,
-                gd.hours_practice,
-                gd.is_active,
-
-                pd.name AS public_name,
-                pd.description AS public_description,
-                pd.category AS public_category
-            FROM group_disciplines gd
-            LEFT JOIN public_disciplines pd 
-                ON gd.discipline_ref = pd.id
-            WHERE gd.id = ?
-            LIMIT 1
-            `, [discipline_id]);
-            if (rows.length === 0) {
-                return null;
-            }
-            const row = rows[0];
-            return {
-                id: row.id,
-                group_id: row.group_id,
-                discipline_uid: row.discipline_uid,
-                name: row.discipline_ref ? row.public_name : row.private_name,
-                description: row.discipline_ref
-                    ? row.public_description
-                    : row.private_description,
-                category: row.discipline_ref ? row.public_category : null,
-                hours_total: row.hours_total,
-                hours_lecture: row.hours_lecture,
-                hours_practice: row.hours_practice,
-                is_active: row.is_active,
-            };
+            return await this.getDetailedDiscipline("gd.id = ?", [discipline_id]);
         }
         catch (error) {
             console.error("DisciplineService.getByUID error:", error);

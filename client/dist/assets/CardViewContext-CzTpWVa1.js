@@ -1,0 +1,1 @@
+import{$ as e,Z as t}from"./index-Cg3unIgS.js";var n=e(t());const r=(0,n.createContext)({orientation:`horizontal`,selected:[],selectMode:null,toggleMode:!1,shake:!1,isCardActive:()=>!1,onCardClick:()=>{}}),i=()=>(0,n.useContext)(r);export{i as n,r as t};

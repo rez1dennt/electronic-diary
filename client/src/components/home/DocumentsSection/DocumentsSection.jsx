@@ -6,7 +6,7 @@ import { CardTallPrefab } from "../../ui/Prefabs/prefab.cards";
 import { Layout } from "../../ui/layout/layout";
 import { MetaText } from "../../ui/TextMeta/TextMeta";
 
-import { formatDateRU } from "../../Plugins/Functions";
+import { formatDateNumeric } from "../../Plugins/Functions";
 
 const DocumentsSection = ({
     group_uid,
@@ -106,9 +106,9 @@ const DocumentsSection = ({
 
         let dateRender;
         if (doc.end_date) {
-            dateRender = `${formatDateRU(doc.start_date, false)} – ${formatDateRU(doc.end_date, false)}`
+            dateRender = `${formatDateNumeric(doc.start_date)} – ${formatDateNumeric(doc.end_date)}`
         } else {
-            dateRender = `с ${formatDateRU(doc.start_date, false)}`
+            dateRender = `с ${formatDateNumeric(doc.start_date)}`
         }
 
         return (
@@ -123,11 +123,9 @@ const DocumentsSection = ({
                 }
                 onClick={() =>
                     openCheckDocument(
-                        doc.state,
+                        doc,
                         dateRender,
-                        doc.type === "DOCUMENT" ? "view" : "request",
                         studentName,
-                        doc.uid
                     )
                 }
             />

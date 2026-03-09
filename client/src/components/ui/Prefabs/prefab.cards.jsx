@@ -8,7 +8,6 @@ import { GRADE_MAP } from "../../../config/gradeMap";
 
 
 export const CardStandartPrefab = React.memo(({
-    children,
     className,
     title,
     state,
@@ -31,7 +30,6 @@ export const CardStandartPrefab = React.memo(({
 })
 
 export const CardStandartIconPrefab = React.memo(({
-    children,
     className,
     title,
     icon,
@@ -54,7 +52,6 @@ export const CardStandartIconPrefab = React.memo(({
 })
 
 export const CardStandartCapsulePrefab = React.memo(({
-    children,
     className,
     title,
     tip,
@@ -73,7 +70,6 @@ export const CardStandartCapsulePrefab = React.memo(({
 })
 
 export const CardTallPrefab = React.memo(({
-    children,
     className,
     state,
     title,
@@ -111,7 +107,11 @@ export const CardFlipPrefab = React.memo(({
 
     const handleFlip = () => {
         if (disabled) return;
-        setIsFlipped(prev => !prev);
+        setIsFlipped(prev => {
+            const next = !prev;
+            onFlip(next);
+            return next;
+        });
     };
 
     return (
@@ -253,12 +253,14 @@ export const CardLessonPrefab = React.memo(({
     place,
 
     titleIsChanged = false,
-    tipIsChanged = false,
+    tipIsChanged: _tipIsChanged = false,
     placeIsChanged = false,
-    subgroupIsChanged = false,
+    subgroupIsChanged: _subgroupIsChanged = false,
 
     ...props
 }) => {
+    void _tipIsChanged;
+    void _subgroupIsChanged;
 
     return (
         <Card size="wide" className={`prefab__card_standart_meta ${className}`} {...props}>

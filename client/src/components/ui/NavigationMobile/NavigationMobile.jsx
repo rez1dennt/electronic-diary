@@ -2,17 +2,18 @@ import React, { useMemo } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { navbarConfig } from "../../../config/navigation";
 import { useNavbar } from "../../../context/NavigationContext";
+import { useGroupNavigation } from "../../../context/GroupNavigationContext.jsx";
 import { Text } from "../text/text";
 import "./NavigationMobile.scss"
 
 import { ButtonMicroPrefab } from "../Prefabs/prefab.buttons";
 
-export function getRouteName(pathname) {
+function getRouteName(pathname) {
     if (pathname.includes("/timetable")) return "timetable";
     if (pathname === "/account") return "account";
     if (pathname === "/settings") return "settings";
     if (pathname.match(/^\/group\/[^/]+\/group\/?$/)) return "groupModerator";
-        if (pathname.match(/^\/group\/[^/]+\/?$/)) return "groupHome";
+    if (pathname.match(/^\/group\/[^/]+\/?$/)) return "groupHome";
 
     return null;
 }
@@ -22,27 +23,48 @@ export function Navbar() {
     const { pathname } = useLocation();
     const navigate = useNavigate();
     const params = useParams();
+    const groupNavigation = useGroupNavigation();
 
     const { mode, meta, runAction } = useNavbar();
 
     const routeName = getRouteName(pathname);
-    if (!routeName) return null;
-
-    const buttons =
-        navbarConfig[routeName]?.[mode] ||
-        navbarConfig[routeName]?.default ||
-        [];
 
     const resolvedButtons = useMemo(
         () =>
-            buttons.map((btn) => ({
-                ...btn,
-                disabled: typeof btn.disabled === "function"
-                    ? btn.disabled(meta)
-                    : false,
-            })),
-        [buttons, meta]
+            (
+                navbarConfig[routeName]?.[mode] ||
+                navbarConfig[routeName]?.default ||
+                []
+            )
+                .map((btn) => ({
+                    ...btn,
+                    disabled: typeof btn.disabled === "function"
+                        ? btn.disabled(meta)
+                        : false,
+                }))
+                .filter((btn) => {
+                    if (!params.groupId) return true;
+
+                    const target =
+                        typeof btn.to === "function"
+                            ? btn.to(params)
+                            : btn.to;
+
+                    const isGroupNavigationTarget =
+                        typeof target === "string" &&
+                        target === `/group/${params.groupId}/group`;
+
+                    if (!isGroupNavigationTarget) return true;
+
+                    return (
+                        groupNavigation?.isGroupReady(params.groupId) &&
+                        groupNavigation?.isGroupModerator(params.groupId)
+                    );
+                }),
+        [routeName, mode, meta, params, groupNavigation]
     );
+
+    if (!routeName) return null;
 
     return (
         <nav className="navigationMobile">

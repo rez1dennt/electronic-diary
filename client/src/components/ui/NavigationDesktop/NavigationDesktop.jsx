@@ -4,6 +4,7 @@ import { useNavigate, useLocation } from "react-router-dom";
 import { Layout } from "../layout/layout";
 import { Text } from "../text/text";
 import { useAuth } from "../../../hook/useAuth.jsx";
+import { useGroupNavigation } from "../../../context/GroupNavigationContext.jsx";
 import {
   HomeIcon,
   JournalIcon,
@@ -24,6 +25,7 @@ const NavigationDesktop = React.memo(({
   const navigate = useNavigate();
   const location = useLocation();
   const { username } = useAuth();
+  const groupNavigation = useGroupNavigation();
   
   // Определяем текущий groupId из пути
   const groupMatch = location.pathname.match(/\/group\/([^/]+)/);
@@ -31,6 +33,8 @@ const NavigationDesktop = React.memo(({
   
   const isAccountPage = location.pathname === '/account' || location.pathname === '/settings';
   const isGroupPage = location.pathname.includes('/group/');
+  const isGroupReady = groupId ? groupNavigation?.isGroupReady(groupId) : false;
+  const isGroupModerator = groupId ? groupNavigation?.isGroupModerator(groupId) : false;
   
   // ✅ ОПТИМИЗАЦИЯ: Мемоизируем контейнеры
   const containers = useMemo(() => {
@@ -54,14 +58,14 @@ const NavigationDesktop = React.memo(({
         // { path: `/account`, icon: <UserIcon />, label: "Аккаунт" },
         { path: `/group/${groupId}/`, icon: <HomeIcon />, label: "Главная" },
         { path: `/group/${groupId}/timetable`, icon: <UserIcon />, label: "Пары" },
-        { path: `/group/${groupId}/group`, icon: <TrashIcon />, label: "Группа" },
+        ...(isGroupReady && isGroupModerator ? [{ path: `/group/${groupId}/group`, icon: <TrashIcon />, label: "Группа" }] : []),
       ]
     } : null;
     if (isAccountPage && accountContainer) result.push(accountContainer);
     if (groupContainer) result.push(groupContainer);
     
     return result;
-  }, [isAccountPage, isGroupPage, groupId]);
+  }, [isAccountPage, isGroupPage, groupId, isGroupReady, isGroupModerator]);
   
   // ✅ ОПТИМИЗАЦИЯ: Мемоизируем проверку активности
   const isActive = useCallback((path) => location.pathname === path, [location.pathname]);
@@ -90,11 +94,12 @@ const NavigationDesktop = React.memo(({
           </Layout>
         </Layout>
         
-        <ForwardLink
-          name="Сервисы"
-          onClick={() =>  navigate(`/group/${groupId}/group/services`)}
-          
-        />
+        {isGroupPage && isGroupReady && isGroupModerator && (
+          <ForwardLink
+            name="Сервисы"
+            onClick={() =>  navigate(`/group/${groupId}/group/services`)}
+          />
+        )}
 
         <Divider/>
 

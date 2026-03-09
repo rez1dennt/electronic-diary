@@ -157,7 +157,7 @@ const UIComponent = (props) => {
   }, [
     display, direction, align, textAlign, justify, gap, wrap,
     width, height, minWidth, maxWidth, minHeight, maxHeight,
-    bp.isMobile, bp.isTablet, bp.isDesktop
+    bp
   ]);
   
   // ✅ ОПТИМИЗАЦИЯ 3: Отдельно appearance стили
@@ -170,7 +170,7 @@ const UIComponent = (props) => {
       borderRadius: toCssSize(resolveResponsive(radius ?? borderRadius, bp)),
       cursor: resolveResponsive(cursor, bp),
     };
-  }, [background, backgroundColor, color, radius, borderRadius, border, cursor, bp.isMobile, bp.isTablet, bp.isDesktop]);
+  }, [background, backgroundColor, color, radius, borderRadius, border, cursor, bp]);
   
   // ✅ ОПТИМИЗАЦИЯ 4: Отдельно positioning стили
   const positioningStyles = useMemo(() => {
@@ -183,7 +183,7 @@ const UIComponent = (props) => {
       zIndex: resolveResponsive(zIndex, bp),
       opacity: resolveResponsive(opacity, bp),
     };
-  }, [position, top, right, bottom, left, zIndex, opacity, bp.isMobile, bp.isTablet, bp.isDesktop]);
+  }, [position, top, right, bottom, left, zIndex, opacity, bp]);
   
   // ✅ ОПТИМИЗАЦИЯ 5: Финальная сборка стилей
   const computedStyle = useMemo(() => {

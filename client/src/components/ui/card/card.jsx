@@ -1,6 +1,6 @@
 // card.jsx - ОПТИМИЗИРОВАННАЯ ВЕРСИЯ
 import { useTheme } from "../../../hook/useTheme";
-import { useCardView } from "../cardView/cardView";
+import { useCardView } from "../../../context/CardViewContext.jsx";
 import { Layout } from "../layout/layout";
 import { Text } from "../text/text";
 import "./card.scss";

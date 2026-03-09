@@ -25,14 +25,12 @@ export const Card = React.memo(({
     const context = useCardView();
     const {
         orientation,
-        selected: selectedIds,
-        shake,
         selectMode,
         onCardClick,
         isCardSelected
     } = context || {};
 
-    const selected = id ? isCardSelected?.(id) : false;2
+    const selected = id ? isCardSelected?.(id) : false;
     const isInteractive = !disabled && (!!onClick || selectMode);
 
     const handleClick = (e) => {
@@ -64,7 +62,7 @@ export const Card = React.memo(({
         // shake && "card__shake",
         isInteractive && "new-card__interactive",
         className
-    ].filter(Boolean).join(" "), [variant, color, orientation, size, selected, disabled,isActive, isInteractive, className]);
+    ].filter(Boolean).join(" "), [color, shapeClass, selected, disabled, isActive, isInteractive, className]);
 
     return (
         <UIComponent

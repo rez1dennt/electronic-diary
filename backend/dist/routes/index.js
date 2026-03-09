@@ -23,7 +23,7 @@ router.use('/group', authMiddleware, group_1.default);
 router.use('/invites', authMiddleware, invites_1.default);
 // router.use('/grades', gradeRoutes);
 // Маршрут для проверки здоровья сервера
-router.get('/health', (req, res) => {
+router.get('/health', (_req, res) => {
     res.json({ status: 'OK', timestamp: new Date().toISOString() });
 });
 exports.default = router;

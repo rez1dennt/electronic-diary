@@ -64,6 +64,10 @@ class GroupService {
             return await getGroupList();
         } catch (error) {
             console.log(`Error getGroupList ${error}`)
+            return {
+                success: false,
+                groups: [],
+            };
         }
     }
 

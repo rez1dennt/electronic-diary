@@ -51,7 +51,7 @@ class AccountController {
             return res.status(500).json({ success: false });
         }
     }
-    async checkUsername(req, res) {
+    async checkUsername(_req, _res) {
     }
     async getAllAccounts(req, res) {
         try {

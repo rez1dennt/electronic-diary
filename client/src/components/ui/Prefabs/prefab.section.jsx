@@ -8,11 +8,9 @@ import { useCallback } from "react";
 import {BaseInput} from "../InputView/Base"
 
 export const SectionDefaultPrefab = React.memo(({
-    children,
     className,
     header,
     description,
-    ...props
 }) => {
 
     return (
@@ -29,13 +27,11 @@ export const SectionDefaultPrefab = React.memo(({
 })
 
 export const SectionCountPrefab = React.memo(({
-    children,
     className,
     header,
     navigate="",
     count,
     onClick,
-    ...props
 }) => {
 
     return (
@@ -57,7 +53,6 @@ export const SectionCountPrefab = React.memo(({
 
 
 export const SectionInputCountPrefab = React.memo(({
-    children,
     className,
     placeholder,
     count,

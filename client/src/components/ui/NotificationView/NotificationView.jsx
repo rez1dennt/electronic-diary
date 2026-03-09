@@ -5,7 +5,6 @@ export const NotificationView = React.memo(({
                                               children,
                                               className = "",
                                               isAI = false,
-                                              onClick,
                                               ...props
                                             }) => {
   return (

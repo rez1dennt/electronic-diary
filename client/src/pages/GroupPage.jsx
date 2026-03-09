@@ -19,18 +19,23 @@ const GroupPage = () => {
   const { groupId } = useParams();
   const group = useGroup();
 
-  const openCheckDocument = async (type, date, status, student_name, uid) => {
+  const openCheckDocument = async (document, date, student_name) => {
     if (!group.currentGroup) return;
     await openModal(
       CheckDocuments,
       {
         mode: "moderator",
-        type: type,
+        type: document.state,
         date: date,
-        status: status,
+        status: document.type === "DOCUMENT" ? "view" : "request",
         student: student_name,
         group_uid: group.currentGroup.group_uid,
-        uid: uid
+        uid: document.uid,
+        start_date: document.start_date,
+        end_date: document.end_date,
+        documentKind: document.type,
+        onUpsertDocument: group.upsertDocument,
+        onRemoveDocument: group.removeDocument,
       },
       {
         title: "Просмотр",

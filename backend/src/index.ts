@@ -1,4 +1,4 @@
-import express, { Express, Request, Response } from 'express';
+import express, { Express, NextFunction, Request, Response } from 'express';
 import dotenv from 'dotenv';
 dotenv.config();
 
@@ -39,7 +39,7 @@ app.use(requestLogger);
 app.use('/api', router);
 
 // Health check endpoint
-app.get('/health', (req: Request, res: Response) => {
+app.get('/health', (_req: Request, res: Response) => {
     res.json({
         status: 'OK',
         timestamp: new Date().toISOString(),
@@ -48,7 +48,7 @@ app.get('/health', (req: Request, res: Response) => {
 });
 
 // 404 handler
-app.use((req: Request, res: Response) => {
+app.use((_req: Request, res: Response) => {
     res.status(404).json({
         success: false,
         message: 'Маршрут не найден'
@@ -56,7 +56,7 @@ app.use((req: Request, res: Response) => {
 });
 
 // Error handler
-app.use((error: Error, req: Request, res: Response, next: Function) => {
+app.use((error: Error, _req: Request, res: Response, _next: NextFunction) => {
     console.error('Ошибка сервера:', error);
     res.status(500).json({
         success: false,

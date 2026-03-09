@@ -1,16 +1,13 @@
-import { useState, useEffect, useMemo, createContext, useContext, useCallback } from "react";
+import { useState, useEffect, useMemo, useContext, useCallback } from "react";
 import { Layout } from "../layout/layout";
 import { CheckIcon } from "../icons/icons";
 import { Text } from "../text/text";
+import { RequirementsContext } from "../../../context/RequirementsContext.jsx";
 import "./CheckerRequirements.scss"
-
-// Контекст для обмена данными между CheckerRequirements и Requirement
-const RequirementsContext = createContext(null);
 
 export const CheckerRequirements = ({
                                       className,
                                       children,
-                                      showsOnly,
                                       onAllValid,
                                       ...props
                                     }) => {
@@ -68,7 +65,6 @@ export const CheckerRequirements = ({
 
 export const Requirement = ({
                               className,
-                              requirement,
                               onCheck,
                               children,
                               ...props
@@ -158,48 +154,4 @@ export const Requirement = ({
       <Text>{children}</Text>
     </Layout>
   );
-};
-
-// Хук для удобного использования требований
-export const useRequirement = (checkFn) => {
-  const [isValid, setIsValid] = useState(false);
-  const [requirementId] = useState(() => Math.random().toString(36).substr(2, 9));
-  const context = useContext(RequirementsContext);
-  
-  const check = useCallback(() => {
-    if (!checkFn) return false;
-    
-    try {
-      const result = checkFn();
-      const newIsValid = Boolean(result);
-      
-      if (newIsValid !== isValid) {
-        setIsValid(newIsValid);
-        if (context?.updateRequirement) {
-          context.updateRequirement(requirementId, newIsValid);
-        }
-      }
-      
-      return newIsValid;
-    } catch (error) {
-      console.error("Error in requirement check:", error);
-      return false;
-    }
-  }, [checkFn, isValid, context, requirementId]);
-  
-  useEffect(() => {
-    return () => {
-      if (context?.removeRequirement) {
-        context.removeRequirement(requirementId);
-      }
-    };
-  }, [context, requirementId]);
-  
-  useEffect(() => {
-    if (checkFn) {
-      check();
-    }
-  }, [checkFn, check]);
-  
-  return { isValid, check };
 };

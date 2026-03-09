@@ -4,6 +4,46 @@ exports.DocumentController = void 0;
 const services_1 = require("../services");
 class DocumentController {
     constructor() { }
+    async getCurrentStudent(req, res) {
+        const user = req.user;
+        if (!user) {
+            res.status(404).json({
+                success: false,
+                message: "Account not found",
+            });
+            return null;
+        }
+        const student = await services_1.GroupServiceInstance.getStudentByAccountID(user.id);
+        if (!student) {
+            res.status(404).json({
+                success: false,
+                message: "Student not found",
+            });
+            return null;
+        }
+        return student;
+    }
+    async serializeCollection(documents, requests) {
+        const result = [];
+        for (const doc of documents) {
+            const serializedDocument = await this.serializeDocument(doc);
+            if (!serializedDocument) {
+                return null;
+            }
+            result.push(serializedDocument);
+        }
+        for (const reqItem of requests) {
+            const serializedRequest = await this.serializeRequest(reqItem);
+            if (!serializedRequest) {
+                return null;
+            }
+            result.push(serializedRequest);
+        }
+        return result;
+    }
+    responseRemovedItem(uid, type) {
+        return { uid, type };
+    }
     async serializeDocument(doc) {
         const student = await services_1.GroupServiceInstance.getStudentByID(doc.student_id);
         if (!student) {
@@ -79,19 +119,9 @@ class DocumentController {
     // =========================
     async create(req, res) {
         try {
-            const user = req.user;
-            if (!user) {
-                return res.status(404).json({
-                    success: false,
-                    message: "Account not found",
-                });
-            }
-            const student_creator = await services_1.GroupServiceInstance.getStudentByAccountID(user.id);
+            const student_creator = await this.getCurrentStudent(req, res);
             if (!student_creator) {
-                return res.status(404).json({
-                    success: false,
-                    message: "Student not found",
-                });
+                return;
             }
             const { student_uid, document_type, description, start_date, end_date, } = req.body;
             // =========================
@@ -170,19 +200,9 @@ class DocumentController {
     // =========================
     async delete(req, res) {
         try {
-            const user = req.user;
-            if (!user) {
-                return res.status(404).json({
-                    success: false,
-                    message: "Account not found",
-                });
-            }
-            const student_creator = await services_1.GroupServiceInstance.getStudentByAccountID(user.id);
+            const student_creator = await this.getCurrentStudent(req, res);
             if (!student_creator) {
-                return res.status(404).json({
-                    success: false,
-                    message: "Student not found",
-                });
+                return;
             }
             const { request_uid, document_uid } = req.body;
             // =========================
@@ -198,7 +218,10 @@ class DocumentController {
                         });
                     }
                     await services_1.DocumentServiceInstance.removeRequest(request.id);
-                    return res.json({ success: true });
+                    return res.json({
+                        success: true,
+                        removed: [this.responseRemovedItem(request.request_uid, "REQUEST")],
+                    });
                 }
                 if (document_uid) {
                     const document = await services_1.DocumentServiceInstance.getDocumentByUID(document_uid);
@@ -209,7 +232,15 @@ class DocumentController {
                         });
                     }
                     await services_1.DocumentServiceInstance.newRequest(document.id, null, "REMOVE_DOCUMENT", student_creator.id);
-                    return res.json({ success: true });
+                    const request = await services_1.DocumentServiceInstance.getLastRequestByDocumentAndType(document.id, "REMOVE_DOCUMENT", student_creator.id);
+                    const serializedRequest = request
+                        ? await this.serializeRequest(request)
+                        : null;
+                    return res.json({
+                        success: true,
+                        removed: [this.responseRemovedItem(document.document_uid, "DOCUMENT")],
+                        document: serializedRequest,
+                    });
                 }
             }
             // =========================
@@ -225,7 +256,10 @@ class DocumentController {
                         });
                     }
                     await services_1.DocumentServiceInstance.removeRequest(request.id);
-                    return res.json({ success: true });
+                    return res.json({
+                        success: true,
+                        removed: [this.responseRemovedItem(request.request_uid, "REQUEST")],
+                    });
                 }
                 if (document_uid) {
                     const document = await services_1.DocumentServiceInstance.getDocumentByUID(document_uid);
@@ -236,7 +270,10 @@ class DocumentController {
                         });
                     }
                     await services_1.DocumentServiceInstance.removeDocument(document.id);
-                    return res.json({ success: true });
+                    return res.json({
+                        success: true,
+                        removed: [this.responseRemovedItem(document.document_uid, "DOCUMENT")],
+                    });
                 }
             }
             return res.status(400).json({
@@ -260,19 +297,9 @@ class DocumentController {
     // =========================
     async get(req, res) {
         try {
-            const user = req.user;
-            if (!user) {
-                return res.status(404).json({
-                    success: false,
-                    message: "Account not found",
-                });
-            }
-            const student_creator = await services_1.GroupServiceInstance.getStudentByAccountID(user.id);
+            const student_creator = await this.getCurrentStudent(req, res);
             if (!student_creator) {
-                return res.status(404).json({
-                    success: false,
-                    message: "Student not found",
-                });
+                return;
             }
             let documents = [];
             let requests = [];
@@ -295,32 +322,12 @@ class DocumentController {
                 requests =
                     await services_1.DocumentServiceInstance.getStudentRequest(student_creator.id);
             }
-            const result = [];
-            // =========================
-            // DOCUMENTS
-            // =========================
-            for (const doc of documents) {
-                const serializedDocument = await this.serializeDocument(doc);
-                if (!serializedDocument) {
-                    return res.status(400).json({
-                        success: false,
-                        message: "Document Not Found",
-                    });
-                }
-                result.push(serializedDocument);
-            }
-            // =========================
-            // REQUESTS
-            // =========================
-            for (const reqItem of requests) {
-                const serializedRequest = await this.serializeRequest(reqItem);
-                if (!serializedRequest) {
-                    return res.status(400).json({
-                        success: false,
-                        message: "Document Not Found",
-                    });
-                }
-                result.push(serializedRequest);
+            const result = await this.serializeCollection(documents, requests);
+            if (!result) {
+                return res.status(400).json({
+                    success: false,
+                    message: "Document Not Found",
+                });
             }
             return res.json({
                 success: true,
@@ -340,19 +347,9 @@ class DocumentController {
     // =========================
     async approve(req, res) {
         try {
-            const user = req.user;
-            if (!user) {
-                return res.status(404).json({
-                    success: false,
-                    message: "Account not found",
-                });
-            }
-            const student_creator = await services_1.GroupServiceInstance.getStudentByAccountID(user.id);
+            const student_creator = await this.getCurrentStudent(req, res);
             if (!student_creator) {
-                return res.status(404).json({
-                    success: false,
-                    message: "Student not found",
-                });
+                return;
             }
             if (!student_creator.is_moderator) {
                 return res.status(403).json({
@@ -425,19 +422,9 @@ class DocumentController {
     }
     async changeDates(req, res) {
         try {
-            const user = req.user;
-            if (!user) {
-                return res.status(404).json({
-                    success: false,
-                    message: "Account not found",
-                });
-            }
-            const student_creator = await services_1.GroupServiceInstance.getStudentByAccountID(user.id);
+            const student_creator = await this.getCurrentStudent(req, res);
             if (!student_creator) {
-                return res.status(404).json({
-                    success: false,
-                    message: "Student not found",
-                });
+                return;
             }
             const { document_uid, start_date, end_date } = req.body;
             const document = await services_1.DocumentServiceInstance.getDocumentByUID(document_uid);
@@ -453,8 +440,13 @@ class DocumentController {
             if (student_creator.is_moderator) {
                 await services_1.DocumentServiceInstance.changeDatesDocument(document.id, start_date, end_date);
                 await services_1.DocumentServiceInstance.approveDocument(document.id, student_creator.id);
+                const updatedDocument = await services_1.DocumentServiceInstance.getDocumentByID(document.id);
+                const serializedDocument = updatedDocument
+                    ? await this.serializeDocument(updatedDocument)
+                    : null;
                 return res.json({
                     success: true,
+                    document: serializedDocument,
                 });
             }
             // =========================
@@ -466,12 +458,17 @@ class DocumentController {
                     message: "Forbidden",
                 });
             }
-            await services_1.DocumentServiceInstance.newRequest(document.id, JSON.stringify({
+            const request_id = await services_1.DocumentServiceInstance.newRequest(document.id, JSON.stringify({
                 start_date,
                 end_date
             }), "CHANGE_DATE_DOCUMENT", student_creator.id);
+            const request = await services_1.DocumentServiceInstance.getRequestByID(request_id);
+            const serializedRequest = request
+                ? await this.serializeRequest(request)
+                : null;
             return res.json({
                 success: true,
+                document: serializedRequest,
             });
         }
         catch (error) {

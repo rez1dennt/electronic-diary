@@ -6,7 +6,6 @@ import { Text } from "../text/text"
 import "./prefabs.scss"
 
 export const ButtonStandartPrefab = React.memo(({
-    children,
     className="",
     icon,
     title,
@@ -47,7 +46,6 @@ export const ButtonNanoPrefab = React.memo(({
 })
 
 export const TimeTable__ButtonNanoPrefab = React.memo(({
-    children,
     className="",
     day,
     date,
@@ -56,7 +54,7 @@ export const TimeTable__ButtonNanoPrefab = React.memo(({
 }) => {
 
     return (
-        <ButtonNanoPrefab variant="inverted" {...props}>
+        <ButtonNanoPrefab className={className} variant="inverted" {...props}>
             {isChanged && <div className="changes"></div>}
             <Text weight="medium">{day}</Text>
             <Text weight="medium" dimmed={true}>{date}</Text>

@@ -7,8 +7,9 @@ import { CardView } from "../components/ui/CardViewer/cardView.jsx";
 import { CardTallPrefab, CardStandartPrefab } from "../components/ui/Prefabs/prefab.cards.jsx";
 import { Divider } from "../components/ui/Divider/Divider.jsx";
 import { MetaText } from "../components/ui/TextMeta/TextMeta.jsx";
-import { Dots, Pages, usePagedView } from "../components/ui/PageView/PageView.jsx";
+import { Dots, Pages } from "../components/ui/PageView/PageView.jsx";
 import { useStickyGroups } from "../hook/useStickyGroups.jsx";
+import { usePagedView } from "../hook/usePagedView.jsx";
 import { GradesKeyboard } from "../components/GradesPage/Keyboard/Keyboard.jsx";
 import { useNavigate, useParams } from "react-router-dom";
 import { useGroup } from "../context/GroupContext.jsx";
@@ -113,7 +114,6 @@ const NewGradesPage = () => {
 
     const valueDiscipline = useInputValue("discipline");
     const valueDate = useInputValue("date");
-    const valueLesson = useInputValue("lesson");
 
     const [subgroups, setSubgroups] = useState([]);
     const [grades, setGrades] = useState({});
@@ -189,10 +189,6 @@ const NewGradesPage = () => {
 
         const discipline_uid = discipline.discipline_uid || discipline.uid || discipline.id;
         const gradesArray = Object.values(gradesRef.current);
-        console.log(currentGroup.group_uid,
-            discipline_uid,
-            formattedDate,
-            gradesArray)
 
         const response = await GradesServiceInstance.newGrades(
             currentGroup.group_uid,

@@ -44,7 +44,7 @@ function createAuthMiddleware() {
             const account = await index_1.AccountServiceInstance.findByID(session.account_id);
             if (!account) {
                 // Если аккаунт не найден, отзываем сессию
-                index_1.AuthSessionServiceInstance.revokeSession(token);
+                await index_1.AuthSessionServiceInstance.revokeSession(token);
                 // res.clearCookie('session_token');
                 return res.status(401).json({
                     success: false,
@@ -58,8 +58,6 @@ function createAuthMiddleware() {
                     error: 'Account is deactivated'
                 });
             }
-            // Обновляем активность сессии
-            updateSessionActivity(token);
             // Прикрепляем данные к запросу
             req.user = account;
             req.session = session;
@@ -73,18 +71,6 @@ function createAuthMiddleware() {
             });
         }
     };
-}
-// Обновленная функция для обновления активности сессии
-function updateSessionActivity(token) {
-    try {
-        // Предполагаем, что у AuthSessionServiceInstance есть метод для обновления активности
-        if (typeof index_1.AuthSessionServiceInstance.updateSessionActivity === 'function') {
-            index_1.AuthSessionServiceInstance.updateSessionActivity(token);
-        }
-    }
-    catch (error) {
-        console.error('Error updating session activity:', error);
-    }
 }
 // Расширенный middleware для проверки заголовков
 function createExtendedAuthMiddleware(options = {}) {

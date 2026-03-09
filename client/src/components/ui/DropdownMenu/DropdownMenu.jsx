@@ -9,14 +9,11 @@ const DropdownMenu = React.memo(({
                                    items = [],
                                    children,
                                    className,
-                                   isSubmenu = false,
                                    onValueChange,
                                    initialValue,
-                                   textVariant = "title",
                                    textSize = "default",
                                    textWeight = "regular",
                                    textDimmed = true,
-                                   ...props
                                  }) => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [selectedValue, setSelectedValue] = useState(null);

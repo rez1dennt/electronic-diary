@@ -12,7 +12,6 @@ export const ContextMenu = React.memo(({
   isSubmenu = false,
   x = 0,
   y = 0,
-  parentRef,
 }) => {
   const ref = useRef(null);
 
@@ -139,7 +138,6 @@ export const ContextMenu = React.memo(({
           <ContextMenu
             items={submenu.items}
             isSubmenu
-            parentRef={ref}
             x={position.x + ref.current?.offsetWidth}
             y={position.y}
           />

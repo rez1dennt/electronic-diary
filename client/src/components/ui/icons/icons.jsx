@@ -67,12 +67,12 @@ export const VKLogo = (props) => {
 	)
 }
 
-export const MaxLogo = (props) => {
+export const MaxLogo = ({ className = "", ...props }) => {
 	return (
 		// <IconBase className="max" color="" viewBox="0 0 22 22" {...props}>
 		// 	<path fill-rule="evenodd" clip-rule="evenodd" d="M11.2373 21.9372C9.07526 21.9372 8.07335 21.6207 6.33317 20.3544C5.22579 21.7789 1.7349 22.8922 1.58725 20.9876C1.58725 19.5578 1.26558 18.3496 0.912272 17.0306C0.479866 15.4056 0 13.596 0 10.9739C0 4.71139 5.11505 0 11.1793 0C17.2435 0 22 4.9488 22 11.0372C22 17.1256 17.0959 21.9425 11.2373 21.9425M11.3269 5.41836C8.37392 5.26535 6.06951 7.31768 5.56328 10.536C5.14142 13.2003 5.89022 16.445 6.52828 16.6138C6.82886 16.6877 7.59875 16.0651 8.07335 15.585C8.85379 16.0968 9.75024 16.4872 10.7469 16.54C13.7737 16.6982 16.4578 14.3241 16.6213 11.2799C16.6792 9.80503 16.1574 8.36615 15.1678 7.27151C14.1782 6.17687 12.7995 5.51354 11.3269 5.42363" fill="black" />
 		// </IconBase>
-		<div className="icon max colored image-icon">
+		<div className={`icon max colored image-icon ${className}`.trim()} {...props}>
 
 		</div>
 	)
@@ -244,12 +244,12 @@ export const ArrowRightIcon = (props) => (
 	</IconBase>
 );
 
-export const ArrowUpIcon = (props) => (
-	<ArrowRightIcon className="arrow-icon-up"></ArrowRightIcon>
+export const ArrowUpIcon = ({ className = "", ...props }) => (
+	<ArrowRightIcon className={`arrow-icon-up ${className}`.trim()} {...props}></ArrowRightIcon>
 );
 
-export const ArrowDownIcon = (props) => (
-	<ArrowRightIcon className="arrow-icon-down"></ArrowRightIcon>
+export const ArrowDownIcon = ({ className = "", ...props }) => (
+	<ArrowRightIcon className={`arrow-icon-down ${className}`.trim()} {...props}></ArrowRightIcon>
 );
 
 export const PlusIcon = (props) => (

@@ -1,6 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
 import { AuthSessionServiceInstance, AccountServiceInstance } from '../services/index';
-import { Database } from 'better-sqlite3';
 import { Account, Session } from '../types';
 
 // Типы для расширения Request
@@ -63,7 +62,7 @@ export function createAuthMiddleware() {
 
             if (!account) {
                 // Если аккаунт не найден, отзываем сессию
-                AuthSessionServiceInstance.revokeSession(token);
+                await AuthSessionServiceInstance.revokeSession(token);
                 // res.clearCookie('session_token');
                 return res.status(401).json({
                     success: false,
@@ -79,9 +78,6 @@ export function createAuthMiddleware() {
                 });
             }
 
-            // Обновляем активность сессии
-            updateSessionActivity(token);
-
             // Прикрепляем данные к запросу
             req.user = account;
             req.session = session;
@@ -95,18 +91,6 @@ export function createAuthMiddleware() {
             });
         }
     };
-}
-
-// Обновленная функция для обновления активности сессии
-function updateSessionActivity(token: string) {
-    try {
-        // Предполагаем, что у AuthSessionServiceInstance есть метод для обновления активности
-        if (typeof (AuthSessionServiceInstance as any).updateSessionActivity === 'function') {
-            (AuthSessionServiceInstance as any).updateSessionActivity(token);
-        }
-    } catch (error) {
-        console.error('Error updating session activity:', error);
-    }
 }
 
 // Расширенный middleware для проверки заголовков

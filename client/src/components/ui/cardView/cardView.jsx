@@ -1,20 +1,8 @@
 // cardView.jsx - ОПТИМИЗИРОВАННАЯ ВЕРСИЯ С CONTEXT
-import React, { createContext, useContext, useCallback, useMemo } from "react";
+import React, { useCallback, useMemo } from "react";
+import { CardViewContext } from "../../../context/CardViewContext.jsx";
 import { Layout } from "../layout/layout";
 import "./cardView.scss";
-
-// ✅ ОПТИМИЗАЦИЯ: Используем Context вместо cloneElement
-const CardViewContext = createContext({
-  orientation: "horizontal",
-  selectMode: null,
-  toggleMode: false,
-  selected: [],
-  isCardActive: () => false,
-  handleCardClick: () => {}
-});
-
-// Хук для использования контекста
-export const useCardView = () => useContext(CardViewContext);
 
 // Основной компонент CardView
 export const CardView = ({

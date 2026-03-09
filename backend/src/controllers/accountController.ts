@@ -1,4 +1,4 @@
-import { AccountServiceInstance, AuthSessionServiceInstance } from "../services";
+import { AccountServiceInstance } from "../services";
 import { Request, Response } from 'express';
 
 export class AccountController {
@@ -66,7 +66,7 @@ export class AccountController {
         }
     }
 
-    async checkUsername(req: Request, res: Response) {
+    async checkUsername(_req: Request, _res: Response) {
         
     }
 

@@ -9,9 +9,10 @@ import { Text } from "../../ui/text/text.jsx";
 import { MetaText } from "../../ui/TextMeta/TextMeta.jsx";
 import { DocumentServiceInstance } from "../../../api/services/documentService.jsx";
 import { useInputStore } from "../../../hook/useInputStore.Hooks.jsx";
+import { isValidDateInput } from "../../Plugins/Functions.jsx";
 
 const CheckDocuments = ({ step }) => {
-    const { setStep, nextStep, closeAll } = useModalActions();
+    const { setStep, nextStep, closeModal } = useModalActions();
     const { setField, getField } = useModalData();
     const store = useInputStore();
 
@@ -22,6 +23,10 @@ const CheckDocuments = ({ step }) => {
     const uid = getField("uid");
     const group_uid = getField("group_uid");
     const mode = getField("mode");
+    const start_date = getField("start_date");
+    const documentKind = getField("documentKind");
+    const onUpsertDocument = getField("onUpsertDocument");
+    const onRemoveDocument = getField("onRemoveDocument");
 
     // ===============================
     // SET STEP ON LOAD
@@ -45,7 +50,10 @@ const CheckDocuments = ({ step }) => {
             const res = await DocumentServiceInstance.approveDocument(group_uid, uid);
 
             if (res.success) {
-                console.log("успех")
+                if (res.document) {
+                    onUpsertDocument?.(res.document);
+                }
+                closeModal(true);
             }
         } catch (e) {
             console.log(e)
@@ -62,7 +70,17 @@ const CheckDocuments = ({ step }) => {
             }
 
             if (res.success) {
-                console.log("успех")
+                if (Array.isArray(res.removed) && res.removed.length > 0) {
+                    onRemoveDocument?.(res.removed);
+                } else {
+                    onRemoveDocument?.({ uid, type: documentKind });
+                }
+
+                if (res.document) {
+                    onUpsertDocument?.(res.document);
+                }
+
+                closeModal(true);
             }
         } catch (e) {
             console.log(e)
@@ -71,19 +89,27 @@ const CheckDocuments = ({ step }) => {
 
     const handleCloseDate = async () => {
         try {
-            const end_date = store.getValue("closeDate")
+            const end_date = store.getValue("closeDate");
             if (status === "request") {
                 return Error("request");
             }
 
-            if (!date) {
+            if (!start_date) {
                 return Error("date");
             }
-            // console.log(group_uid, uid, date, end_date)
-            const res = await DocumentServiceInstance.changeDates(group_uid, uid, date, end_date);
+
+            if (end_date && !isValidDateInput(end_date)) {
+                console.warn("Invalid end date format");
+                return;
+            }
+
+            const res = await DocumentServiceInstance.changeDates(group_uid, uid, start_date, end_date);
 
             if (res.success) {
-                console.log("успех")
+                if (res.document) {
+                    onUpsertDocument?.(res.document);
+                }
+                closeModal(true);
             }
         } catch (e) {
             console.log(e)
@@ -274,12 +300,12 @@ const CheckDocuments = ({ step }) => {
                     header={
                         <SuggestionInputHeaderPrefab
                                 id="closeDate"
-                            placeholder="когда выздоровели?"
+                            placeholder="когда выздоровели? (дд.мм.гггг)"
                         />
                     }
                         description={
                             <Text size="default" dimmed={true}>
-                                Указывайте только дату указанную на справке
+                                Указывайте дату в формате дд.мм.гггг
                             </Text>
                         }
                     >

@@ -74,15 +74,29 @@ export const AuthProvider = ({ children }) => {
         try {
             const response = await GroupServiceInstance.getGroupList();
 
-            if (!response.success) return;
+            if (!response?.success) {
+                setAuthState(prev => ({
+                    ...prev,
+                    groups: [],
+                    groupsLoaded: true,
+                }));
+                return false;
+            }
 
             setAuthState(prev => ({
                 ...prev,
                 groups: response.groups,
                 groupsLoaded: true,
             }));
+            return true;
         } catch (e) {
             console.error("Ошибка загрузки групп:", e);
+            setAuthState(prev => ({
+                ...prev,
+                groups: [],
+                groupsLoaded: true,
+            }));
+            return false;
         }
     }, []);
 

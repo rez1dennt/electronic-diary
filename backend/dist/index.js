@@ -29,7 +29,7 @@ app.use(logging_1.default);
 // Подключаем маршруты
 app.use('/api', index_1.default);
 // Health check endpoint
-app.get('/health', (req, res) => {
+app.get('/health', (_req, res) => {
     res.json({
         status: 'OK',
         timestamp: new Date().toISOString(),
@@ -37,14 +37,14 @@ app.get('/health', (req, res) => {
     });
 });
 // 404 handler
-app.use((req, res) => {
+app.use((_req, res) => {
     res.status(404).json({
         success: false,
         message: 'Маршрут не найден'
     });
 });
 // Error handler
-app.use((error, req, res, next) => {
+app.use((error, _req, res, _next) => {
     console.error('Ошибка сервера:', error);
     res.status(500).json({
         success: false,

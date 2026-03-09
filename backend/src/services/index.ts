@@ -1,4 +1,3 @@
-import mysql from 'mysql2/promise';
 import { AuthSessionService } from "./authSessions";
 import { AccountService } from "./accountService";
 import { LoginAttemptService } from "./loginAttemptsService";

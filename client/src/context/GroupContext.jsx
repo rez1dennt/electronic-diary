@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect, useState, useCallback } from "react";
 import { useParams } from "react-router-dom";
 import { useAuth } from "../hook/useAuth";
+import { useGroupNavigation } from "./GroupNavigationContext.jsx";
 import { GroupServiceInstance } from "../api/services/groupService";
 import { DisciplineServiceInstance } from "../api/services/disciplineService";
 import { GradesServiceInstance } from "../api/services/gradesService";
@@ -26,6 +27,10 @@ const mergeGrades = (oldGrades, newGrades) => {
 export const GroupProvider = ({ children }) => {
     const { groupId } = useParams();
     const auth = useAuth();
+    const groupNavigation = useGroupNavigation();
+    const markGroupLoading = groupNavigation?.markGroupLoading;
+    const markGroupReady = groupNavigation?.markGroupReady;
+    const markGroupFailed = groupNavigation?.markGroupFailed;
 
     const [state, setState] = useState({
         currentGroup: null,
@@ -44,6 +49,7 @@ export const GroupProvider = ({ children }) => {
         ModeratorStudentsData: [],
 
         loading: false,
+        isReady: false,
         error: null,
     });
 
@@ -66,6 +72,25 @@ export const GroupProvider = ({ children }) => {
                     : [...prev.documents, document],
             };
         });
+    }, []);
+
+    const removeDocument = useCallback((itemsToRemove) => {
+        const nextItems = Array.isArray(itemsToRemove)
+            ? itemsToRemove
+            : [itemsToRemove];
+
+        const normalizedItems = nextItems.filter(Boolean);
+        if (normalizedItems.length === 0) return;
+
+        setState((prev) => ({
+            ...prev,
+            documents: prev.documents.filter((item) =>
+                !normalizedItems.some((target) =>
+                    target.uid === item.uid &&
+                    (!target.type || target.type === item.type)
+                )
+            ),
+        }));
     }, []);
 
     const upsertDisciplines = useCallback((disciplinesToAdd) => {
@@ -214,7 +239,8 @@ export const GroupProvider = ({ children }) => {
     // ========================================
     const loadGroupSession = useCallback(async (uid) => {
         try {
-            setState(prev => ({ ...prev, loading: true, error: null }));
+            setState(prev => ({ ...prev, loading: true, isReady: false, error: null }));
+            markGroupLoading?.(uid);
 
             const response = await GroupServiceInstance.checkInGroup(uid);
             if (!response.success) throw new Error(response.error || "Нет доступа");
@@ -268,7 +294,6 @@ export const GroupProvider = ({ children }) => {
                 const res = await DocumentServiceInstance.getDocuments(uid);
                 if (res?.success) {
                     groupDocuments = res.data;
-                    console.log(groupDocuments)
                 }
             } catch (err) {
                 console.warn("Documents load error:", err);
@@ -291,17 +316,21 @@ export const GroupProvider = ({ children }) => {
                 ModeratorStudentsData: moderatorStudents,
 
                 loading: false,
+                isReady: true,
                 error: null,
             });
+            markGroupReady?.(uid, data.is_moderator);
         } catch (e) {
             console.error("Group session error:", e);
+            markGroupFailed?.(uid);
             setState(prev => ({
                 ...prev,
                 loading: false,
+                isReady: false,
                 error: e.message,
             }));
         }
-    }, [auth.privateKey, resolveCurrentGroup, loadModeratorStudents]);
+    }, [auth.privateKey, markGroupFailed, markGroupLoading, markGroupReady, resolveCurrentGroup, loadModeratorStudents]);
 
     // ========================================
     // 🔹 При смене группы
@@ -313,8 +342,9 @@ export const GroupProvider = ({ children }) => {
 
         if (state.currentGroup?.group_uid === groupId) return;
 
+        markGroupLoading?.(groupId);
         loadGroupSession(groupId);
-    }, [groupId, auth.isUnlocked, auth.privateKey, loadGroupSession, state.currentGroup]);
+    }, [groupId, auth.isUnlocked, auth.privateKey, loadGroupSession, markGroupLoading, state.currentGroup]);
 
     return (
         <GroupContext.Provider value={{
@@ -323,6 +353,7 @@ export const GroupProvider = ({ children }) => {
             loadGrades,
             upsertGrades,
             upsertDocument,
+            removeDocument,
             upsertDisciplines,
         }}>
             {children}

@@ -19,6 +19,9 @@ export const BaseInput = React.memo(forwardRef(({
     onKeyDown,
     widthAuto = false,
     externalChars = 0, // 🔥 длина от autocomplete
+    onChange,
+    onFocus,
+    onBlur,
     ...props
 }, ref) => {
     const store = useInputStore();
@@ -71,14 +74,14 @@ export const BaseInput = React.memo(forwardRef(({
         updateChars(value);
 
         if (!isInternalChangeRef.current) {
-            props.onChange?.({
+            onChange?.({
                 target: innerRef.current,
                 currentTarget: innerRef.current,
                 type: "change",
                 source: "store",
             });
         }
-    }), [id, store, updateChars]);
+    }), [id, onChange, store, updateChars]);
 
     const handleChange = useCallback((e) => {
         const value = e.target.value;
@@ -86,23 +89,22 @@ export const BaseInput = React.memo(forwardRef(({
         store.setValue(id, value);
         isInternalChangeRef.current = false;
         updateChars(value);
-        props.onChange?.(e);
-    }, [id, store, props, updateChars]);
+        onChange?.(e);
+    }, [id, onChange, store, updateChars]);
 
     const handleFocus = useCallback(() => {
         store.setFocused(id, true);
-        props.onFocus?.();
-    }, [id, store, props]);
+        onFocus?.();
+    }, [id, onFocus, store]);
 
     const handleBlur = useCallback(() => {
         store.setFocused(id, false);
-        props.onBlur?.();
-    }, [id, store, props]);
+        onBlur?.();
+    }, [id, onBlur, store]);
 
     const handleKeyDown = useCallback((e) => {
         onKeyDown?.(e);
-        props.onKeyDown?.(e);
-    }, [onKeyDown, props]);
+    }, [onKeyDown]);
 
     return (
         <div className={`input ${className} ${error ? "is-error" : ""}`}>
@@ -117,6 +119,7 @@ export const BaseInput = React.memo(forwardRef(({
                 placeholder={placeholder}
                 disabled={disabled}
                 className={`input__field text__size__${size} text__weight__${weight} ${widthAuto ? "width_auto" : ""}`}
+                {...props}
             />
         </div>
     );

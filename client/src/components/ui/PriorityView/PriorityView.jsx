@@ -2,9 +2,10 @@ import "./PriorityView.scss";
 import { Layout } from "../layout/layout";
 import { Text } from "../text/text";
 import UIComponent from "../UIComponent/UIComponent";
-import { Dots, Pages, usePagedView } from "../PageView/PageView";
+import { Dots, Pages } from "../PageView/PageView";
 import { ContentView } from "../ContentView/ContentView";
 import React, { useMemo } from "react";
+import { usePagedView } from "../../../hook/usePagedView.jsx";
 
 export const PriorityBase = React.memo(({
                                           className = "",
@@ -39,7 +40,6 @@ PriorityBase.displayName = 'PriorityBase';
 export const PriorityView = React.memo((props) => {
   const {
     className = "",
-    children,
     priorityItems = [],
     orientation = "vertical",
     color,

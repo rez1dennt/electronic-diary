@@ -1,4 +1,3 @@
-import { useTheme } from "../../../hook/useTheme";
 import { Text } from "../text/text";
 import UIComponent from "../UIComponent/UIComponent";
 import "./button.scss";
@@ -23,10 +22,8 @@ export const Button = React.memo(({
                                     className = "",
                                     ...props
                                   }) => {
-  const themeContext = useTheme();
-  const contextTheme = themeContext?.theme;
-  const currentTheme = theme || contextTheme || "light";
-  
+  void theme;
+
   // ✅ ОПТИМИЗАЦИЯ: Мемоизируем классы
   const buttonClasses = useMemo(() => [
     "button",

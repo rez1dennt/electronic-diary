@@ -1,8 +1,9 @@
 // router/index.jsx
 import { lazy, Suspense, memo } from 'react';
-import { Routes, Route, Outlet } from 'react-router-dom';
+import { Routes, Route, Outlet, Navigate, useParams } from 'react-router-dom';
 import ProtectedRoute from './protectRouter.jsx';
 import { GroupProvider } from '../../context/GroupContext.jsx';
+import { useGroup } from '../../context/GroupContext.jsx';
 
 // 🔹 Layout для всех /group/:groupId/*
 const GroupLayout = () => {
@@ -11,6 +12,25 @@ const GroupLayout = () => {
             <Outlet />
         </GroupProvider>
     );
+};
+
+const GroupReadyRoute = () => {
+    const { groupId } = useParams();
+    const { loading, isReady, isModerator, error } = useGroup();
+
+    if (error) {
+        return <Navigate to={`/group/${groupId}/`} replace />;
+    }
+
+    if (loading || !isReady) {
+        return <span className="loader"></span>;
+    }
+
+    if (!isModerator) {
+        return <Navigate to={`/group/${groupId}/`} replace />;
+    }
+
+    return <Outlet />;
 };
 
 // Ленивая загрузка
@@ -81,17 +101,19 @@ const Router = memo(() => {
                     <Route path="timetable" element={<TimeTable />} />
 
                     {/* /group/:groupId/group */}
-                    <Route path="group" element={<GroupPage />} />
+                    <Route element={<GroupReadyRoute />}>
+                        <Route path="group" element={<GroupPage />} />
 
-                    {/* /group/:groupId/group/grades */}
-                    <Route path="group/grades" element={<NewGradesPage />} />
+                        {/* /group/:groupId/group/grades */}
+                        <Route path="group/grades" element={<NewGradesPage />} />
 
-                    <Route path="group/moderators" element={<AdminPage />} />
-                    <Route path="group/activities" element={<ActivitiesPage />} />
-                    <Route path="group/documents" element={<DocumentsPage />} />
-                    <Route path="group/services" element={<ServicesPage />} />
-                    <Route path="group/students" element={<StudentsPage />} />
-                    <Route path="group/disciplines" element={<DisciplinePage />} />
+                        <Route path="group/moderators" element={<AdminPage />} />
+                        <Route path="group/activities" element={<ActivitiesPage />} />
+                        <Route path="group/documents" element={<DocumentsPage />} />
+                        <Route path="group/services" element={<ServicesPage />} />
+                        <Route path="group/students" element={<StudentsPage />} />
+                        <Route path="group/disciplines" element={<DisciplinePage />} />
+                    </Route>
                 </Route>
 
                 {/* 404 */}

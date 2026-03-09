@@ -16,6 +16,7 @@ export const CardLesson = React.memo(({
   return (
     <CardBase
       active={active}
+      className={`cardLesson ${className}`.trim()}
       title={
         <Layout orientation="vertical">
           <Text variant="body-large" dimmed={true}>
@@ -23,7 +24,6 @@ export const CardLesson = React.memo(({
           </Text>
         </Layout>
       }
-      className="cardLesson"
       {...props}
     >
       <Layout orientation="vertical" className="cardsSchedule__card__gap1">

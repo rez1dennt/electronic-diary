@@ -6,9 +6,7 @@ import { Text } from "../text/text";
 import { MetaText } from "../TextMeta/TextMeta";
 
 export const ForwardLink = React.memo(({
-                                         children,
                                          className = "",
-                                         link,
                                          name,
                                          ...props
                                        }) => {
@@ -26,9 +24,7 @@ export const ForwardLink = React.memo(({
 });
 
 export const ForwardCountLink = React.memo(({
-                                              children,
                                               className = "",
-                                              link,
                                               name,
                                               count,
                                               ...props
@@ -51,9 +47,7 @@ export const ForwardCountLink = React.memo(({
 });
 
 export const ForwardCountLinkHeader = React.memo(({
-                                                    children,
                                                     className = "",
-                                                    link,
                                                     name,
                                                     count,
                                                     ...props

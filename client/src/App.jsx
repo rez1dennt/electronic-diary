@@ -16,6 +16,7 @@ import { FabContextProvider } from "./context/fabContext.jsx";
 import Router from "./components/utils/router.jsx";
 
 import { NavbarProvider } from "./context/NavigationContext.jsx";
+import { GroupNavigationProvider } from "./context/GroupNavigationContext.jsx";
 import { Navbar } from "./components/ui/NavigationMobile/NavigationMobile.jsx";
 
 
@@ -41,6 +42,7 @@ const AppContent = () => {
 	return (
 			<NotificationProvider>
 				<NotificationsRenderer/>
+					<GroupNavigationProvider>
 					<NavbarProvider>
 						<ContextMenuProvider>
 							<FabContextProvider>
@@ -53,6 +55,7 @@ const AppContent = () => {
 							</FabContextProvider>
 						</ContextMenuProvider>
 					</NavbarProvider>
+					</GroupNavigationProvider>
 			</NotificationProvider>
 	);
 };

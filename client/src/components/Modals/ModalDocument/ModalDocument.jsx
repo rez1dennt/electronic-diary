@@ -14,6 +14,7 @@ import "./ModalDocument.scss";
 import { useInputStore } from "../../../hook/useInputStore.Hooks.jsx";
 import { DocumentServiceInstance } from "../../../api/services/documentService.jsx";
 import { DatabaseManager } from "../../Plugins/Storage/DatabaseManager.jsx";
+import { isValidDateInput } from "../../Plugins/Functions.jsx";
 
 const TAB_META = {
   ill: {
@@ -71,16 +72,7 @@ const ModalDocument = ({ step }) => {
   }, [group_uid]);
 
   // =========================
-  // проверка даты dd.mm.yy
-  // =========================
-  const isValidDate = (value) => {
-    if (!value) return false;
-    const regex = /^\d{2}\.\d{2}\.\d{2}$/;
-    return regex.test(value);
-  };
-
-  // =========================
-  // создание документа
+  // проверка даты dd.mm.yyyy
   // =========================
   const handleNew = async () => {
     try {
@@ -106,12 +98,12 @@ const ModalDocument = ({ step }) => {
       const end_date = store.getValue("to") || null;
       const description = store.getValue("desc") || null;
 
-      if (!isValidDate(start_date)) {
+      if (!isValidDateInput(start_date)) {
         console.warn("Invalid start date format");
         return;
       }
 
-      if (end_date && !isValidDate(end_date)) {
+      if (end_date && !isValidDateInput(end_date)) {
         console.warn("Invalid end date format");
         return;
       }
@@ -184,20 +176,21 @@ const ModalDocument = ({ step }) => {
             />
           )}
 
-          <SuggestionInputHeaderPrefab
-            id="from"
-            placeholder="с какого числа?"
-          />
+            <SuggestionInputHeaderPrefab
+              id="from"
+              placeholder="с какого числа? (дд.мм.гггг)"
+            />
 
           {isModerator && (
             <SuggestionInputHeaderPrefab
               id="to"
-              placeholder="до какого числа?"
+              placeholder="до какого числа? (дд.мм.гггг)"
             />
           )}
 
           {isModerator && (
             <Text dimmed={true} size="default">
+              Используйте формат дд.мм.гггг. <br />
               Конечное число только <br />
               при наличии справки
             </Text>
@@ -218,12 +211,12 @@ const ModalDocument = ({ step }) => {
 
         <SuggestionInputHeaderPrefab
           id="from"
-          placeholder="с какого числа?"
+          placeholder="с какого числа? (дд.мм.гггг)"
         />
 
         <SuggestionInputHeaderPrefab
           id="to"
-          placeholder="до какого числа?"
+          placeholder="до какого числа? (дд.мм.гггг)"
         />
 
         <SuggestionInputHeaderPrefab

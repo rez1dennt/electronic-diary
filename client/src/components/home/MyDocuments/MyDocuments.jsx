@@ -13,16 +13,23 @@ const MyDocuments = ({ className }) => {
 	// 🔹 Проверка, что группа загружена
 	const canOpenModal = !!group.currentGroup;
 
-	const openCheckDocument = async (type, date, status, uid) => {
+	const openCheckDocument = async (document, date, student_name) => {
 		if (!canOpenModal) return; // блокируем пока группа не загрузилась
 		await openModal(CheckDocuments, {
 			mode: "student",
-			type: type,
+			type: document.state,
 			date: date,
-			status: status,
-			uid: uid
+			status: document.type === "DOCUMENT" ? "view" : "request",
+			student: student_name,
+			group_uid: group.currentGroup.group_uid,
+			uid: document.uid,
+			start_date: document.start_date,
+			end_date: document.end_date,
+			documentKind: document.type,
+			onUpsertDocument: group.upsertDocument,
+			onRemoveDocument: group.removeDocument,
 		}, {
-			title: status === "request" ? "Заявка" : "Просмотр",
+			title: document.type === "REQUEST" ? "Заявка" : "Просмотр",
 			showNext: false,
 			showBack: false
 		});

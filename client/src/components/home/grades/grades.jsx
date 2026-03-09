@@ -1,8 +1,6 @@
 // components/home/grades/grades.jsx
 import { CardView } from "../../ui/CardViewer/cardView";
 import { Layout } from "../../ui/layout/layout";
-import { Text } from "../../ui/text/text";
-import { Button } from "../../ui/button/button";
 import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { SectionInputCountPrefab } from "../../ui/Prefabs/prefab.section";
 import { CardFlipGradePrefab, CardStandartPrefab } from "../../ui/Prefabs/prefab.cards";
@@ -101,11 +99,6 @@ const formatDateDisplay = (dateString) => {
 // =============================
 const Grades = ({ onFocusOpen }) => {
     const group = useGroup();
-
-    if (!group.currentGroup) {
-        return <div>Загрузка оценок...</div>;
-    }
-
     const { grades, loadGrades, disciplines } = group;
 
     const [currentFilter, setCurrentFilter] = useState("Сегодня");
@@ -123,7 +116,7 @@ const Grades = ({ onFocusOpen }) => {
 
         firstGradesLoad.current = true;
         loadGrades();
-    }, [loadGrades]);
+    }, [group.currentGroup, loadGrades]);
 
     // 🔹 Применение фильтра (Enter)
     const handleFilterApply = useCallback(() => {
@@ -193,6 +186,10 @@ const Grades = ({ onFocusOpen }) => {
         )];
         return [...dateVariants, ...disciplineNames].slice(0, 10);
     }, [grades, disciplines]);
+
+    if (!group.currentGroup) {
+        return <div>Загрузка оценок...</div>;
+    }
 
     return (
         <Layout orientation="vertical" className="no-content-view prefab__section_count" as="section">

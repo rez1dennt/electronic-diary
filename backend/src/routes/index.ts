@@ -5,7 +5,6 @@ import loginRoutes from './loginAttempts';
 import groupRoutes from './group';
 import invitrRoutes from './invites';
 import { getAuthMiddleware } from '../middleware';
-import { groupAccessMiddleware } from '../middleware/groupMiddleware';
 
 const authMiddleware = getAuthMiddleware();
 // Импортируем другие роутеры по мере создания
@@ -24,7 +23,7 @@ router.use('/invites', authMiddleware, invitrRoutes);
 // router.use('/grades', gradeRoutes);
 
 // Маршрут для проверки здоровья сервера
-router.get('/health', (req, res) => {
+router.get('/health', (_req, res) => {
     res.json({ status: 'OK', timestamp: new Date().toISOString() });
 });
 

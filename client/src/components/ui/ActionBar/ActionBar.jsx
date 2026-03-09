@@ -4,22 +4,18 @@ import { Layout } from "../layout/layout.jsx"
 import "./ActionBar.scss"
 import React from "react";
 import { ButtonMicroPrefab } from "../Prefabs/prefab.buttons.jsx"
-import { ArrowLeftIcon } from "../icons/icons.jsx"
 import { Text } from "../text/text.jsx";
 
 export const ActionBar = React.memo(({
   title,
 
   toolsBar,
-  fabButton,
 
   handleBack,
   hasBlur=false,
 
   onClose,
   disableClose=false,
-
-  ...props
 }) => {
   const isMobile = useMedia("(max-width: 768px)")
   

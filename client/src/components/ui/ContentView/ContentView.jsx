@@ -7,11 +7,8 @@ import React from 'react';
 export const ContentView = React.memo(({
   children,
   className = "",
-  gap,
-  side = "both",
   editBar,
   toolsBar,
-  fabButton,
   isPage = false,
 
   hasBlur=true,
@@ -29,7 +26,7 @@ export const ContentView = React.memo(({
       // gap={resolvedGap}
       {...props}
     >
-      {isPage && (<ActionBar hasBlur={hasBlur} title={title} handleBack={handleBack} editBar={editBar} toolsBar={toolsBar} fabButton={fabButton} />)}
+      {isPage && (<ActionBar hasBlur={hasBlur} title={title} handleBack={handleBack} editBar={editBar} toolsBar={toolsBar} />)}
       {children}
     </Layout>
   )
