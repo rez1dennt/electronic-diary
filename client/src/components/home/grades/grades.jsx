@@ -3,9 +3,9 @@ import { CardView } from "../../ui/CardViewer/cardView";
 import { Layout } from "../../ui/layout/layout";
 import { Text } from "../../ui/text/text";
 import { Button } from "../../ui/button/button";
-import { useState, useMemo, useCallback, useEffect } from "react";
+import { useState, useMemo, useCallback, useEffect, useRef } from "react";
 import { SectionInputCountPrefab } from "../../ui/Prefabs/prefab.section";
-import { CardFlipGradePrefab } from "../../ui/Prefabs/prefab.cards";
+import { CardFlipGradePrefab, CardStandartPrefab } from "../../ui/Prefabs/prefab.cards";
 import { useGroup } from "../../../context/GroupContext.jsx";
 import "./grades.scss";
 
@@ -98,18 +98,30 @@ const formatDateDisplay = (dateString) => {
 // 🔹 Компонент Grades
 // =============================
 const Grades = ({ onFocusOpen }) => {
-    const { grades, gradesCached, loadGrades, disciplines } = useGroup();
+    const group = useGroup();
+
+    if (!group.currentGroup) {
+        return <div>Загрузка оценок...</div>;
+    }
+
+    const { grades, loadGrades, disciplines } = group;
 
     const [currentFilter, setCurrentFilter] = useState("Сегодня");
     const [appliedFilter, setAppliedFilter] = useState("Сегодня");
     const [filteredGrades, setFilteredGrades] = useState([]);
-    // 🔹 В начале компонента
     const [requestedDates, setRequestedDates] = useState(new Set());
 
-    // 🔹 Загрузка оценок при монтировании
+    // 🔹 Флаг, чтобы loadGrades вызывался только один раз
+    const firstGradesLoad = useRef(false);
+
+    // 🔹 Первичная загрузка оценок
     useEffect(() => {
-        if (grades.length === 0) loadGrades({ mode: "student" });
-    }, [grades, loadGrades]);
+        if (!group.currentGroup) return; // ждём, пока currentGroup загрузится
+        if (firstGradesLoad.current) return; // уже загружали
+
+        firstGradesLoad.current = true;
+        loadGrades();
+    }, [loadGrades]);
 
     // 🔹 Применение фильтра (Enter)
     const handleFilterApply = useCallback(() => {
@@ -125,13 +137,11 @@ const Grades = ({ onFocusOpen }) => {
 
         if (dateFromFilter) {
             const hasDate = grades.some(g => g.date.split("T")[0] === dateFromFilter);
-
             if (!hasDate && !requestedDates.has(dateFromFilter)) {
                 loadGrades({ mode: "date", date: dateFromFilter });
                 setRequestedDates(prev => new Set(prev).add(dateFromFilter));
             }
         } else {
-            // Фильтр по дисциплине
             const discipline = disciplines.find(d => d.name.toLowerCase().includes(lowerFilter));
             if (discipline) {
                 const hasDiscipline = grades.some(g => g.discipline_uid === discipline.discipline_uid);
@@ -201,14 +211,11 @@ const Grades = ({ onFocusOpen }) => {
                 })}
 
                 {appliedFilter && filteredGrades.length === 0 && (
-                    <Layout orientation="vertical" alignItems="center" gap="10px" padding="20px">
-                        <Text variant="body" dimmed>
-                            Нет оценок по запросу "{appliedFilter}"
-                        </Text>
-                        <Button variant="ghost" onClick={() => setCurrentFilter("Сегодня")}>
-                            Показать оценки за сегодня
-                        </Button>
-                    </Layout>
+                        <CardStandartPrefab
+                            key="noneGrades"
+                            title="Не найдено"
+                            tip={appliedFilter}
+                        />
                 )}
             </CardView>
         </Layout>

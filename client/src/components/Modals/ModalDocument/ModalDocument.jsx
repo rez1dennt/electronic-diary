@@ -9,134 +9,234 @@ import { ButtonStandartPrefab } from "../../ui/Prefabs/prefab.buttons.jsx";
 import { SuggestionInputHeaderPrefab } from "../../ui/Prefabs/prefab.input.jsx";
 import { Text } from "../../ui/text/text.jsx";
 import "./ModalDocument.scss"
+import { useInputStore } from "../../../hook/useInputStore.Hooks.jsx";
+import { DocumentServiceInstance } from "../../../api/services/documentService.jsx";
+import { DatabaseManager } from "../../Plugins/Storage/DatabaseManager.jsx";
 
-const TABS = ["ill", "absent"];
+const TABS = ["sink", "absent"];
 
 const TAB_META = {
   ill: {
     title: "Болеет",
+    titleStudent: "Болею",
     tip: "По справке",
   },
   absent: {
     title: "Отсутствует",
+    titleStudent: "Буду отсуствовать",
     tip: "Только по документу",
   },
 };
 
 const ModalDocument = ({step}) => {
-  const { nextStep } = useModalActions();
+  const store = useInputStore();
+  const { nextStep, closeModal } = useModalActions();
   const { getField, setField } = useModalData();
-  
-  const tab = getField("docTab") || "ill";
-  
+
+  const tab = getField("docTab") || "sink";
+  const isModerator = getField("isModerator") || false;
+
+  const studentsRef = React.useRef([]);
+  const [suggestions, setSuggestions] = React.useState([]);
+
   const setTab = React.useCallback(
     (next) => setField("docTab", next),
     [setField]
   );
-  
+
+  // =========================
+  // загрузка студентов группы
+  // =========================
+  const group_uid = getField("group_uid");
+
+  React.useEffect(() => {
+    const loadStudents = async () => {
+      try {
+        if (!group_uid) return;
+
+        const groupData = await DatabaseManager.get("data", group_uid);
+
+        if (groupData?.students?.length) {
+          studentsRef.current = groupData.students;
+          setSuggestions(groupData.students.map(s => s.name));
+        }
+      } catch (e) {
+        console.error("Students load error:", e);
+      }
+    };
+
+    loadStudents();
+  }, [group_uid]);
+
+  // =========================
+  // проверка даты dd.mm.yy
+  // =========================
+  const isValidDate = (value) => {
+    if (!value) return false;
+    const regex = /^\d{2}\.\d{2}\.\d{2}$/;
+    return regex.test(value);
+  };
+
+  // =========================
+  // создание документа
+  // =========================
+  const handleNew = async () => {
+    try {
+
+      const group_uid = getField("group_uid");
+
+      let student_uid = null;
+
+      if (!isModerator) {
+        student_uid = getField("student_uid");
+      } else {
+        const name = store.getValue("who");
+        const student = studentsRef.current.find(s => s.name === name);
+
+        if (!student) {
+          console.warn("Student not found");
+          return;
+        }
+
+        student_uid = student.uid;
+      }
+
+      const start_date = store.getValue("from");
+      const end_date = store.getValue("to") || null;
+      const description = store.getValue("desc") || null;
+ 
+      if (!isValidDate(start_date)) {
+        console.warn("Invalid start date format");
+        return;
+      }
+
+      if (end_date && !isValidDate(end_date)) {
+        console.warn("Invalid end date format");
+        return;
+      }
+
+      const document_type = tab === "sink" ? "sink" : "absent";
+      // console.log(group_uid, student_uid, document_type, description, start_date, end_date)
+
+      const res = await DocumentServiceInstance.createDocument(
+        group_uid,
+        student_uid,
+        document_type,
+        description,
+        start_date,
+        end_date
+      );
+
+      if (res.success) {
+        closeModal(true);
+      }
+
+    } catch (e) {
+      console.log(e)
+    }
+  }
+
   const renderTabCards = () => (
-    <CardView  width="100%"  orientation="horizontal" className="modalDocument__tabRow">
+    <CardView width="100%" orientation="horizontal" className="modalDocument__tabRow">
       <CardStandartPrefab
         className="modalDocument__tabCard"
-        title={TAB_META.ill.title}
+        title={isModerator ? TAB_META.ill.title : TAB_META.ill.titleStudent}
         tip={TAB_META.ill.tip}
-        isActive={tab === "ill"}
-        onClick={() => setTab("ill")}
+        isActive={tab === "sink"}
+        onClick={() => setTab("sink")}
       />
       <CardStandartPrefab
         className="modalDocument__tabCard"
-        title={TAB_META.absent.title}
+        title={isModerator ? TAB_META.absent.title : TAB_META.absent.titleStudent}
         tip={TAB_META.absent.tip}
         isActive={tab === "absent"}
         onClick={() => setTab("absent")}
       />
     </CardView>
   );
-  
+
   const renderForm = () => {
-    if (tab === "ill") {
+
+    if (tab === "sink") {
       return (
         <Layout orientation="vertical" gap="20px">
+
+          {isModerator &&
+            <SuggestionInputHeaderPrefab
+              id="who"
+              placeholder="кто болеет?"
+              suggestions={suggestions}
+            />
+          }
+
           <SuggestionInputHeaderPrefab
-            id="ill_who"
-            placeholder="кто болеет?"
-            value={getField("illWho") || ""}
-            onChange={(e) => setField("illWho", e.target.value)}
-          />
-          <SuggestionInputHeaderPrefab
-            id="ill_from"
+            id="from"
             placeholder="с какого числа?"
-            value={getField("illFrom") || ""}
-            onChange={(e) => setField("illFrom", e.target.value)}
           />
-          <SuggestionInputHeaderPrefab
-            id="ill_to"
-            placeholder="до какого числа?"
-            value={getField("illTo") || ""}
-            onChange={(e) => setField("illTo", e.target.value)}
-          />
-          
-          <Text dimmed={true} size="subtitle">
-            Конечное число только <br />
-            при наличии справки
-          </Text>
+
+          {isModerator &&
+            <SuggestionInputHeaderPrefab
+              id="to"
+              placeholder="до какого числа?"
+            />
+          }
+
+          {isModerator &&
+            <Text dimmed={true} size="default">
+              Конечное число только <br />
+              при наличии справки
+            </Text>
+          }
+
         </Layout>
       );
     }
-    
+
     return (
       <Layout orientation="vertical" gap="20px">
+
+        {isModerator &&
+          <SuggestionInputHeaderPrefab
+            id="who"
+            placeholder="кого нет?"
+            suggestions={suggestions}
+          />
+        }
+
         <SuggestionInputHeaderPrefab
-          id="abs_who"
-          placeholder="кого нет?"
-          value={getField("absWho") || ""}
-          onChange={(e) => setField("absWho", e.target.value)}
-        />
-        <SuggestionInputHeaderPrefab
-          id="abs_from"
+          id="from"
           placeholder="с какого числа?"
-          value={getField("absFrom") || ""}
-          onChange={(e) => setField("absFrom", e.target.value)}
         />
+
         <SuggestionInputHeaderPrefab
-          id="abs_to"
+          id="to"
           placeholder="до какого числа?"
-          value={getField("absTo") || ""}
-          onChange={(e) => setField("absTo", e.target.value)}
         />
+
         <SuggestionInputHeaderPrefab
-          id="abs_desc"
+          id="desc"
           placeholder="описание документа"
-          value={getField("absDesc") || ""}
-          onChange={(e) => setField("absDesc", e.target.value)}
         />
-        
-        <Text dimmed={true} size="subtitle">
+
+        <Text dimmed={true} size="default">
           Описание документа при наличии
         </Text>
+
       </Layout>
     );
   };
-  
+
   const renderBottomButtons = () => {
-    if (tab === "absent") {
-      return (
-        <Layout orientation="vertical" gap="14px">
-          <ButtonStandartPrefab variant="transparent" title="Уточнить" />
-          <ButtonStandartPrefab title="Создать" />
-        </Layout>
-      );
-    }
-    
     return (
       <Layout orientation="vertical" gap="14px">
-        <ButtonStandartPrefab title="Создать" />
+        <ButtonStandartPrefab title="Создать" onClick={handleNew}/>
       </Layout>
     );
   };
-  
+
   const render = () => {
     switch (step) {
+
       case 0:
         return (
           <Layout
@@ -145,39 +245,42 @@ const ModalDocument = ({step}) => {
             gap="30px"
             className="modalDocument no-content-view"
           >
+
             <Layout orientation="vertical" gap="30px">
               {renderTabCards()}
               {renderForm()}
             </Layout>
-            
+
             <Layout className="modalDocument__bottom">
               {renderBottomButtons()}
             </Layout>
+
           </Layout>
         );
-      
+
       case 1:
         return (
           <Layout orientation="vertical" gap="40px">
+
             <Layout orientation="vertical" gap="10px">
               <Text weight="semibold" size="header-card">Новый документ готов</Text>
+
               <Text weight="medium" size="default" dimmed={true}>
                 Документ создан. Можете закрыть окно или поделиться.
               </Text>
             </Layout>
-            
+
             <ButtonStandartPrefab title="Поделиться" onClick={nextStep} />
+
           </Layout>
         );
-      
+
       default:
         return null;
     }
   };
-  
-  return (
-      render()
-  );
+
+  return render();
 };
 
 ModalDocument.maxSteps = 2;

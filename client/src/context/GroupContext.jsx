@@ -5,6 +5,7 @@ import { useAuth } from "../hook/useAuth";
 import { GroupServiceInstance } from "../api/services/groupService";
 import { DisciplineServiceInstance } from "../api/services/disciplineService";
 import { GradesServiceInstance } from "../api/services/gradesService";
+import { DocumentServiceInstance } from "../api/services/documentService"
 import { decryptWithPrivateKey, decryptWithGroupKey } from "../api/services/cryptoService";
 import { DatabaseManager } from "../components/Plugins/Storage/DatabaseManager";
 
@@ -37,6 +38,7 @@ export const GroupProvider = ({ children }) => {
         gradeKey: null,
 
         grades: [],
+        documents: [],
 
         disciplines: [],
         ModeratorStudentsData: [],
@@ -195,6 +197,18 @@ export const GroupProvider = ({ children }) => {
                 console.warn("Discipline load error:", err);
             }
 
+            // 📄 Загрузка документов группы
+            let groupDocuments = [];
+            try {
+                const res = await DocumentServiceInstance.getDocuments(uid);
+                if (res?.success) {
+                    groupDocuments = res.data;
+                    console.log(groupDocuments)
+                }
+            } catch (err) {
+                console.warn("Documents load error:", err);
+            }
+
             setState({
                 currentGroup: resolveCurrentGroup(),
 
@@ -206,6 +220,7 @@ export const GroupProvider = ({ children }) => {
                 gradeKey: decryptedGradeKey,
 
                 grades: [],
+                documents: groupDocuments,
 
                 disciplines: groupDisciplines,
                 ModeratorStudentsData: moderatorStudents,

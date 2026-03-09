@@ -168,8 +168,7 @@ export class InviteService {
             const [updateResult] = await connection.execute<ResultSetHeader>(`
                 UPDATE invites 
                 SET current_uses = current_uses + 1,
-                    is_active = CASE WHEN current_uses + 1 >= max_uses THEN 0 ELSE 1 END,
-                    updated_at = NOW()
+                    is_active = CASE WHEN current_uses + 1 >= max_uses THEN 0 ELSE 1 END
                 WHERE id = ?
             `, [id]);
 

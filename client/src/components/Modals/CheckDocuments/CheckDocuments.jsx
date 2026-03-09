@@ -4,17 +4,23 @@ import { useModalData } from "../../../hook/useModalData";
 import { Layout } from "../../ui/layout/layout.jsx";
 import { ButtonStandartPrefab } from "../../ui/Prefabs/prefab.buttons.jsx";
 import { SectionModalPrefab } from "../../ui/Prefabs/prefab.section";
+import { SuggestionInputHeaderPrefab } from "../../ui/Prefabs/prefab.input.jsx";
 import { Text } from "../../ui/text/text.jsx";
 import { MetaText } from "../../ui/TextMeta/TextMeta.jsx";
+import { DocumentServiceInstance } from "../../../api/services/documentService.jsx";
+import { useInputStore } from "../../../hook/useInputStore.Hooks.jsx";
 
 const CheckDocuments = ({ step }) => {
     const { setStep, nextStep, closeAll } = useModalActions();
     const { setField, getField } = useModalData();
+    const store = useInputStore();
 
     const date = getField("date");
     const type = getField("type");
     const status = getField("status"); // "request" | "view"
     const student_name = getField("student");
+    const uid = getField("uid");
+    const group_uid = getField("group_uid");
     const mode = getField("mode");
 
     // ===============================
@@ -29,6 +35,61 @@ const CheckDocuments = ({ step }) => {
             setStep(1);
         }
     }, [status, setStep]);
+
+    const handleApprove = async () => {
+        try {
+            if (!(status === "request")) {
+                return Error("hello");
+            } 
+
+            const res = await DocumentServiceInstance.approveDocument(group_uid, uid);
+
+            if (res.success) {
+                console.log("успех")
+            }
+        } catch (e) {
+            console.log(e)
+        }
+    }
+
+    const handleRemove = async () => {
+        try {
+            let res = null;
+            if (status === "request") {
+                res = await DocumentServiceInstance.deleteDocument(group_uid, uid, null);
+            } else {
+                res = await DocumentServiceInstance.deleteDocument(group_uid, null, uid);
+            }
+
+            if (res.success) {
+                console.log("успех")
+            }
+        } catch (e) {
+            console.log(e)
+        }
+    }
+
+    const handleCloseDate = async () => {
+        try {
+            const end_date = store.getValue("closeDate")
+            if (status === "request") {
+                return Error("request");
+            }
+
+            if (!date) {
+                return Error("date");
+            }
+            // console.log(group_uid, uid, date, end_date)
+            const res = await DocumentServiceInstance.changeDates(group_uid, uid, date, end_date);
+
+            if (res.success) {
+                console.log("успех")
+            }
+        } catch (e) {
+            console.log(e)
+        }
+    }
+
 
     // ===============================
     // RENDER
@@ -77,12 +138,14 @@ const CheckDocuments = ({ step }) => {
                                             ? "Открыть больничный"
                                             : "Подтвердить"
                                     }
+                                    onClick={handleApprove}
                                 />
 
                                 <ButtonStandartPrefab
                                     variant="transparent"
                                     isCapsule={true}
                                     title="Отклонить"
+                                    onClick={handleRemove}
                                 />
                             </Layout>
                         ) : (
@@ -90,6 +153,7 @@ const CheckDocuments = ({ step }) => {
                                 variant="primary"
                                 isCapsule={true}
                                 title="Отменить"
+                                    onClick={handleRemove}
                             />
                         )}
                     </SectionModalPrefab>
@@ -132,6 +196,7 @@ const CheckDocuments = ({ step }) => {
                                             variant="primary"
                                             isCapsule={true}
                                             title="Выздоровел"
+                                            onClick={() => {setStep(2)}}
                                         />
 
                                         <ButtonStandartPrefab
@@ -144,6 +209,7 @@ const CheckDocuments = ({ step }) => {
                                             variant="transparent"
                                             isCapsule={true}
                                             title="Отклонить"
+                                            onClick={handleRemove}
                                         />
                                     </>
                                 ) : (
@@ -158,6 +224,7 @@ const CheckDocuments = ({ step }) => {
                                             variant="transparent"
                                             isCapsule={true}
                                             title="Удалить"
+                                                onClick={handleRemove}
                                         />
                                     </>
                                 )}
@@ -170,12 +237,14 @@ const CheckDocuments = ({ step }) => {
                                             variant="primary"
                                             isCapsule={true}
                                             title="Выздоровел"
+                                                onClick={() => { setStep(2) }}
                                         />
 
                                         <ButtonStandartPrefab
                                             variant="transparent"
                                             isCapsule={true}
                                             title="Удалить"
+                                                onClick={handleRemove}
                                         />
                                     </>
                                 ) : (
@@ -190,11 +259,38 @@ const CheckDocuments = ({ step }) => {
                                             variant="transparent"
                                             isCapsule={true}
                                             title="Удалить"
+                                                    onClick={handleRemove}
                                         />
                                     </>
                                 )}
                             </Layout>
                         )}
+                    </SectionModalPrefab>
+                );
+
+            case 2:
+                return (
+                    <SectionModalPrefab
+                    header={
+                        <SuggestionInputHeaderPrefab
+                                id="closeDate"
+                            placeholder="когда выздоровели?"
+                        />
+                    }
+                        description={
+                            <Text size="default" dimmed={true}>
+                                Указывайте только дату указанную на справке
+                            </Text>
+                        }
+                    >
+                        <Layout orientation="vertical" gap="10px">
+                            <ButtonStandartPrefab
+                                variant="primary"
+                                isCapsule={true}
+                                title="Сохранить"
+                                onClick={handleCloseDate}
+                            />
+                        </Layout>
                     </SectionModalPrefab>
                 );
 
